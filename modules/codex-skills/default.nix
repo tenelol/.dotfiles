@@ -2,18 +2,33 @@
   delib,
   hostTraits,
   hm,
+  inputs,
   lib,
+  pkgs,
   ...
 }:
 let
   skillRoot = ../../.agents/skills;
-  skills = lib.filterAttrs (_: type: type == "directory") (builtins.readDir skillRoot);
-  repositorySkills = lib.mapAttrs' (
-    name: _:
+  herdrDevSkills = "${inputs.herdr}/.agents/skills";
+  skills = lib.mapAttrs (name: _: skillRoot + "/${name}") (
+    lib.filterAttrs (_: type: type == "directory") (builtins.readDir skillRoot)
+  ) // {
+    herdr = "${inputs.herdr}/skills/herdr";
+    herdr-pre-release-audit = "${herdrDevSkills}/herdr-pre-release-audit";
+    herdr-throwaway-repro = "${herdrDevSkills}/herdr-throwaway-repro";
+    # Keep Herdr's issue triage distinct from the existing shared triage skill.
+    herdr-triage = pkgs.writeTextDir "SKILL.md" (
+      builtins.replaceStrings [ "\nname: triage\n" ] [ "\nname: herdr-triage\n" ] (
+        builtins.readFile "${herdrDevSkills}/triage/SKILL.md"
+      )
+    );
+  };
+  sharedSkillFiles = lib.mapAttrs' (
+    name: source:
     lib.nameValuePair ".agents/skills/${name}" {
       # Link each skill atomically so existing agent symlinks cannot redirect
       # recursive Home Manager writes back into the repository source.
-      source = skillRoot + "/${name}";
+      inherit source;
       force = true;
     }
   ) skills;
@@ -67,7 +82,7 @@ delib.module {
   options = delib.singleEnableOption hostTraits.macbook;
 
   home.ifEnabled = {
-    home.file = repositorySkills;
+    home.file = sharedSkillFiles;
 
     imports = [
       (
