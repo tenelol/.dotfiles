@@ -24,9 +24,6 @@ let
   iniadCommitPackage = import ../../packages/iniad-commit.nix {
     inherit pkgs lib;
   };
-  t1codePackage = import ../../packages/t1code.nix {
-    inherit pkgs lib;
-  };
   commonPackages = [
     iniadCommitPackage
   ];
@@ -112,7 +109,6 @@ let
     ccpocketBridgePackage
     nil
     nushell
-    t1codePackage
   ];
 
   linuxServerPackages = with pkgs; [
