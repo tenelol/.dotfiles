@@ -48,6 +48,8 @@ function render(ctx: Context)
         ui.box{
             w = if display then display.w else 4000,
             h = bar.style.height,
+            -- The leading slot starts a few points in from the screen edge.
+            dx = -40,
             material = "glass",
             -- Mostly tint: the pointer at the top edge reveals the macOS menu bar
             -- behind the bar, and clearer glass shows its text through.
