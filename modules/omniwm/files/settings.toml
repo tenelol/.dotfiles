@@ -20,7 +20,6 @@ moveMouseToFocusedWindow = true
 size = 0.0
 
 [general]
-animationSpeed = 0.25
 ipcEnabled = true
 preventSleepEnabled = true
 
