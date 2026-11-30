@@ -1,6 +1,7 @@
--- Things that only matter some of the time, so each shows only then: the song
--- while one is playing, Wi-Fi while it is off or disconnected, and the battery
--- once it drops below BATTERY_BELOW.
+-- The right side of the bar: the time, and before it the things that only
+-- matter some of the time, each shown only then: the song while one is playing,
+-- Wi-Fi while it is off or disconnected, and the battery once it drops below
+-- BATTERY_BELOW.
 
 local BATTERY_BELOW = 60
 local TITLE_WIDTH = 200
@@ -79,9 +80,8 @@ function render(ctx: Context)
     row[#row + 1] = nowPlaying(ctx, size)
     row[#row + 1] = wifiOff(ctx, size)
     row[#row + 1] = batteryLow(ctx, size)
-    if #row == 0 then
-        return ui.box{ w = 0, h = 0 }
-    end
-    row[#row + 1] = ui.box{ w = 2, h = 1 }
+    -- Plain text: the built-in clock draws a hover frame around itself.
+    row[#row + 1] = ui.text{ text = ctx.data.clock, size = size, weight = "medium" }
+    row[#row + 1] = ui.box{ w = 0, h = 1 }
     return ui.row(row)
 end
