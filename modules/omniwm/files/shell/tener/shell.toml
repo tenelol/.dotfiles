@@ -1,4 +1,4 @@
-# A thin full-width bar in the notch strip: workspaces on the left, now playing
+# A full-width bar filling the notch strip: workspaces on the left, now playing
 # and the time on the right. `spaces` is this profile's own widget;
 # the rest come from OmniWM's built-ins.
 
@@ -9,7 +9,8 @@ trailing = ["media", "clock"]
 
 [workspaceBar]
 position = "overlappingMenuBar"
-height = 24
+# The notch strip is 37.5pt; the bar fills it down to the notch's lower edge.
+height = 38
 fullWidth = true
 # The strip is free space, so the bar stays up; settings.toml hides it otherwise.
 autoHide = false

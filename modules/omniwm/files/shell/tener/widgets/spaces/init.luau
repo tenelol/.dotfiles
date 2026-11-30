@@ -31,7 +31,7 @@ end
 
 function render(ctx: Context)
     local bar = ctx.data.bar
-    local size = math.max(14, bar.style.height - 8)
+    local size = math.clamp(bar.style.height - 8, 14, 20)
     local row = { gap = 4, ui.box{ w = 4, h = 1 } }
     for _, workspace in ipairs(bar.workspaces) do
         row[#row + 1] = mark(workspace, size)
