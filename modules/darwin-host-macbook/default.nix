@@ -40,6 +40,11 @@ delib.module {
       CustomUserPreferences = {
         ".GlobalPreferences" = {
           AppleMenuBarVisibleInFullscreen = false;
+          # Square window corners (macOS 26.4+; the pair OmniWM's "System-wide
+          # Window Corners" writes). 0 is ignored, so the smallest radius it
+          # accepts. Apps pick it up on their next launch.
+          NSConvolutionOverride1 = 0.01;
+          NSConvolutionOverride2 = 0.01;
         };
 
         "kCFPreferencesAnyApplication" = {
