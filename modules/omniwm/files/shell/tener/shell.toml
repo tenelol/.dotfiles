@@ -1,8 +1,9 @@
 # A thin full-width bar in the notch strip: workspaces on the left, now playing
-# and status on the right. Widgets not defined here come from OmniWM's built-ins.
+# and status on the right. `spaces` is this profile's own widget;
+# the rest come from OmniWM's built-ins.
 
 theme = "matugen"
-leading = ["workspaces"]
+leading = ["spaces"]
 center = []
 trailing = ["media", "volume", "wifi", "battery", "clock"]
 
@@ -20,6 +21,3 @@ backgroundOpacity = 0
 showItemBackgrounds = false
 showAccentHighlights = true
 showLabels = true
-
-[widgets.workspaces]
-indicator = "numbers"

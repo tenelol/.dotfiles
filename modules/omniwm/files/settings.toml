@@ -17,7 +17,7 @@ moveCrossesMonitorAtEdge = true
 moveMouseToFocusedWindow = true
 
 [gaps]
-size = 8.0
+size = 0.0
 
 [general]
 animationSpeed = 0.25
@@ -27,9 +27,6 @@ preventSleepEnabled = true
 [gestures]
 overviewGestureEnabled = true
 workspaceSwipeEnabled = true
-
-[island]
-enabled = true
 
 [niri]
 infiniteLoop = true
