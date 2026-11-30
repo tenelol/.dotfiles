@@ -3,6 +3,8 @@
 -- Wi-Fi while it is off or disconnected, and the battery once it drops below
 -- BATTERY_BELOW.
 
+local calendar = require("../lib/calendar")
+
 local BATTERY_BELOW = 60
 local TITLE_WIDTH = 200
 -- Points per second the title travels.
@@ -80,8 +82,17 @@ function render(ctx: Context)
     row[#row + 1] = nowPlaying(ctx, size)
     row[#row + 1] = wifiOff(ctx, size)
     row[#row + 1] = batteryLow(ctx, size)
-    -- Plain text: the built-in clock draws a hover frame around itself.
-    row[#row + 1] = ui.text{ text = ctx.data.clock, size = size, weight = "medium" }
+    -- Plain text: the built-in clock draws a hover frame around itself. A click
+    -- opens the built-in calendar.
+    row[#row + 1] = ui.row{
+        onClick = ui.popout,
+        hoverOpacity = 0.7,
+        ui.text{ text = ctx.data.clock, size = size, weight = "medium" },
+    }
     row[#row + 1] = ui.box{ w = 0, h = 1 }
     return ui.row(row)
+end
+
+function popout(ctx: Context)
+    return calendar.popout(ctx)
 end
