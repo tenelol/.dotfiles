@@ -49,8 +49,9 @@ function render(ctx: Context)
             w = if display then display.w else 4000,
             h = bar.style.height,
             material = "glass",
-            -- Glass alone vanishes on a dark wallpaper; the tint keeps it visible.
-            fill = "background/0.35",
+            -- Mostly tint: the pointer at the top edge reveals the macOS menu bar
+            -- behind the bar, and clearer glass shows its text through.
+            fill = "background/0.88",
         },
         ui.row(row),
     }
