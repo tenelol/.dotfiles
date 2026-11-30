@@ -16,6 +16,9 @@ followsWindowToMonitor = true
 moveCrossesMonitorAtEdge = true
 moveMouseToFocusedWindow = true
 
+[gaps]
+size = 8.0
+
 [general]
 animationSpeed = 0.25
 ipcEnabled = true
@@ -30,7 +33,6 @@ enabled = true
 
 [niri]
 infiniteLoop = true
-singleWindowFit = "container_primary_span"
 
 [quakeTerminal]
 animationDuration = 0.30000000000000004
