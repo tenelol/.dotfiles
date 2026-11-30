@@ -164,11 +164,11 @@ binding = "Option+U"
 
 [[hotkeys]]
 id = "moveWindowToWorkspaceUp"
-binding = "Control+Option+Shift+U"
+binding = "Control+Option+Shift+I"
 
 [[hotkeys]]
 id = "moveWindowToWorkspaceDown"
-binding = "Control+Option+Shift+I"
+binding = "Control+Option+Shift+U"
 
 [[hotkeys]]
 id = "focus.left"
