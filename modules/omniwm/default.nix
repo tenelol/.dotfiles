@@ -38,6 +38,10 @@ delib.scopedModule {
       source = ./files/shell/tener/shell.toml;
       force = true;
     };
+    xdg.configFile."omniwm/shell/tener/widgets/status/init.luau" = {
+      source = ./files/shell/tener/widgets/status/init.luau;
+      force = true;
+    };
     xdg.configFile."omniwm/shell/tener/widgets/spaces/init.luau" = {
       source = ./files/shell/tener/widgets/spaces/init.luau;
       force = true;

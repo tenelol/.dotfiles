@@ -163,6 +163,14 @@ id = "switchWorkspace.previous"
 binding = "Option+U"
 
 [[hotkeys]]
+id = "moveWindowToWorkspaceUp"
+binding = "Control+Option+Shift+U"
+
+[[hotkeys]]
+id = "moveWindowToWorkspaceDown"
+binding = "Control+Option+Shift+I"
+
+[[hotkeys]]
 id = "focus.left"
 binding = "Option+H"
 
