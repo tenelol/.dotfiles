@@ -1,8 +1,6 @@
 -- Workspace numbers only: no app icons. The focused workspace is a wider accent
 -- pill, and the width and color spring between workspaces on a switch.
 
-local look = require("../lib/look")
-
 local SPRING = { response = 0.3, bounce = 0.3 }
 
 local function mark(workspace: BarWorkspace, size: number)
@@ -34,9 +32,26 @@ end
 function render(ctx: Context)
     local bar = ctx.data.bar
     local size = math.max(14, bar.style.height - 8)
-    local row = { gap = 4 }
+    local row = { gap = 4, ui.box{ w = 4, h = 1 } }
     for _, workspace in ipairs(bar.workspaces) do
         row[#row + 1] = mark(workspace, size)
     end
-    return look.bar(ctx, row)
+    -- The bar's background rides along here: one Liquid Glass strip across the
+    -- display. The bar has no glass background of its own and tells widgets
+    -- nothing about its width, and only the leading slot starts at the screen
+    -- edge. The strip is the display's pixel width, never narrower than the
+    -- bar, and the bar clips the excess.
+    local system = ctx.data.system
+    local display = system and system.displays[1]
+    row.align = "leading"
+    return ui.stack{
+        ui.box{
+            w = if display then display.w else 4000,
+            h = bar.style.height,
+            material = "glass",
+            -- Glass alone vanishes on a dark wallpaper; the tint keeps it visible.
+            fill = "background/0.35",
+        },
+        ui.row(row),
+    }
 end
