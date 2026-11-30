@@ -1,0 +1,25 @@
+# A thin full-width bar in the notch strip: workspaces on the left, now playing
+# and status on the right. Widgets not defined here come from OmniWM's built-ins.
+
+theme = "matugen"
+leading = ["workspaces"]
+center = []
+trailing = ["media", "volume", "wifi", "battery", "clock"]
+
+[workspaceBar]
+position = "overlappingMenuBar"
+height = 24
+fullWidth = true
+# The strip is free space, so the bar stays up; settings.toml hides it otherwise.
+autoHide = false
+# The menu bar is hidden and windows already stay below the notch strip.
+reserveLayoutSpace = false
+hideEmptyWorkspaces = true
+transparentBackground = true
+backgroundOpacity = 0
+showItemBackgrounds = false
+showAccentHighlights = true
+showLabels = true
+
+[widgets.workspaces]
+indicator = "numbers"

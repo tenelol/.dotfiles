@@ -31,6 +31,13 @@ delib.scopedModule {
     # Template for OmniWM App Theming; registering it is a one-time GUI step
     # (docs/wallpaper-theming.md).
     xdg.configFile."omniwm/app-themes/nvim-palette".source = ./files/app-themes/nvim-palette;
+    # The bar's own OmniShell profile. Selecting it is a one-time
+    # `omniwmctl shell profile tener` (docs/window-managers.md).
+    xdg.configFile."omniwm/shell/tener/shell.toml" = {
+      source = ./files/shell/tener/shell.toml;
+      # Replaces the copy placed by hand before the first switch.
+      force = true;
+    };
     programs.omniwm = {
       enable = true;
       # The signed app lives in /Applications via darwin-installers; a second
