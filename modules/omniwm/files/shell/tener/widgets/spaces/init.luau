@@ -1,6 +1,8 @@
 -- Workspace numbers only: no app icons. The focused workspace is a wider accent
 -- pill, and the width and color spring between workspaces on a switch.
 
+local look = require("../lib/look")
+
 local SPRING = { response = 0.3, bounce = 0.3 }
 
 local function mark(workspace: BarWorkspace, size: number)
@@ -31,10 +33,10 @@ end
 
 function render(ctx: Context)
     local bar = ctx.data.bar
-    local size = math.max(14, bar.style.height - 6)
-    local row = { gap = 5, ui.box{ w = 4, h = 1 } }
+    local size = math.max(14, bar.style.height - 8)
+    local row = { gap = 4 }
     for _, workspace in ipairs(bar.workspaces) do
         row[#row + 1] = mark(workspace, size)
     end
-    return ui.row(row)
+    return look.bar(ctx, row)
 end
