@@ -35,6 +35,6 @@ rice ごとに window manager を選ぶ（README の Rice 節）。各 window ma
 - profile の選択は GUI が書く `~/.config/omniwm/shell/shell.toml` に入り、dotfiles では管理しない。新しいマシンでは一度だけ `omniwmctl shell profile tener` を実行する。既製のスタイルへ戻すには `omniwmctl shell profile vitreus`。
 - OmniWM は Nix store へのリンクになった `shell.toml` も読み、リンク先の変更も取り込む（0.8.0 で確認）。
 - フォーカス枠はウィンドウの角丸に沿って描かれ、枠の角を変える設定は無い。ウィンドウの角を macOS の `NSConvolutionOverride1`・`NSConvolutionOverride2`（0 は無視されるので 0.01）で四角くすれば角の隙間は埋まるが、見た目の好みで採っていない。
-- OmniWM の rice では macOS のメニューバーを自動で隠さない（`modules/omniwm/default.nix` が `_HIHideMenuBar` を false にする）。隠していると、ポインタを画面の最上端に当ててメニューバーが出た瞬間に Phi が前面に出て、OmniWM がそのワークスペースへ切り替えた。OmniWM のマウス追従（`followsMouse`）を切っても起きたので、OmniWM 側の設定では防げない。メニューバーはバーの裏に隠れ、ノッチのある画面ではウィンドウの領域も変わらない。
+- OmniWM の rice では macOS のメニューバーを自動で隠さない（`modules/omniwm/default.nix` が `_HIHideMenuBar` を false にする）。隠していると、ポインタを画面の最上端に当ててメニューバーが出た瞬間に Phi が前面に出て、OmniWM がそのワークスペースへ切り替えた。OmniWM のマウス追従（`followsMouse`）を切っても起きたので、OmniWM 側の設定では防げない。メニューバーはバーの裏に隠れ、ノッチのある画面ではウィンドウの領域も変わらない。値が false でも、switch の後に自動で隠れる動きが戻ることがある。そのときはシステム設定のメニューバーの自動非表示を一度「常に」にしてから「しない」に戻す。
 - 配色は [wallpaper-theming.md](./wallpaper-theming.md)。
 - Rift 固有のレイアウトや任意コマンドの起動は、別のキーボード daemon で真似しない。
