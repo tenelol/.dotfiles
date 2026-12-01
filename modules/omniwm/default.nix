@@ -22,6 +22,11 @@ delib.scopedModule {
 
   darwin.ifEnabled.home-manager.sharedModules = [ inputs.omniwm.homeManagerModules.default ];
 
+  # The menu bar stays up behind the OmniWM bar instead of auto-hiding. When it
+  # slid in at the top edge, Phi came to the front and pulled its workspace
+  # along (docs/window-managers.md).
+  darwin.ifEnabled.system.defaults.NSGlobalDomain._HIHideMenuBar = lib.mkForce false;
+
   darwin.ifDisabled.system.activationScripts.preActivation.text = stopDarwinWindowManager {
     labels = [ "org.nix-community.home.omniwm" ];
     processes = [ "OmniWM" ];
