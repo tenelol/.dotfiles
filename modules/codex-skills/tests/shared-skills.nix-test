@@ -35,9 +35,10 @@ in
 assert builtins.all (dir: builtins.all (name:
   files."${dir}/${name}".source == "/fixture/home/.agents/skills/${name}"
 ) (lib.subtractLists runtimeSpecificSkills repositorySkills ++ herdrSkillNames)) agentSkillDirs;
-assert shared.".agents/skills/herdr".source == "${herdr}/skills/herdr";
-assert shared.".agents/skills/herdr-pre-release-audit".source == "${herdr}/.agents/skills/herdr-pre-release-audit";
-assert shared.".agents/skills/herdr-throwaway-repro".source == "${herdr}/.agents/skills/herdr-throwaway-repro";
+# Catch upstream layout changes rather than restating the module's paths.
+assert builtins.all (name:
+  builtins.pathExists "${shared.".agents/skills/${name}".source}/SKILL.md"
+) [ "herdr" "herdr-pre-release-audit" "herdr-throwaway-repro" ];
 assert shared.".agents/skills/herdr-triage".source.path == "SKILL.md";
 assert lib.hasPrefix "---\nname: herdr-triage\n" shared.".agents/skills/herdr-triage".source.text;
 assert shared.".agents/skills/triage".source == ../../../.agents/skills/triage;
