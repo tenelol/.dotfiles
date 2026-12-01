@@ -26,6 +26,15 @@ rice ごとに window manager を選ぶ（README の Rice 節）。各 window ma
 ### バーと枠線
 
 - OmniWM の rice では SketchyBar と JankyBorders を無効にし、内蔵の workspace bar と枠線を使う（`rices/darwin/omniwm.nix`）。
-- 0.8.0 からバーは OmniShell のスタイルが描き、スタイルの値が `[workspaceBar]` より優先される。既定のスタイルは幅いっぱいでメニューバーに重なり、macOS のメニューバー自動非表示を「常に」にするので、見た目は Settings > Styles & Widgets で整える（旧 Workspace Bar のページ。Hidden Bar は Menu Bar の下にある）。
+- 0.8.0 からバーは OmniShell のスタイルが描き、スタイルの値が `[workspaceBar]` より優先される。スタイル（profile）は `~/.config/omniwm/shell/<名前>/shell.toml` のフォルダで、そこに無いウィジェットは内蔵のものが使われる。
+- バーは自作の profile `tener`（[`modules/omniwm/files/shell/tener/`](../modules/omniwm/files/shell/tener/)）で描く。ノッチの段（37.5pt）を下端まで埋める高さ 38pt で常に出す。ウィンドウはもともとノッチの段に入らないので、レイアウトの領域は確保しない。配色は profile が `matugen` テーマを指す（[wallpaper-theming.md](./wallpaper-theming.md)）。アイランドは `[island]` を既定の無効のままにして出さない。
+- ウィジェットは2つとも profile 自前の Luau で、内蔵のものは並べていない。
+  - `spaces`（左）: ワークスペースの番号だけを出す。内蔵の `workspaces` にはアプリのアイコンを消す設定が無い。
+  - `status`（右）: 時刻（日付なし）と、その左に必要なときだけ出る3つ。再生中の曲（曲名が左から右へ流れる）、切れているときの Wi-Fi、60% を切ったバッテリー。内蔵の時計はホバーで枠が出るので使わず、時刻のクリックで内蔵のカレンダーだけを借りて開く。
+- バーの背景は全幅の不透明な帯で、`spaces` が自分の背景として敷く。ウィジェットにはバーの幅が渡らず、画面端の近くから始まるのは leading のスロットだけなので、ディスプレイのピクセル幅（バーより必ず広い）で描いてはみ出しをバーに切らせている。中央のスロットはノッチの右から始まるので使えない。Liquid Glass（`material = "glass"`）にもできるが、すぐ裏に出ているメニューバーの文字が透けるので不透明にしている。
+- profile の選択は GUI が書く `~/.config/omniwm/shell/shell.toml` に入り、dotfiles では管理しない。新しいマシンでは一度だけ `omniwmctl shell profile tener` を実行する。既製のスタイルへ戻すには `omniwmctl shell profile vitreus`。
+- OmniWM は Nix store へのリンクになった `shell.toml` も読み、リンク先の変更も取り込む（0.8.0 で確認）。
+- フォーカス枠はウィンドウの角丸に沿って描かれ、枠の角を変える設定は無い。ウィンドウの角を macOS の `NSConvolutionOverride1`・`NSConvolutionOverride2`（0 は無視されるので 0.01）で四角くすれば角の隙間は埋まるが、見た目の好みで採っていない。
+- OmniWM の rice では macOS のメニューバーを自動で隠さない（`modules/omniwm/default.nix` が `_HIHideMenuBar` を false にする）。隠していると、ポインタを画面の最上端に当ててメニューバーが出た瞬間に Phi が前面に出て、OmniWM がそのワークスペースへ切り替えた。OmniWM のマウス追従（`followsMouse`）を切っても起きたので、OmniWM 側の設定では防げない。メニューバーはバーの裏に隠れ、ノッチのある画面ではウィンドウの領域も変わらない。
 - 配色は [wallpaper-theming.md](./wallpaper-theming.md)。
 - Rift 固有のレイアウトや任意コマンドの起動は、別のキーボード daemon で真似しない。
