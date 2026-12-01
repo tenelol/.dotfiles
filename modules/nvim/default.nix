@@ -351,6 +351,8 @@ delib.module {
           nil
           nvim.jupyterPython
           imagemagick
+          # ImageMagick delegates PDF rasterisation to `gs`.
+          ghostscript
           vscode-langservers-extracted
           stylua
           nixfmt
