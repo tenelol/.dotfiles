@@ -41,7 +41,7 @@ palette = 13=d6c0fa
 palette = 14=a9e1f0
 palette = 15=eef3fa
 window-colorspace = "display-p3"
-background-opacity = 0.7
+background-opacity = 0
 background-opacity-cells = false
 background-blur = true
 unfocused-split-opacity = 1
