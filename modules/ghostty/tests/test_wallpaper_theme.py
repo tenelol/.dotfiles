@@ -40,13 +40,6 @@ ROLES = {
     "on_tertiary_container": ("#201635", "#eaddff"),
     "error": ("#ba1a1a", "#ffb4ab"),
     "shadow": ("#000000", "#000000"),
-    # The custom colors of MATUGEN_CONFIG.
-    "red": ("#904a47", "#ffb3ae"),
-    "green": ("#2b6a46", "#93d5a9"),
-    "yellow": ("#5c631c", "#c5cc7b"),
-    "blue": ("#3e5f90", "#a8c8ff"),
-    "magenta": ("#69548d", "#d4bbfc"),
-    "cyan": ("#006876", "#83d2e3"),
 }
 COLORS = {name: {"light": {"color": light}, "dark": {"color": dark}} for name, (light, dark) in ROLES.items()}
 
@@ -143,21 +136,13 @@ class ThemeTests(unittest.TestCase):
         self.assertEqual(settings(light)["background"], "#f6f9fe")
         self.assertEqual(settings(light)["selection-background"], "#c8e6ff")
         self.assertEqual(len(palette(dark)), 16)
-        # ANSI 1 to 6 are the custom colors, in the terminal's order.
-        self.assertEqual(palette(dark)[1:7], ["#ffb3ae", "#93d5a9", "#c5cc7b", "#a8c8ff", "#d4bbfc", "#83d2e3"])
-        self.assertEqual(len(set(palette(light)[1:7])), 6)
-
-    def test_matugen_is_asked_for_every_terminal_hue(self):
-        config = tomllib.loads(module.MATUGEN_CONFIG)
-        self.assertEqual(config["templates"], {})
-        self.assertEqual(list(config["config"]["custom_colors"]), ["red", "green", "yellow", "blue", "magenta", "cyan"])
-        for color in config["config"]["custom_colors"].values():
-            self.assertRegex(color["color"], r"^#[0-9a-f]{6}$")
-            self.assertTrue(color["blend"])
+        # Red is the error role and blue, which Neovim and the shaders use as the accent, the tertiary.
+        self.assertEqual(palette(dark)[1], "#ffb4ab")
+        self.assertEqual(palette(dark)[4], "#cec0e8")
 
     def test_every_text_color_reads_on_the_background(self):
         faint = {name: dict(modes) for name, modes in COLORS.items()}
-        for name in (*module.ANSI_HUES, "outline"):
+        for name in ("error", "primary", "secondary", "tertiary", "outline"):
             faint[name] = {"light": {"color": "#f0f3f8"}, "dark": {"color": "#161a1d"}}
         for colors in (COLORS, faint):
             for mode in ("light", "dark"):
