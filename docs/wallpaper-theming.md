@@ -14,6 +14,7 @@ OmniWM の rice では、Ghostty・Neovim・herdr と OmniWM のバー・枠線�
 App Theming 入りの OmniWM が配布されるまで（2026-11-17 時点で最新 canary はマージ前、その後の canary ビルドは失敗が続いている）、つなぎで追従させている。OmniWM は配布バイナリをそのまま置いているので、上流の変更をパッチとして当てることはできない。
 
 - `ghostty-wallpaper-theme`（`modules/ghostty/files/wallpaper-theme.py`）が matugen で壁紙から Material 3 の色を取り、OmniWM と同じ `omniwm-light` / `omniwm-dark` を書いて Ghostty に `SIGUSR2` を送る。あわせて、OmniWM のテンプレートが書くはずの `~/.config/theme/omniwm-palette` も同じ色で書くので、Neovim は既存の読み取りと監視（`core/wallpaper-palette.lua`）でそのまま追従する。引数に画像を渡せば、その画像で作る。
+- 配色の作り方は matugen の `scheme-smart`。壁紙の色の濃さに応じてモノクロ・neutral・tonal spot・vibrant から選ばれるので、同じ色相の壁紙でも違うテーマになる。`scheme-tonal-spot` 固定のときは、14枚の壁紙が色相だけで分かれる4種類ほどにまとまっていた。色の薄い壁紙（earth-moon など）ではアクセントも無彩色になる。
 - 今の壁紙は `~/Library/Application Support/com.apple.wallpaper/Store/Index.plist` から、最後に表示されたデスクトップの画像として読む。Apple の非公開の形式なので、macOS の更新で読めなくなったら引数で渡す。画像ファイル以外の壁紙（単色、動く壁紙）では何もしない。
 - 壁紙の画像は `~/Pictures/Wallpapers` に置いてから設定する。元ファイルを消すと macOS は自分の控え（`~/Library/Containers/com.apple.wallpaper.extension.image/` の中）で表示を続けるが、そこは他アプリのデータとして保護されていて読めないので、色は前のまま残る。
 - launchd の `ghostty-wallpaper-theme` がそのフォルダを監視して実行する。ログは `/tmp/ghostty-wallpaper-theme.log`。
