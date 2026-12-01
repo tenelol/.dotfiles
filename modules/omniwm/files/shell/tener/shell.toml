@@ -14,7 +14,7 @@ height = 38
 fullWidth = true
 # The strip is free space, so the bar stays up; settings.toml hides it otherwise.
 autoHide = false
-# The menu bar is hidden and windows already stay below the notch strip.
+# Windows already stay below the notch strip, where the menu bar sits behind the bar.
 reserveLayoutSpace = false
 hideEmptyWorkspaces = true
 transparentBackground = true

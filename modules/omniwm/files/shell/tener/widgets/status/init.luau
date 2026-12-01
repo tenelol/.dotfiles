@@ -28,7 +28,7 @@ local function nowPlaying(ctx: Context, size: number)
         ui.stack{
             w = TITLE_WIDTH,
             h = height,
-            ui.path{ d = string.format("M 0 0 H %d V %.1f H 0 Z", TITLE_WIDTH, height), w = TITLE_WIDTH, h = height, mask = true },
+            ui.path{ d = "M0 0 H1 V1 H0 Z", viewBox = { 0, 0, 1, 1 }, w = TITLE_WIDTH, h = height, mask = true },
             -- The loop sits on a wrapper: text does not move on its own. Keyed by
             -- the text so a new song restarts the drift.
             ui.row{
@@ -43,15 +43,17 @@ local function nowPlaying(ctx: Context, size: number)
 end
 
 local function wifiOff(ctx: Context, size: number)
-    local wifi = ctx.data.wifi
-    if not wifi or (wifi.power and wifi.connected) then
+    -- Scalar selects: reading ctx.data.wifi would redraw on every signal change.
+    local power = ctx.select("wifi", "power")
+    local connected = ctx.select("wifi", "connected")
+    if power == nil or (power and connected) then
         return nil
     end
     return ui.symbol{
-        name = if wifi.power then "wifi.exclamationmark" else "wifi.slash",
+        name = if power then "wifi.exclamationmark" else "wifi.slash",
         size = size,
         color = "warning",
-        help = omniwm.l10n(if wifi.power then "Wi-Fi: Not Connected" else "Wi-Fi: Off"),
+        help = omniwm.l10n(if power then "Wi-Fi: Not Connected" else "Wi-Fi: Off"),
     }
 end
 
@@ -77,7 +79,8 @@ local function batteryLow(ctx: Context, size: number)
 end
 
 function render(ctx: Context)
-    local size = 13 * ctx.data.bar.style.height / 32
+    -- Only the height: ctx.data.bar would redraw on every workspace switch.
+    local size = 13 * ctx.select("bar", "style", "height") / 32
     local row = { gap = 14 }
     row[#row + 1] = nowPlaying(ctx, size)
     row[#row + 1] = wifiOff(ctx, size)

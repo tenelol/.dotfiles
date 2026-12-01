@@ -32,20 +32,18 @@ end
 function render(ctx: Context)
     local bar = ctx.data.bar
     local size = math.clamp(bar.style.height - 8, 14, 20)
-    local row = { gap = 4, ui.box{ w = 4, h = 1 } }
+    local row = { gap = 4, align = "leading", ui.box{ w = 4, h = 1 } }
     for _, workspace in ipairs(bar.workspaces) do
         row[#row + 1] = mark(workspace, size)
     end
     -- The bar's background rides along here: one solid strip across the display.
     -- The bar tells widgets nothing about its width, and only the leading slot
-    -- starts near the screen edge. The strip is the display's pixel width, never
-    -- narrower than the bar, and the bar clips the excess.
-    local system = ctx.data.system
-    local display = system and system.displays[1]
-    row.align = "leading"
+    -- starts near the screen edge. The strip is wider than any display and the
+    -- bar clips the excess. A fixed width: reading ctx.data.system for the
+    -- display width would make the host sample the system every 2 seconds.
     return ui.stack{
         ui.box{
-            w = if display then display.w else 4000,
+            w = 8000,
             h = bar.style.height,
             -- The leading slot starts a few points in from the screen edge.
             dx = -40,
