@@ -64,6 +64,7 @@ not part of the installation workflow.
 | Native PKG and Mac App Store apps | [darwin-installers](./modules/darwin-installers) |
 | Immutable GUI bundles, CLI Casks and fonts | [brew-casks](./modules/brew-casks) |
 | Other CLI tools | [darwin-cli](./modules/darwin-cli) |
+| Agent CLIs (`claude`, `codex`, `agy`) | Official installers, outside Nix (see [Claude Code](#claude-code)) |
 
 Use denix and `nh` for bootstrap installation. Self-updating apps live in
 `/Applications` and can use their own update buttons; later switches retain
@@ -97,6 +98,8 @@ Use `$ask-claude` in Codex to ask Claude Code a question, request a review, or d
 ## Claude Code
 
 Run `claude` in a project directory (`cc` in Fish). The native Claude Code installation updates itself with `claude update` and uses the existing Claude subscription login.
+
+The agent CLIs change too often to pin, so their official installers own the binaries in `~/.local/bin`, ahead of Nix on `PATH`; Home Manager manages only their rules, skills, theme and the Codex Fish completion. On a new Mac, install them once: [Codex](https://github.com/openai/codex#installation) with `curl -fsSL https://chatgpt.com/codex/install.sh | sh` (update with `codex update`), and [Antigravity CLI](https://antigravity.google/docs/getting-started) with `curl -fsSL https://antigravity.google/cli/install.sh | bash` (`agy` updates itself in the background). The desktop apps follow the self-updating app catalog above.
 
 Home Manager builds `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md` from the [shared global rules](./modules/vault-context/files/shared/global-rules.md) plus each agent's own section ([Claude](./modules/vault-context/files/claude/CLAUDE.md), [Codex](./modules/vault-context/files/codex/AGENTS.md)) through the [context module](./modules/vault-context), so Codex-only rules stay out of Claude. The same module writes Antigravity's global rules to `~/.gemini/config/AGENTS.md` from the shared rules plus its [own section](./modules/vault-context/files/antigravity/AGENTS.md); the app and `agy` share that customization root and find project `AGENTS.md` files themselves. Keep Claude's user settings writable. Set Project instructions to `claude-md-and-agents-md` to load project `AGENTS.md` alongside existing `CLAUDE.md`; this repository's `CLAUDE.md` imports `AGENTS.md` directly. See the [official instructions documentation](https://code.claude.com/docs/en/memory#agents-md).
 

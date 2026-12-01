@@ -295,26 +295,5 @@
         "NotoSansCJK.ttc"
       ]
     }
-  ],
-  "binaries": [
-    {
-      "name": "codex",
-      "packageFiles": [
-        "bin",
-        "codex-package.json",
-        "codex-path",
-        "codex-resources"
-      ],
-      "completions": {
-        "codex": {
-          "bash": "share/bash-completion/completions/codex",
-          "zsh": "share/zsh/site-functions/_codex",
-          "fish": "share/fish/vendor_completions.d/codex.fish"
-        }
-      },
-      "completionArgs": [
-        "completion"
-      ]
-    }
   ]
 }

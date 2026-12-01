@@ -7,7 +7,7 @@ let
   manifest = builtins.fromJSON (builtins.readFile ../files/apps.json);
   selected =
     manifest.base ++ lib.optionals config.myconfig.host.fullDesktopFeatured manifest.fullDesktop;
-  names = map (app: app.name) (selected ++ manifest.binaries);
+  names = map (app: app.name) selected;
   home = config.home-manager.users.${config.system.primaryUser};
   actual = lib.listToAttrs (
     map (package: {
@@ -27,18 +27,12 @@ let
   fontsMatch = builtins.all (
     font: builtins.any (package: package.drvPath == expected.${font.name}.drvPath) config.fonts.packages
   ) manifest.fonts;
-  binaryCompletions = builtins.filter (
-    package: builtins.match "codex-completions-.*" (package.name or "") != null
-  ) home.home.packages;
-
 in
 assert builtins.length (builtins.attrNames actual) == builtins.length names;
 assert applicationsMatch && cliMatch && fontsMatch;
-assert builtins.length binaryCompletions == 1;
 
 {
   applications = builtins.length names;
   cliSources = "matched";
-  completions = "matched";
   fonts = builtins.length manifest.fonts;
 }

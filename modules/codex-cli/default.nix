@@ -13,5 +13,10 @@ delib.module {
       source = ./files/tokyonight-muted.tmTheme;
       force = true;
     };
+    # The official installer keeps Codex self-updating outside Nix, so
+    # completions come from whichever version is currently installed.
+    xdg.configFile."fish/completions/codex.fish".text = ''
+      command -q codex; and codex completion fish | source
+    '';
   };
 }

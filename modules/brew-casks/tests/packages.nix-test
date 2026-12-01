@@ -28,7 +28,7 @@ let
     map (app: {
       name = app.name;
       value = brewCask (builtins.removeAttrs app [ "name" ] // { cask = casks.${app.name}; });
-    }) (apps.base ++ apps.fullDesktop ++ apps.binaries ++ apps.fonts)
+    }) (apps.base ++ apps.fullDesktop ++ apps.fonts)
   );
 in
 packages

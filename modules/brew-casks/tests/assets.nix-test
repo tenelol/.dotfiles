@@ -5,8 +5,7 @@ let
     name = spec.name;
     drvPath = packages.${spec.name}.drvPath;
     fonts = spec.fontFiles or [ ];
-  }) (manifest.fonts ++ manifest.binaries);
+  }) manifest.fonts;
 in
 assert builtins.length manifest.fonts == 10;
-assert packages.codex.version == "0.160.0";
 metadata
