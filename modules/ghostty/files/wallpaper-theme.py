@@ -368,8 +368,11 @@ def main():
     if not image.is_file():
         # macOS keeps showing its own copy, which sits in a folder this script may not read.
         sys.exit(f"{image} is gone; set the wallpaper from a file that stays, such as one in ~/Pictures/Wallpapers.")
+    # scheme-smart picks the scheme from the wallpaper (monochrome, neutral, tonal spot
+    # or vibrant), so wallpapers of one hue still get different themes.
     result = subprocess.run(
-        [arguments.matugen, "image", str(image), "--prefer", "saturation", "--json", "hex", "--dry-run", "--quiet"],
+        [arguments.matugen, "image", str(image), "--type", "scheme-smart"]
+        + ["--prefer", "saturation", "--json", "hex", "--dry-run", "--quiet"],
         capture_output=True,
         text=True,
     )
