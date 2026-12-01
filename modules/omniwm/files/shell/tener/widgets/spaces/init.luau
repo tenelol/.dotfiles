@@ -36,11 +36,10 @@ function render(ctx: Context)
     for _, workspace in ipairs(bar.workspaces) do
         row[#row + 1] = mark(workspace, size)
     end
-    -- The bar's background rides along here: one Liquid Glass strip across the
-    -- display. The bar has no glass background of its own and tells widgets
-    -- nothing about its width, and only the leading slot starts at the screen
-    -- edge. The strip is the display's pixel width, never narrower than the
-    -- bar, and the bar clips the excess.
+    -- The bar's background rides along here: one solid strip across the display.
+    -- The bar tells widgets nothing about its width, and only the leading slot
+    -- starts near the screen edge. The strip is the display's pixel width, never
+    -- narrower than the bar, and the bar clips the excess.
     local system = ctx.data.system
     local display = system and system.displays[1]
     row.align = "leading"
@@ -50,10 +49,9 @@ function render(ctx: Context)
             h = bar.style.height,
             -- The leading slot starts a few points in from the screen edge.
             dx = -40,
-            material = "glass",
-            -- Mostly tint: the pointer at the top edge reveals the macOS menu bar
-            -- behind the bar, and clearer glass shows its text through.
-            fill = "background/0.88",
+            -- Solid, not glass: the macOS menu bar stays up right behind the bar
+            -- (modules/omniwm/default.nix), and anything translucent shows its text.
+            fill = "background",
         },
         ui.row(row),
     }
