@@ -102,7 +102,6 @@ delib.module {
       swiftlint
       # Renders PDFs inside Ghostty through the Kitty graphics protocol.
       tdf
-      tre-command
       typst
       # Browses Excel and CSV sheets in the terminal.
       visidata

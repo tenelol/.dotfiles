@@ -38,7 +38,6 @@ let
     eza
     bat
     gomi
-    tre-command
     ripgrep
     prettierd
     prettier
