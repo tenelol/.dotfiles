@@ -38,19 +38,11 @@ delib.scopedModule {
     xdg.configFile."omniwm/app-themes/nvim-palette".source = ./files/app-themes/nvim-palette;
     # The bar's own OmniShell profile. Selecting it is a one-time
     # `omniwmctl shell profile tener` (docs/window-managers.md).
-    # force replaces the copies placed by hand before the first switch.
-    xdg.configFile."omniwm/shell/tener/shell.toml" = {
-      source = ./files/shell/tener/shell.toml;
-      force = true;
-    };
-    xdg.configFile."omniwm/shell/tener/widgets/status/init.luau" = {
-      source = ./files/shell/tener/widgets/status/init.luau;
-      force = true;
-    };
-    xdg.configFile."omniwm/shell/tener/widgets/spaces/init.luau" = {
-      source = ./files/shell/tener/widgets/spaces/init.luau;
-      force = true;
-    };
+    xdg.configFile."omniwm/shell/tener/shell.toml".source = ./files/shell/tener/shell.toml;
+    xdg.configFile."omniwm/shell/tener/widgets/status/init.luau".source =
+      ./files/shell/tener/widgets/status/init.luau;
+    xdg.configFile."omniwm/shell/tener/widgets/spaces/init.luau".source =
+      ./files/shell/tener/widgets/spaces/init.luau;
     programs.omniwm = {
       enable = true;
       # The signed app lives in /Applications via darwin-installers; a second
