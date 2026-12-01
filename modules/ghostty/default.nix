@@ -17,28 +17,15 @@ let
       builtins.readFile ./files/shaders/hud_common.glsl + "\n" + builtins.readFile ./files/shaders/${name}
     );
 
+  readabilityShader = ./files/shaders/readability_scrim.glsl;
   mkReadabilityShader =
     myconfig:
-    pkgs.writeText "ghostty-readability-scrim.glsl" ''
-      const float SCRIM_ALPHA = ${toString myconfig.theme.ghostty.readabilityScrim};
-
-      void mainImage(out vec4 fragColor, in vec2 fragCoord) {
-          vec2 uv = fragCoord.xy / iResolution.xy;
-          vec4 baseColor = texture(iChannel0, uv);
-
-          if (SCRIM_ALPHA <= 0.0) {
-              fragColor = baseColor;
-              return;
-          }
-
-          float backgroundMask = 1.0 - smoothstep(0.02, 0.18, baseColor.a);
-          float scrimAlpha = SCRIM_ALPHA * backgroundMask;
-          vec3 scrimColor = iBackgroundColor * 0.55;
-          vec3 color = mix(baseColor.rgb, scrimColor, scrimAlpha);
-
-          fragColor = vec4(color, max(baseColor.a, scrimAlpha));
-      }
-    '';
+    pkgs.writeText "ghostty-readability-scrim.glsl" (
+      builtins.replaceStrings
+        [ "const float SCRIM_ALPHA = 0.42;" ]
+        [ "const float SCRIM_ALPHA = ${toString myconfig.theme.ghostty.readabilityScrim};" ]
+        (builtins.readFile readabilityShader)
+    );
 
   themedConfigText =
     myconfig:
@@ -67,6 +54,9 @@ let
   # Ghostty. A color set in the config itself would override the theme, so
   # every color line is replaced by one theme reference.
   omniwmThemeLine = "theme = light:omniwm-light,dark:omniwm-dark";
+  # The scrim follows the wallpaper too: the stand-in below writes it.
+  readabilityShaderLine = "custom-shader = ~/.config/ghostty/shaders/readability_scrim.glsl";
+  wallpaperScrimLine = "custom-shader = ~/.config/ghostty/wallpaper_scrim.glsl";
   colorKeys = [
     "foreground"
     "background"
@@ -87,6 +77,8 @@ let
             line:
             if lib.hasPrefix "foreground = " line then
               [ omniwmThemeLine ]
+            else if line == readabilityShaderLine then
+              [ wallpaperScrimLine ]
             else if isColorLine line || lib.hasPrefix "theme = " line then
               [ ]
             else
@@ -111,7 +103,7 @@ let
   # below once App Theming is on (docs/wallpaper-theming.md).
   wallpaperTheme = pkgs.writeShellScriptBin "ghostty-wallpaper-theme" ''
     exec ${pkgs.python3}/bin/python3 ${./files/wallpaper-theme.py} \
-      --matugen ${pkgs.matugen}/bin/matugen "$@"
+      --matugen ${pkgs.matugen}/bin/matugen --scrim-shader ${readabilityShader} "$@"
   '';
 
   auroraShader =
@@ -163,6 +155,11 @@ delib.module {
               $DRY_RUN_CMD ${pkgs.coreutils}/bin/install -D -m 0644 ${mkSeedTheme myconfig} "$target"
             fi
           done
+          # The config reads it before the stand-in has run once.
+          target="$HOME/.config/ghostty/wallpaper_scrim.glsl"
+          if [ ! -e "$target" ]; then
+            $DRY_RUN_CMD ${pkgs.coreutils}/bin/install -D -m 0644 ${mkReadabilityShader myconfig} "$target"
+          fi
         ''
       );
 

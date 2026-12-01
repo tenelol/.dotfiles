@@ -227,6 +227,27 @@ class ThemeTests(unittest.TestCase):
             self.assertEqual((Path(temporary) / "settings.toml.before-wallpaper-borders").read_text(), OMNIWM_SETTINGS)
             self.assertEqual(len(list(Path(temporary).iterdir())), 2)
 
+    def test_the_scrim_darkens_with_the_wallpaper_until_text_reads(self):
+        dark = module.scrim_alpha(["#101010"] * 100, COLORS, "dark")
+        bright = module.scrim_alpha(["#f0f0f0"] * 100, COLORS, "dark")
+        self.assertEqual(dark, module.SCRIM_RANGE[0])
+        self.assertLess(dark, bright)
+        self.assertLessEqual(bright, module.SCRIM_RANGE[1])
+        scrim = "#" + "".join(f"{round(v * module.SCRIM_SHADE):02x}" for v in module.channels("#101417"))
+        self.assertGreaterEqual(module.contrast(module.blend("#f0f0f0", scrim, bright), "#dfe3e8"), module.MIN_CONTRAST)
+        # A few bright pixels on a dark wallpaper do not decide it.
+        self.assertEqual(module.scrim_alpha(["#101010"] * 95 + ["#ffffff"] * 5, COLORS, "dark"), dark)
+
+    def test_the_scrim_shader_changes_only_its_alpha(self):
+        template = (FEATURE / "files/shaders/readability_scrim.glsl").read_text()
+        shader = module.scrim_shader(template, 0.6)
+        self.assertIn("const float SCRIM_ALPHA = 0.60;", shader)
+        self.assertEqual(shader.replace("0.60;", "0.42;"), template)
+
+    def test_sips_pixels_are_read_in_order(self):
+        ppm = "P3\n# 8-bit ppm - RGB\n2 1\n255\n255 0 16\n0 128 255\n"
+        self.assertEqual(module.ppm_colors(ppm), ["#ff0010", "#0080ff"])
+
     def test_files_are_written_once_and_left_to_omniwm(self):
         with tempfile.TemporaryDirectory() as temporary:
             themes = Path(temporary) / "themes"
