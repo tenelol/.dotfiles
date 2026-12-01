@@ -37,6 +37,10 @@ class ShaderTest(unittest.TestCase):
     def test_configured_shaders_are_deployed(self) -> None:
         module = (MODULE / "default.nix").read_text()
         deployed = set(re.findall(r'"ghostty/shaders/([^"]+)"\.source', module))
+        # The HUD effects are linked from one name list.
+        hud = re.search(r"genAttrs' \[(.*?)\]", module, re.S)
+        self.assertIsNotNone(hud)
+        deployed |= set(re.findall(r'"([^"]+\.glsl)"', hud.group(1)))
         for config in ("config", "config-darwin"):
             text = (MODULE / "files" / config).read_text()
             for name in re.findall(r"^#? ?custom-shader = ~/\.config/ghostty/shaders/(\S+)$", text, re.M):
