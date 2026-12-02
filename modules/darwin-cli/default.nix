@@ -36,6 +36,10 @@ delib.module {
 
   options = delib.singleEnableOption hostTraits.darwinDesktop;
 
+  # The 1Password app integrates only with the CLI at /usr/local/bin/op, where
+  # this nix-darwin module installs it.
+  darwin.ifEnabled.programs._1password.enable = true;
+
   home.ifEnabled.home.file.".local/bin/llvm-config".source =
     "${pkgs.llvmPackages_22.llvm.dev}/bin/llvm-config";
 
