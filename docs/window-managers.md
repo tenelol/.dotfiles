@@ -28,10 +28,11 @@ rice ごとに window manager を選ぶ（README の Rice 節）。各 window ma
 - OmniWM の rice では SketchyBar と JankyBorders を無効にし、内蔵の workspace bar と枠線を使う（`rices/darwin/omniwm.nix`）。
 - 0.8.0 からバーは OmniShell のスタイルが描き、スタイルの値が `[workspaceBar]` より優先される。スタイル（profile）は `~/.config/omniwm/shell/<名前>/shell.toml` のフォルダで、そこに無いウィジェットは内蔵のものが使われる。
 - バーは自作の profile `tener`（[`modules/omniwm/files/shell/tener/`](../modules/omniwm/files/shell/tener/)）で描き、ノッチの段を埋める高さで常に出す。値と理由は `shell.toml` のコメントにある。配色は profile が `matugen` テーマを指す（[wallpaper-theming.md](./wallpaper-theming.md)）。アイランドは `[island]` を既定の無効のままにして出さない。
-- ウィジェットは2つとも profile 自前の Luau で、内蔵のものは並べていない。表示内容は各 `init.luau` の先頭のコメントにある。
+- ウィジェットは3つとも profile 自前の Luau で、内蔵のものは並べていない。表示内容は各 `init.luau` の先頭のコメントにある。
+  - `nix-menu`（左端）: NixOS のロゴ。クリックで `open-menu-anywhere` を実行し、前面アプリのメニューを Apple メニューごと出す。メニューバーはバーの裏に隠れて押せないので、その代わりになる。内蔵の `apple-menu`・`app-menu` は2つに分かれるので使わない。
   - `spaces`（左）: ワークスペースの番号だけを出す。内蔵の `workspaces` も `indicator = "numbers"`・`compact = true` で番号だけになるが、フォーカス中の番号を幅2倍の pill にしてばねで動かすため自作している。
   - `status`（右）: 時刻と、必要なときだけ出る曲・Wi-Fi・バッテリー。内蔵の時計はホバーで枠が出るので使わず、時刻のクリックで内蔵のカレンダーだけを借りて開く。
-- バーの背景は `spaces` が敷く不透明な帯で、画面端の近くから始まるのが leading のスロットだけだからそこに置く。中央のスロットはノッチの右から始まるので使えない。Liquid Glass（`material = "glass"`）は、すぐ裏に出ているメニューバーの文字が透けるので使わない。帯は不透明になったので、バー自身の背景（`[workspaceBar]` の `transparentBackground = false`・`backgroundOpacity = 1`・`barFill = "background"`、celestial の profile が使う組み合わせ）で置き換えられる見込みがあるが、全幅が塗られるかを実機で確かめていない。
+- バーの背景はバー自身の不透明な塗り（`[workspaceBar]` の `transparentBackground = false`・`backgroundOpacity = 1`・`barFill = "background"`）で、全幅の画面端まで塗られる（0.8.0 で確認）。以前はウィジェットが幅 8000pt の帯を敷いていたが、その後ろに並べたウィジェットが画面外へ押し出されるのでやめた。Liquid Glass（`material = "glass"`）は、すぐ裏に出ているメニューバーの文字が透けるので使わない。
 - profile の選択は GUI が書く `~/.config/omniwm/shell/shell.toml` に入り、dotfiles では管理しない。新しいマシンでは一度だけ `omniwmctl shell profile tener` を実行する。既製のスタイルへ戻すには `omniwmctl shell profile vitreus`。
 - OmniWM は Nix store へのリンクになった `shell.toml` も読み、リンク先の変更も取り込む（0.8.0 で確認）。
 - フォーカス枠はウィンドウの角丸に沿って描かれ、枠の角を変える設定は無い。ウィンドウの角を macOS の `NSConvolutionOverride1`・`NSConvolutionOverride2`（0 は無視されるので 0.01）で四角くすれば角の隙間は埋まるが、見た目の好みで採っていない。
