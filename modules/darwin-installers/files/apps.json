@@ -229,5 +229,12 @@
       "com.docker.backend",
       "com.docker.virtualization"
     ]
+  },
+  {
+    "name": "1password",
+    "app": "1Password",
+    "bundleId": "com.1password.1password",
+    "teamId": "2BUA8C4S2C",
+    "migrateBeforeNixApps": false
   }
 ]
