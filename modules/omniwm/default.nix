@@ -1,6 +1,7 @@
 {
   delib,
   desktopSelection,
+  homeDir,
   hostTraits,
   hm,
   inputs,
@@ -24,7 +25,8 @@ delib.scopedModule {
 
   # The menu bar stays up behind the OmniWM bar instead of auto-hiding. When it
   # slid in at the top edge, Phi came to the front and pulled its workspace
-  # along (docs/window-managers.md).
+  # along. OmniWM itself turns auto-hide on at launch; the
+  # omniwm-menu-bar agent below turns it back off (docs/window-managers.md).
   darwin.ifEnabled.system.defaults.NSGlobalDomain._HIHideMenuBar = lib.mkForce false;
 
   darwin.ifDisabled.system.activationScripts.preActivation.text = stopDarwinWindowManager {
@@ -72,6 +74,20 @@ delib.scopedModule {
     launchd.agents.omniwm.config = {
       Program = lib.mkForce "/Applications/OmniWM.app/Contents/MacOS/OmniWM";
       ProcessType = "Interactive";
+    };
+    # OmniWM writes the auto-hide preference into the global domain.
+    launchd.agents.omniwm-menu-bar = {
+      enable = true;
+      config = {
+        ProgramArguments = [
+          "/bin/bash"
+          "${./files/keep-menu-bar-visible.sh}"
+        ];
+        WatchPaths = [ "${homeDir}/Library/Preferences/.GlobalPreferences.plist" ];
+        RunAtLoad = true;
+        StandardOutPath = "/tmp/omniwm-menu-bar.log";
+        StandardErrorPath = "/tmp/omniwm-menu-bar.log";
+      };
     };
     home.activation.registerOmniwm = hm.dag.entryAfter [ "setupLaunchAgents" ] ''
       $DRY_RUN_CMD /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister \
