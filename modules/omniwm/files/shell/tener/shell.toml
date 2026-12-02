@@ -1,9 +1,9 @@
-# A full-width bar filling the notch strip: workspaces on the left, now playing
-# and the time on the right. `spaces` and `status` are this profile's own
-# widgets.
+# A full-width bar filling the notch strip: a menu button and workspaces on the
+# left, now playing and the time on the right. `nix-menu`, `spaces` and
+# `status` are this profile's own widgets.
 
 theme = "matugen"
-leading = ["spaces"]
+leading = ["nix-menu", "spaces"]
 center = []
 trailing = ["status"]
 
@@ -17,8 +17,11 @@ autoHide = false
 # Windows already stay below the notch strip, where the menu bar sits behind the bar.
 reserveLayoutSpace = false
 hideEmptyWorkspaces = true
-transparentBackground = true
-backgroundOpacity = 0
+# Solid, not glass: the macOS menu bar stays up right behind the bar
+# (modules/omniwm/default.nix), and anything translucent shows its text.
+transparentBackground = false
+backgroundOpacity = 1
+barFill = "background"
 showItemBackgrounds = false
 showAccentHighlights = true
 showLabels = true

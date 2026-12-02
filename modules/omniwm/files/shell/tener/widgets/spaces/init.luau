@@ -36,21 +36,5 @@ function render(ctx: Context)
     for _, workspace in ipairs(bar.workspaces) do
         row[#row + 1] = mark(workspace, size)
     end
-    -- The bar's background rides along here: one solid strip across the display.
-    -- The bar tells widgets nothing about its width, and only the leading slot
-    -- starts near the screen edge. The strip is wider than any display and the
-    -- bar clips the excess. A fixed width: reading ctx.data.system for the
-    -- display width would make the host sample the system every 2 seconds.
-    return ui.stack{
-        ui.box{
-            w = 8000,
-            h = bar.style.height,
-            -- The leading slot starts a few points in from the screen edge.
-            dx = -40,
-            -- Solid, not glass: the macOS menu bar stays up right behind the bar
-            -- (modules/omniwm/default.nix), and anything translucent shows its text.
-            fill = "background",
-        },
-        ui.row(row),
-    }
+    return ui.row(row)
 end
