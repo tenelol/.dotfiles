@@ -297,6 +297,25 @@ class ThemeTests(unittest.TestCase):
             self.assertIsNone(write())
             self.assertEqual(dark.read_text(), "foreground = c9d4e3\n")
 
+    def test_rex_imports_both_themes_and_reports_a_miss(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            themes = Path(temporary) / "themes"
+            calls = Path(temporary) / "calls"
+            command = Path(temporary) / "rex"
+            self.assertFalse(module.import_rex_themes(command, themes))
+
+            command.write_text(f'#!/bin/sh\necho "$@" >> {calls}\n')
+            command.chmod(0o755)
+            self.assertTrue(module.import_rex_themes(command, themes))
+            self.assertEqual(
+                calls.read_text().splitlines(),
+                [f"--autostart=false do client.theme.import path={themes}/omniwm-{name}" for name in ("light", "dark")],
+            )
+
+            # Rex is closed, or its Remote Control is off.
+            command.write_text("#!/bin/sh\nexit 1\n")
+            self.assertFalse(module.import_rex_themes(command, themes))
+
 
 if __name__ == "__main__":
     unittest.main()
