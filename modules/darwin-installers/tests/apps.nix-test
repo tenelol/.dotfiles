@@ -23,8 +23,8 @@ let
     package: builtins.any (actual: actual.drvPath == package.drvPath) home.home.packages
   ) full.packages;
 in
-assert lib.length full.installers == 26;
-assert lib.length base.installers == 18;
+assert lib.length full.installers == 27;
+assert lib.length base.installers == 19;
 assert !(builtins.elem "docker-desktop" (names base));
 assert !(builtins.elem "moocs-collect" (names base));
 assert lib.all (entry: entry.owner == "fixture-owner") full.installers;

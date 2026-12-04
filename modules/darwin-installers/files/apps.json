@@ -101,6 +101,12 @@
     "teamId": "SY64MV22J9"
   },
   {
+    "name": "bettertouchtool",
+    "app": "BetterTouchTool",
+    "bundleId": "com.hegenberg.BetterTouchTool",
+    "teamId": "DAFVSXZ82P"
+  },
+  {
     "name": "omniwm",
     "app": "OmniWM",
     "bundleId": "com.barut.OmniWM",
