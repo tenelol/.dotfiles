@@ -35,5 +35,15 @@ delib.scopedModule {
 
   home.ifEnabled = {
     xdg.configFile."hypr/hyprland.conf".text = displayConfig + "\n" + baseConfig;
+
+    # Plain Hyprland never reaches graphical-session.target, which refuses a
+    # manual start, so xdg-desktop-portal (and with it apps opening URLs in
+    # the default browser) and Vicinae stayed down. hyprland.conf starts this.
+    systemd.user.targets.hyprland-session.Unit = {
+      Description = "Hyprland session";
+      BindsTo = [ "graphical-session.target" ];
+      Wants = [ "graphical-session-pre.target" ];
+      After = [ "graphical-session-pre.target" ];
+    };
   };
 }
