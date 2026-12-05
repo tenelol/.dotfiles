@@ -37,6 +37,14 @@ delib.module {
     xdg.configFile."niri/config.kdl".text =
       baseConfig + lib.optionalString (hostOverlay != "") "\n" + hostOverlay;
 
+    home.packages = [
+      (pkgs.writeShellApplication {
+        name = "niri-quake-terminal";
+        runtimeInputs = [ pkgs.jq ];
+        text = builtins.readFile ./files/niri-quake-terminal.sh;
+      })
+    ];
+
     home.file.".local/bin/niri-screenshot" = {
       source = ./files/niri-screenshot;
       executable = true;

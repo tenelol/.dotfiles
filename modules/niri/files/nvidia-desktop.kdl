@@ -13,5 +13,18 @@ output "I-O Data Device Inc LCD-GC243HXD 0x00000CA6" {
     position x=2560 y=540
 }
 
+// OmniWM's workspaces (modules/omniwm/files/settings.toml): 6 and 7 on the
+// secondary monitor, the others on the 4K screen. Named, so that they keep
+// their numbers and Alt+N reaches the same one as on macOS.
+workspace "1" { open-on-output "PNP(JPN) JAPANNEXT MNT 0x00000001"; }
+workspace "2" { open-on-output "PNP(JPN) JAPANNEXT MNT 0x00000001"; }
+workspace "3" { open-on-output "PNP(JPN) JAPANNEXT MNT 0x00000001"; }
+workspace "4" { open-on-output "PNP(JPN) JAPANNEXT MNT 0x00000001"; }
+workspace "5" { open-on-output "PNP(JPN) JAPANNEXT MNT 0x00000001"; }
+workspace "6" { open-on-output "I-O Data Device Inc LCD-GC243HXD 0x00000CA6"; }
+workspace "7" { open-on-output "I-O Data Device Inc LCD-GC243HXD 0x00000CA6"; }
+workspace "8" { open-on-output "PNP(JPN) JAPANNEXT MNT 0x00000001"; }
+workspace "9" { open-on-output "PNP(JPN) JAPANNEXT MNT 0x00000001"; }
+
 // Focus the left monitor (the 4K screen) after outputs settle.
 spawn-sh-at-startup "sleep 0.3; niri msg action focus-monitor-left"

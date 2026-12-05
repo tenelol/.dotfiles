@@ -41,6 +41,9 @@ WAYBAR_ROLES = {
     "fg_secondary": "on_surface_variant",
     "error": "error",
 }
+# Linux: niri's border, included by its config (modules/niri) and live-reloaded:
+# OmniWM's gradient, on the focused window only.
+NIRI_COLORS = Path.home() / ".config/niri/colors.kdl"
 # Linux: the link the `wallpaper` command keeps (modules/theme/files/wallpaper.sh).
 WALLPAPER_STATE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "wallpaper"
 THEMES = Path.home() / ".config/ghostty/themes"
@@ -299,6 +302,18 @@ def waybar_colors(colors, mode):
     )
 
 
+def niri_colors(colors, mode):
+    """niri's border with OmniWM's gradient roles (BORDER_ROLES)."""
+    start, end = (colors[BORDER_ROLES[f"borders.gradient.{end}"]][mode]["color"].lower() for end in ("start", "end"))
+    return HEADER.replace("#", "//", 1) + f"""
+layout {{
+    border {{
+        active-gradient from="{start}" to="{end}" angle=135
+    }}
+}}
+"""
+
+
 def table_span(lines):
     """Line range of [theme.custom], header through last key, as modules/herdr/files/sync-config.py keeps it."""
     start = next((i for i, line in enumerate(lines) if HERDR_TABLE.match(line.rstrip("\r\n"))), None)
@@ -511,6 +526,8 @@ def main():
         # SIGUSR2 reloads waybar's config and style; the process name is Nixpkgs' wrapper's.
         pkill = shutil.which("pkill") or "/usr/bin/pkill"
         subprocess.run([pkill, "-USR2", "-x", "waybar|\\.waybar-wrappe"], check=False)
+    if not darwin and replace(NIRI_COLORS, niri_colors(json.loads(result.stdout)["colors"], mode)):
+        changed.add("niri")
     if "herdr" in changed:
         # launchd starts this with a bare PATH. Without a running server there is nothing to reload.
         profile = f"/etc/profiles/per-user/{Path.home().name}/bin"

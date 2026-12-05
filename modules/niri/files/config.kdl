@@ -77,7 +77,8 @@ input {
 // https://yalter.github.io/niri/Configuration:-Layout
 layout {
     // Set gaps around windows in logical pixels.
-    gaps 6
+    // No gaps, as OmniWM (modules/omniwm/files/settings.toml).
+    gaps 0
 
     // When to center a column when changing focus, options are:
     // - "never", default behavior, focusing an off-screen column will keep at the left
@@ -96,6 +97,7 @@ layout {
         proportion 0.5
         proportion 0.7
         proportion 0.9
+        proportion 1.0
 
         // Fixed sets the width in logical pixels exactly.
         // fixed 1920
@@ -105,7 +107,8 @@ layout {
     // preset-window-heights { }
 
     // You can change the default width of the new windows.
-    default-column-width { proportion 0.7; }
+    // New windows open at the full width, as in OmniWM.
+    default-column-width { proportion 1.0; }
     // If you leave the brackets empty, the windows themselves will decide their initial width.
     // default-column-width {}
 
@@ -159,24 +162,14 @@ layout {
     }
 
     // You can also add a border. It's similar to the focus ring, but always visible.
+    // OmniWM's border (modules/omniwm/files/settings.toml): 2 pixels, a
+    // gradient on the focused window only. The wallpaper replaces these colors
+    // through colors.kdl, included after this block.
     border {
-        // The settings are the same as for the focus ring.
-        // If you enable the border, you probably want to disable the focus ring.
-        off
-
-        width 4
-        active-color "#ffc87f"
-        inactive-color "#505050"
-
-        // Color of the border around windows that request your attention.
-        urgent-color "#9b0000"
-
-        // Gradients can use a few different interpolation color spaces.
-        // For example, this is a pastel rainbow gradient via in="oklch longer hue".
-        //
-        // active-gradient from="#e5989b" to="#ffb4a2" angle=45 relative-to="workspace-view" in="oklch longer hue"
-
-        // inactive-gradient from="#505050" to="#808080" angle=45 relative-to="workspace-view"
+        width 2
+        active-gradient from="#8ab4f8" to="#c58af9" angle=135
+        inactive-color "#00000000"
+        urgent-color "#f28b82"
     }
 
     // You can enable drop shadows for windows.
@@ -228,6 +221,10 @@ layout {
         bottom 20
     }
 }
+
+// Written by the wallpaper theme script (modules/ghostty); absent until a
+// wallpaper is set.
+include optional=true "~/.config/niri/colors.kdl"
 
 // Add lines like this to spawn processes at startup.
 // Note that running niri as a session supports xdg-desktop-autostart,
@@ -310,6 +307,19 @@ window-rule {
     }
 }
 
+// OmniWM's quake terminal (niri-quake-terminal, Ctrl+Return): a floating
+// Ghostty 80% of the screen wide and high, dropped from the top.
+window-rule {
+    match app-id=r#"^com\.mitchellh\.ghostty\.quake$"#
+    open-floating true
+    default-column-width { proportion 0.8; }
+    default-window-height { proportion 0.8; }
+    default-floating-position x=0 y=0 relative-to="top"
+    background-effect {
+        blur true
+    }
+}
+
 // Example: block out two password managers from screen capture.
 // (This example rule is commented out with a "/-" in front.)
 /-window-rule {
@@ -330,290 +340,117 @@ window-rule {
 }
 
 binds {
-    // Keys consist of modifiers separated by + signs, followed by an XKB key name
-    // in the end. To find an XKB name for a particular key, you may use a program
-    // like wev.
-    //
-    // Keep Super available for app-level "Command" shortcuts.
-    // Use Alt for the window manager layer.
-    //
-    // Most actions that you can bind here can also be invoked programmatically with
-    // `niri msg action do-something`.
+    // The window manager keys follow OmniWM on macOS (modules/omniwm: its
+    // settings.toml and the omniwm.nix defaults), with Option as Alt. The
+    // workspaces are the named ones of the host overlay, so Alt+6 reaches the
+    // secondary monitor as on macOS. OmniWM keys without a niri action are
+    // left out: balance sizes, the menu anywhere and the last monitor.
+    // Keys for things macOS does elsewhere (launcher, screenshots, media) follow.
 
-    // Alt-Shift-/, which is usually the same as Alt-?,
-    // shows a list of important hotkeys.
-    Alt+Shift+Slash { show-hotkey-overlay; }
-
-    // Suggested binds for running programs: terminal, app launcher, screen locker.
-    Alt+Return hotkey-overlay-title="Open a Terminal: Ghostty" { spawn-sh "PATH=$HOME/.nix-profile/bin:/run/current-system/sw/bin:$PATH; exec ghostty"; }
-    Alt+Space hotkey-overlay-title="Run an Application: Vicinae" { spawn-sh "PATH=$HOME/.nix-profile/bin:/run/current-system/sw/bin:$PATH; exec vicinae toggle"; }
-    Alt+Shift+Period hotkey-overlay-title="Emoji Picker: fuzzel" { spawn-sh "PATH=$HOME/.local/bin:$HOME/.nix-profile/bin:/run/current-system/sw/bin:$PATH; exec emoji-fuzzel"; }
-    Alt+Ctrl+Escape hotkey-overlay-title="Lock the Screen: swaylock" { spawn "swaylock"; }
-
-    // Use spawn-sh to run a shell command. Do this if you need pipes, multiple commands, etc.
-    // Note: the entire command goes as a single argument. It's passed verbatim to `sh -c`.
-    // For example, this is a standard bind to toggle the screen reader (orca).
-    Alt+Ctrl+S allow-when-locked=true hotkey-overlay-title=null { spawn-sh "pkill orca || exec orca"; }
-
-    // Example volume keys mappings for PipeWire & WirePlumber.
-    // The allow-when-locked=true property makes them work even when the session is locked.
-    // Using spawn-sh allows to pass multiple arguments together with the command.
-    // "-l 1.0" limits the volume to 100%.
-    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+ -l 1.0"; }
-    XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1-"; }
-    XF86AudioMute        allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }
-    XF86AudioMicMute     allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; }
-
-    // Example media keys mapping using playerctl.
-    // This will work with any MPRIS-enabled media player.
-    XF86AudioPlay        allow-when-locked=true { spawn-sh "playerctl play-pause"; }
-    XF86AudioStop        allow-when-locked=true { spawn-sh "playerctl stop"; }
-    XF86AudioPrev        allow-when-locked=true { spawn-sh "playerctl previous"; }
-    XF86AudioNext        allow-when-locked=true { spawn-sh "playerctl next"; }
-
-    // Example brightness key mappings for brightnessctl.
-    // You can use regular spawn with multiple arguments too (to avoid going through "sh"),
-    // but you need to manually put each argument in separate "" quotes.
-    XF86MonBrightnessUp allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "+10%"; }
-    XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "10%-"; }
-
-    // Open/close the Overview: a zoomed-out view of workspaces and windows.
-    // You can also move the mouse into the top-left hot corner,
-    // or do a four-finger swipe up on a touchpad.
-    Alt+O repeat=false { toggle-overview; }
-
-    Alt+Q repeat=false { close-window; }
-
-    // Match the Rift layer on macOS: Alt moves focus, Alt+Shift moves windows.
-    Alt+H     { focus-column-or-monitor-left; }
-    Alt+J     { focus-window-or-monitor-down; }
-    Alt+K     { focus-window-or-monitor-up; }
-    Alt+L     { focus-column-or-monitor-right; }
-    Alt+Left  { focus-column-or-monitor-left; }
-    Alt+Down  { focus-window-or-monitor-down; }
-    Alt+Up    { focus-window-or-monitor-up; }
-    Alt+Right { focus-column-or-monitor-right; }
-
-    Alt+Ctrl+H { focus-monitor-left; }
-    Alt+Ctrl+J { focus-monitor-down; }
-    Alt+Ctrl+K { focus-monitor-up; }
-    Alt+Ctrl+L { focus-monitor-right; }
-    Alt+Shift+H     { move-column-left; }
-    Alt+Shift+J     { move-window-down; }
-    Alt+Shift+K     { move-window-up; }
-    Alt+Shift+L     { move-column-right; }
-
-    // Alternative commands that move across workspaces when reaching
-    // the first or last window in a column.
-    // Alt+J     { focus-window-or-workspace-down; }
-    // Alt+K     { focus-window-or-workspace-up; }
-    // Alt+Ctrl+J     { move-window-down-or-to-workspace-down; }
-    // Alt+Ctrl+K     { move-window-up-or-to-workspace-up; }
-
-    Alt+Home { focus-column-first; }
-    Alt+End  { focus-column-last; }
-    Alt+Ctrl+Home { move-column-to-first; }
-    Alt+Ctrl+End  { move-column-to-last; }
-
-    Alt+Shift+Left  { focus-monitor-left; }
-    Alt+Shift+Down  { focus-monitor-down; }
-    Alt+Shift+Up    { focus-monitor-up; }
-    Alt+Shift+Right { focus-monitor-right; }
-
-    // Alt+Shift+Ctrl+Left  { move-column-to-monitor-left; }
-    // Alt+Shift+Ctrl+Down  { move-column-to-monitor-down; }
-    // Alt+Shift+Ctrl+Up    { move-column-to-monitor-up; }
-    // Alt+Shift+Ctrl+Right { move-column-to-monitor-right; }
-    Alt+Shift+Ctrl+H     { move-column-to-monitor-left; }
-    Alt+Shift+Ctrl+J     { move-column-to-monitor-down; }
-    Alt+Shift+Ctrl+K     { move-column-to-monitor-up; }
-    Alt+Shift+Ctrl+L     { move-column-to-monitor-right; }
-
-    // Alternatively, there are commands to move just a single window:
-    // Alt+Shift+Ctrl+Left  { move-window-to-monitor-left; }
-    // ...
-
-    // And you can also move a whole workspace to another monitor:
-    // Alt+Shift+Ctrl+Left  { move-workspace-to-monitor-left; }
-    // ...
-
-    Alt+Page_Down      { focus-workspace-down; }
-    Alt+Page_Up        { focus-workspace-up; }
-    Alt+U              { focus-workspace-down; }
-    Alt+I              { focus-workspace-up; }
-    Alt+Ctrl+Page_Down { move-column-to-workspace-down; }
-    Alt+Ctrl+Page_Up   { move-column-to-workspace-up; }
-    Alt+Ctrl+U         { move-column-to-workspace-down; }
-    Alt+Ctrl+I         { move-column-to-workspace-up; }
-
-    // Alternatively, there are commands to move just a single window:
-    // Alt+Ctrl+Page_Down { move-window-to-workspace-down; }
-    // ...
-
-    Alt+Shift+Page_Down { move-workspace-down; }
-    Alt+Shift+Page_Up   { move-workspace-up; }
-    Alt+Shift+U         { move-workspace-down; }
-    Alt+Shift+I         { move-workspace-up; }
-
-    // You can bind mouse wheel scroll ticks using the following syntax.
-    // These binds will change direction based on the natural-scroll setting.
-    //
-    // To avoid scrolling through workspaces really fast, you can use
-    // the cooldown-ms property. The bind will be rate-limited to this value.
-    // You can set a cooldown on any bind, but it's most useful for the wheel.
-    Alt+WheelScrollDown      cooldown-ms=150 { focus-workspace-down; }
-    Alt+WheelScrollUp        cooldown-ms=150 { focus-workspace-up; }
-    Alt+Ctrl+WheelScrollDown cooldown-ms=150 { move-column-to-workspace-down; }
-    Alt+Ctrl+WheelScrollUp   cooldown-ms=150 { move-column-to-workspace-up; }
-
-    Alt+WheelScrollRight      { focus-column-right; }
-    Alt+WheelScrollLeft       { focus-column-left; }
-    Alt+Ctrl+WheelScrollRight { move-column-right; }
-    Alt+Ctrl+WheelScrollLeft  { move-column-left; }
-
-    // Usually scrolling up and down with Shift in applications results in
-    // horizontal scrolling; these binds replicate that.
-    Alt+Shift+WheelScrollDown      { focus-column-right; }
-    Alt+Shift+WheelScrollUp        { focus-column-left; }
-    Alt+Ctrl+Shift+WheelScrollDown { move-column-right; }
-    Alt+Ctrl+Shift+WheelScrollUp   { move-column-left; }
-
-    // Similarly, you can bind touchpad scroll "ticks".
-    // Touchpad scrolling is continuous, so for these binds it is split into
-    // discrete intervals.
-    // These binds are also affected by touchpad's natural-scroll, so these
-    // example binds are "inverted", since we have natural-scroll enabled for
-    // touchpads by default.
-    // Alt+TouchpadScrollDown { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.02+"; }
-    // Alt+TouchpadScrollUp   { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.02-"; }
-
-    // You can refer to workspaces by index. However, keep in mind that
-    // niri is a dynamic workspace system, so these commands are kind of
-    // "best effort". Trying to refer to a workspace index bigger than
-    // the current workspace count will instead refer to the bottommost
-    // (empty) workspace.
-    //
-    // For example, with 2 workspaces + 1 empty, indices 3, 4, 5 and so on
-    // will all refer to the 3rd workspace.
-    Alt+1 { focus-workspace 1; }
-    Alt+2 { focus-workspace 2; }
-    Alt+3 { focus-workspace 3; }
-    Alt+4 { focus-workspace 4; }
-    Alt+5 { focus-workspace 5; }
-    Alt+6 { focus-workspace 6; }
-    Alt+7 { focus-workspace 7; }
-    Alt+8 { focus-workspace 8; }
-    Alt+9 { focus-workspace 9; }
-    Alt+Ctrl+1 { move-column-to-workspace 1; }
-    Alt+Ctrl+2 { move-column-to-workspace 2; }
-    Alt+Ctrl+3 { move-column-to-workspace 3; }
-    Alt+Ctrl+4 { move-column-to-workspace 4; }
-    Alt+Ctrl+5 { move-column-to-workspace 5; }
-    Alt+Ctrl+6 { move-column-to-workspace 6; }
-    Alt+Ctrl+7 { move-column-to-workspace 7; }
-    Alt+Ctrl+8 { move-column-to-workspace 8; }
-    Alt+Ctrl+9 { move-column-to-workspace 9; }
-    Alt+Shift+1 { move-column-to-workspace 1; }
-    Alt+Shift+2 { move-column-to-workspace 2; }
-    Alt+Shift+3 { move-column-to-workspace 3; }
-    Alt+Shift+4 { move-column-to-workspace 4; }
-    Alt+Shift+5 { move-column-to-workspace 5; }
-
-    // Alternatively, there are commands to move just a single window:
-    // Alt+Ctrl+1 { move-window-to-workspace 1; }
-
-    // Switches focus between the current and the previous workspace.
+    // Workspaces
+    Alt+1 { focus-workspace "1"; }
+    Alt+2 { focus-workspace "2"; }
+    Alt+3 { focus-workspace "3"; }
+    Alt+4 { focus-workspace "4"; }
+    Alt+5 { focus-workspace "5"; }
+    Alt+6 { focus-workspace "6"; }
+    Alt+7 { focus-workspace "7"; }
+    Alt+8 { focus-workspace "8"; }
+    Alt+9 { focus-workspace "9"; }
+    Alt+Shift+1 { move-window-to-workspace "1"; }
+    Alt+Shift+2 { move-window-to-workspace "2"; }
+    Alt+Shift+3 { move-window-to-workspace "3"; }
+    Alt+Shift+4 { move-window-to-workspace "4"; }
+    Alt+Shift+5 { move-window-to-workspace "5"; }
+    Alt+Shift+6 { move-window-to-workspace "6"; }
+    Alt+Shift+7 { move-window-to-workspace "7"; }
+    Alt+Shift+8 { move-window-to-workspace "8"; }
+    Alt+Shift+9 { move-window-to-workspace "9"; }
     Alt+Tab { focus-workspace-previous; }
-    Alt+Shift+Tab { focus-workspace-up; }
+    Alt+I { focus-workspace-down; }
+    Alt+U { focus-workspace-up; }
+    Ctrl+Alt+Shift+I { move-window-to-workspace-down; }
+    Ctrl+Alt+Shift+U { move-window-to-workspace-up; }
+    Ctrl+Alt+Shift+Page_Down { move-column-to-workspace-down; }
+    Ctrl+Alt+Shift+Page_Up { move-column-to-workspace-up; }
+    Alt+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
+    Alt+WheelScrollUp cooldown-ms=150 { focus-workspace-up; }
 
-    // The following binds move the focused window in and out of a column.
-    // If the window is alone, they will consume it into the nearby column to the side.
-    // If the window is already in a column, they will expel it out.
-    Alt+BracketLeft  { consume-or-expel-window-left; }
-    Alt+BracketRight { consume-or-expel-window-right; }
+    // Focus and move; both cross to the next monitor at the edge, as in OmniWM.
+    Alt+H { focus-column-or-monitor-left; }
+    Alt+J { focus-window-or-monitor-down; }
+    Alt+K { focus-window-or-monitor-up; }
+    Alt+L { focus-column-or-monitor-right; }
+    Alt+Shift+H { move-column-left-or-to-monitor-left; }
+    Alt+Shift+J { move-window-down; }
+    Alt+Shift+K { move-window-up; }
+    Alt+Shift+L { move-column-right-or-to-monitor-right; }
+    Alt+Home { focus-column-first; }
+    Alt+End { focus-column-last; }
+    Ctrl+Alt+1 { focus-column 1; }
+    Ctrl+Alt+2 { focus-column 2; }
+    Ctrl+Alt+3 { focus-column 3; }
+    Ctrl+Alt+4 { focus-column 4; }
+    Ctrl+Alt+5 { focus-column 5; }
+    Ctrl+Alt+6 { focus-column 6; }
+    Ctrl+Alt+7 { focus-column 7; }
+    Ctrl+Alt+8 { focus-column 8; }
+    Ctrl+Alt+9 { focus-column 9; }
+    Ctrl+Alt+Shift+Left { move-column-left; }
+    Ctrl+Alt+Shift+Right { move-column-right; }
+    Ctrl+Alt+Home { move-column-to-first; }
+    Ctrl+Alt+End { move-column-to-last; }
+    Alt+WheelScrollRight { focus-column-right; }
+    Alt+WheelScrollLeft { focus-column-left; }
 
-    // Consume one window from the right to the bottom of the focused column.
-    Alt+Comma  { consume-window-into-column; }
-    // Expel the bottom window from the focused column to the right.
-    Alt+Period { expel-window-from-column; }
+    // Monitors
+    Ctrl+Alt+H { focus-monitor-previous; }
+    Ctrl+Alt+L { focus-monitor-next; }
+    Ctrl+Alt+Shift+H { move-window-to-monitor-left; }
+    Ctrl+Alt+Shift+L { move-window-to-monitor-right; }
 
-    // Keep common Super-letter combos free for app shortcuts.
-    Alt+R { switch-preset-column-width; }
-    Alt+Backslash { switch-preset-column-width; }
-    // Cycling through the presets in reverse order is also possible.
-    // Alt+Backslash { switch-preset-column-width-back; }
-    Alt+Shift+Backslash { switch-preset-window-height; }
-    Alt+Ctrl+Backslash { reset-window-height; }
-    Alt+F { maximize-column; }
-    Alt+Ctrl+F { fullscreen-window; }
-    Alt+Shift+F { fullscreen-window; }
-
-    // Expand the focused column to space not taken up by other fully visible columns.
-    // Makes the column "fill the rest of the space".
-    Alt+Ctrl+M { expand-column-to-available-width; }
-
-    Alt+G { center-column; }
-    Alt+Ctrl+Up { center-column; }
-
-    // Center all fully visible columns on screen.
-    Alt+Shift+G { center-visible-columns; }
-    Alt+Ctrl+Down { center-visible-columns; }
-
-    // Finer width adjustments.
-    // This command can also:
-    // * set width in pixels: "1000"
-    // * adjust width in pixels: "-5" or "+5"
-    // * set width as a percentage of screen width: "25%"
-    // * adjust width as a percentage of screen width: "-10%" or "+10%"
-    // Pixel sizes use logical, or scaled, pixels. I.e. on an output with scale 2.0,
-    // set-column-width "100" will make the column occupy 200 physical screen pixels.
+    // Sizes and layout
+    Alt+Period { switch-preset-column-width; }
+    Alt+Comma { switch-preset-column-width-back; }
     Alt+Minus { set-column-width "-10%"; }
     Alt+Equal { set-column-width "+10%"; }
-
-    // Finer height adjustments when in column with other windows.
     Alt+Shift+Minus { set-window-height "-10%"; }
     Alt+Shift+Equal { set-window-height "+10%"; }
+    Ctrl+Alt+F { expand-column-to-available-width; }
+    Ctrl+Alt+R { reset-window-height; }
+    Alt+T { toggle-column-tabbed-display; }
+    Alt+Shift+F { fullscreen-window; }
+    Alt+Shift+Space { toggle-window-floating; }
+    Alt+Shift+R { switch-focus-between-floating-and-tiling; }
+    Alt+Shift+O repeat=false { toggle-overview; }
 
-    // Move the focused window between the floating and the tiling layout.
-    Alt+Apostrophe       { toggle-window-floating; }
-    Alt+Shift+Apostrophe { switch-focus-between-floating-and-tiling; }
-    Alt+Shift+Space      { toggle-window-floating; }
+    // OmniWM's quake terminal and command palette.
+    Ctrl+Return hotkey-overlay-title="Quake Terminal" { spawn-sh "PATH=$HOME/.local/bin:$HOME/.nix-profile/bin:/etc/profiles/per-user/$USER/bin:/run/current-system/sw/bin:$PATH; exec niri-quake-terminal"; }
+    Ctrl+Alt+Space hotkey-overlay-title=null { spawn-sh "PATH=$HOME/.local/bin:$HOME/.nix-profile/bin:/etc/profiles/per-user/$USER/bin:/run/current-system/sw/bin:$PATH; exec vicinae toggle"; }
 
-    // Toggle tabbed column display mode.
-    // Windows in this column will appear as vertical tabs,
-    // rather than stacked on top of each other.
-    Alt+B { toggle-column-tabbed-display; }
-
-    // Actions to switch layouts.
-    // Note: if you uncomment these, make sure you do NOT have
-    // a matching layout switch hotkey configured in xkb options above.
-    // Having both at once on the same hotkey will break the switching,
-    // since it will switch twice upon pressing the hotkey (once by xkb, once by niri).
-    // Alt+Space       { switch-layout "next"; }
-    // Alt+Shift+Space { switch-layout "prev"; }
-
+    // Not OmniWM's: apps, screenshots, media and the session.
+    Alt+Shift+Slash { show-hotkey-overlay; }
+    Alt+Return hotkey-overlay-title="Open a Terminal: Ghostty" { spawn-sh "PATH=$HOME/.local/bin:$HOME/.nix-profile/bin:/etc/profiles/per-user/$USER/bin:/run/current-system/sw/bin:$PATH; exec ghostty"; }
+    Alt+Space hotkey-overlay-title="Run an Application: Vicinae" { spawn-sh "PATH=$HOME/.local/bin:$HOME/.nix-profile/bin:/etc/profiles/per-user/$USER/bin:/run/current-system/sw/bin:$PATH; exec vicinae toggle"; }
+    Alt+Shift+Period hotkey-overlay-title="Emoji Picker: fuzzel" { spawn-sh "PATH=$HOME/.local/bin:$HOME/.nix-profile/bin:/etc/profiles/per-user/$USER/bin:/run/current-system/sw/bin:$PATH; exec emoji-fuzzel"; }
+    Alt+Q repeat=false { close-window; }
     Print hotkey-overlay-title="Screenshot: Save and copy full screen" { spawn-sh "PATH=$HOME/.local/bin:$HOME/.nix-profile/bin:/etc/profiles/per-user/$USER/bin:/run/current-system/sw/bin:$PATH; exec niri-screenshot full"; }
+    Alt+Shift+S hotkey-overlay-title="Screenshot: Save and copy area" { spawn-sh "PATH=$HOME/.local/bin:$HOME/.nix-profile/bin:/etc/profiles/per-user/$USER/bin:/run/current-system/sw/bin:$PATH; exec niri-screenshot area"; }
     Ctrl+Print { screenshot-screen; }
     Alt+Print { screenshot-window; }
-    Alt+Shift+S hotkey-overlay-title="Screenshot: Save and copy area" { spawn-sh "PATH=$HOME/.local/bin:$HOME/.nix-profile/bin:/etc/profiles/per-user/$USER/bin:/run/current-system/sw/bin:$PATH; exec niri-screenshot area"; }
-
-    // Applications such as remote-desktop clients and software KVM switches may
-    // request that niri stops processing the keyboard shortcuts defined here
-    // so they may, for example, forward the key presses as-is to a remote machine.
-    // It's a good idea to bind an escape hatch to toggle the inhibitor,
-    // so a buggy application can't hold your session hostage.
-    //
-    // The allow-inhibiting=false property can be applied to other binds as well,
-    // which ensures niri always processes them, even when an inhibitor is active.
+    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+ -l 1.0"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1-"; }
+    XF86AudioMute allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"; }
+    XF86AudioMicMute allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; }
+    XF86AudioPlay allow-when-locked=true { spawn-sh "playerctl play-pause"; }
+    XF86AudioStop allow-when-locked=true { spawn-sh "playerctl stop"; }
+    XF86AudioPrev allow-when-locked=true { spawn-sh "playerctl previous"; }
+    XF86AudioNext allow-when-locked=true { spawn-sh "playerctl next"; }
+    XF86MonBrightnessUp allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "+10%"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "10%-"; }
+    Alt+Ctrl+Escape hotkey-overlay-title="Lock the Screen: swaylock" { spawn "swaylock"; }
     Alt+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
-
-    // The quit action will show a confirmation dialog to avoid accidental exits.
+    Alt+Shift+P { power-off-monitors; }
     Alt+Shift+E { quit; }
     Ctrl+Alt+Delete { quit; }
-
-    // Powers off the monitors. To turn them back on, do any input like
-    // moving the mouse or pressing any other key.
-    Alt+Shift+P { power-off-monitors; }
-
-
 }

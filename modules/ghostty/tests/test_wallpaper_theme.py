@@ -265,6 +265,15 @@ class ThemeTests(unittest.TestCase):
         self.assertIn(f"@define-color accent_fg {COLORS['on_primary']['dark']['color'].lower()};", css)
         self.assertEqual(css.count("@define-color"), len(module.WAYBAR_ROLES))
 
+    def test_niri_border_takes_omniwm_gradient(self):
+        kdl = module.niri_colors(COLORS, "dark")
+        self.assertTrue(kdl.startswith("// Generated from the wallpaper"))
+        self.assertIn(
+            f'active-gradient from="{COLORS["primary"]["dark"]["color"].lower()}" '
+            f'to="{COLORS["tertiary"]["dark"]["color"].lower()}"',
+            kdl,
+        )
+
     def test_linux_writes_no_omniwm_bar_theme(self):
         with tempfile.TemporaryDirectory() as temporary:
             themes = Path(temporary) / "themes"
