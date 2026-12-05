@@ -1,5 +1,6 @@
 {
   delib,
+  hm,
   hostTraits,
   inputs,
   lib,
@@ -26,5 +27,19 @@ delib.module {
       "x-scheme-handler/http" = [ "zen-beta.desktop" ];
       "x-scheme-handler/https" = [ "zen-beta.desktop" ];
     };
+
+    # Zen keeps the page 8 pixels in from its window, which on niri leaves a
+    # gap inside the border. user.js applies at Zen's next start; only this
+    # line is added, so the rest of the profile stays Zen's.
+    home.activation.zenContentSeparation = lib.mkIf pkgs.stdenv.hostPlatform.isLinux (
+      hm.dag.entryAfter [ "writeBoundary" ] ''
+        for profile in "$HOME"/.zen/*/; do
+          [ -f "$profile/prefs.js" ] || continue
+          if ! ${pkgs.gnugrep}/bin/grep -qs 'zen.theme.content-element-separation' "$profile/user.js"; then
+            $DRY_RUN_CMD ${pkgs.bash}/bin/bash -c 'echo "user_pref(\"zen.theme.content-element-separation\", 0);" >> "$1/user.js"' _ "$profile"
+          fi
+        done
+      ''
+    );
   };
 }
