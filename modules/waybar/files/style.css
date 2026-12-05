@@ -91,9 +91,10 @@ label {
     color: @accent;
 }
 
+/* The clock's color, not OmniShell's secondary one: the bar is transparent. */
 #now-playing .title {
     font-size: 14px;
-    color: @fg_secondary;
+    color: @fg;
 }
 
 #network.disconnected {
