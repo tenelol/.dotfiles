@@ -4,6 +4,7 @@
   hostTraits,
   lib,
   pkgs,
+  profile,
   ...
 }:
 let
@@ -20,6 +21,21 @@ delib.module {
   name = "linux-apps";
 
   options = delib.singleEnableOption hostTraits.linuxDesktop;
+
+  # The NixOS modules, not plain packages: the app unlocks with system
+  # authentication and `op` through a setgid binary, both set up here.
+  nixos.ifEnabled.programs = {
+    _1password.enable = true;
+    _1password-gui = {
+      enable = true;
+      polkitPolicyOwners = [ profile.username ];
+    };
+  };
+  # Zen is missing from the browsers 1Password's extension may connect from.
+  nixos.ifEnabled.environment.etc."1password/custom_allowed_browsers" = {
+    text = "zen\n";
+    mode = "0755";
+  };
 
   home.ifEnabled.home.packages = map (app: debApp (app // { inherit wrapperEnv; })) apps;
 }
