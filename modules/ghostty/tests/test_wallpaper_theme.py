@@ -270,7 +270,15 @@ class ThemeTests(unittest.TestCase):
         self.assertTrue(css.startswith("/* Generated from the wallpaper"))
         self.assertIn(f"@define-color accent {COLORS['primary']['dark']['color'].lower()};", css)
         self.assertIn(f"@define-color accent_fg {COLORS['on_primary']['dark']['color'].lower()};", css)
-        self.assertEqual(css.count("@define-color"), len(module.WAYBAR_ROLES))
+        self.assertEqual(css.count("@define-color"), len(module.WAYBAR_ROLES) + 1)
+        self.assertIn("@define-color shadow alpha(black, 0.6);", css)
+
+    def test_waybar_text_turns_dark_over_a_bright_top(self):
+        bright_top = ["#f4f4f4"] * 32 + ["#101010"] * (32 * 31)
+        dark_top = ["#101010"] * 32 + ["#f4f4f4"] * (32 * 31)
+        self.assertEqual(module.waybar_mode(bright_top, COLORS), "light")
+        self.assertEqual(module.waybar_mode(dark_top, COLORS), "dark")
+        self.assertIn("alpha(white, 0.6)", module.waybar_colors(COLORS, "light"))
 
     def test_niri_border_takes_omniwm_gradient(self):
         kdl = module.niri_colors(COLORS, "dark")

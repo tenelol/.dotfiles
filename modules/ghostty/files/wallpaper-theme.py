@@ -41,6 +41,12 @@ WAYBAR_ROLES = {
     "fg_secondary": "on_surface_variant",
     "error": "error",
 }
+# waybar is transparent over the wallpaper's top row of samples (a 32nd of
+# its height, about the bar's), so its text is dark where that row is bright,
+# as macOS does with the menu bar.
+WAYBAR_SHADOWS = {"dark": "alpha(black, 0.6)", "light": "alpha(white, 0.6)"}
+# Most of the bar should read: the contrast at this percentile decides.
+WAYBAR_PERCENTILE = 0.25
 # Linux: niri's border, included by its config (modules/niri) and live-reloaded:
 # OmniWM's gradient, on the focused window only.
 NIRI_COLORS = Path.home() / ".config/niri/colors.kdl"
@@ -301,10 +307,27 @@ def shell_theme(colors):
     return HEADER + "\n\n" + "\n".join(tables)
 
 
+def waybar_mode(samples, colors):
+    """The mode whose text reads better over the wallpaper's top row."""
+    top = samples[: int(len(samples) ** 0.5)]
+
+    def readability(mode):
+        text = colors["on_surface"][mode]["color"].lower()
+        contrasts = sorted(contrast(sample, text) for sample in top)
+        return contrasts[int(WAYBAR_PERCENTILE * (len(contrasts) - 1))]
+
+    return max(("dark", "light"), key=readability)
+
+
 def waybar_colors(colors, mode):
-    """waybar's @define-color lines for one mode."""
-    return HEADER.replace("#", "/*", 1) + " */\n" + "".join(
-        f"@define-color {name} {colors[role][mode]['color'].lower()};\n" for name, role in WAYBAR_ROLES.items()
+    """waybar's @define-color lines for one mode, with a text shadow against it."""
+    return (
+        HEADER.replace("#", "/*", 1)
+        + " */\n"
+        + "".join(
+            f"@define-color {name} {colors[role][mode]['color'].lower()};\n" for name, role in WAYBAR_ROLES.items()
+        )
+        + f"@define-color shadow {WAYBAR_SHADOWS[mode]};\n"
     )
 
 
@@ -520,7 +543,8 @@ def main():
     if changed is None:
         sys.exit("OmniWM App Theming owns the themes now; remove this stand-in.")
     shade, scrim_range = (SCRIM_SHADE, SCRIM_RANGE) if darwin else (LINUX_SCRIM_SHADE, LINUX_SCRIM_RANGE)
-    alpha = scrim_alpha(wallpaper_colors(image, arguments.magick), json.loads(result.stdout)["colors"], mode, shade, scrim_range)
+    samples = wallpaper_colors(image, arguments.magick)
+    alpha = scrim_alpha(samples, json.loads(result.stdout)["colors"], mode, shade, scrim_range)
     if replace(SCRIM, scrim_shader(arguments.scrim_shader.read_text(), alpha, shade)):
         changed.add("ghostty")
     if "ghostty" in changed:
@@ -528,7 +552,8 @@ def main():
         # Linux, where the process name is the wrapper's, cut to 15 characters.
         pkill = shutil.which("pkill") or "/usr/bin/pkill"
         subprocess.run([pkill, "-USR2", "-x", "ghostty|\\.ghostty-wrappe"], check=False)
-    if not darwin and replace(WAYBAR_COLORS, waybar_colors(json.loads(result.stdout)["colors"], mode)):
+    colors = json.loads(result.stdout)["colors"]
+    if not darwin and replace(WAYBAR_COLORS, waybar_colors(colors, waybar_mode(samples, colors))):
         changed.add("waybar")
         # SIGUSR2 reloads waybar's config and style. The process name is Nixpkgs'
         # wrapper's, short enough to stay whole.

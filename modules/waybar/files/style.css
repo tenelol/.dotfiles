@@ -2,7 +2,7 @@
  * (modules/omniwm/files/shell/tener): a NixOS button, workspace numbers as
  * pills with the focused one a wider accent pill, and the time on the right.
  * Transparent here, so the text carries a shadow. The colors follow the
- * wallpaper (colors.css, docs/wallpaper-theming.md). */
+ * wallpaper, dark text over a bright top (colors.css, docs/wallpaper-theming.md). */
 
 * {
     font-family: "Noto Sans", "Noto Sans CJK JP", "CaskaydiaCove Nerd Font Propo", sans-serif;
@@ -19,7 +19,7 @@ window#waybar {
 }
 
 label {
-    text-shadow: 0 1px 3px alpha(black, 0.6);
+    text-shadow: 0 1px 3px @shadow;
 }
 
 #custom-nix {
