@@ -35,6 +35,7 @@ delib.module {
         PMPrintingExpandedStateForPrint = true;
         PMPrintingExpandedStateForPrint2 = true;
         _HIHideMenuBar = true;
+        "com.apple.trackpad.scaling" = 2.5;
       };
 
       CustomUserPreferences = {
