@@ -1,7 +1,6 @@
 {
   delib,
   hostTraits,
-  lib,
   pkgs,
   ...
 }:
@@ -125,12 +124,5 @@ delib.module {
   home.ifEnabled = {
     programs.qutebrowser = program;
     programs.fish.shellAbbrs = fishAliases;
-
-    xdg.mimeApps.defaultApplications = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
-      "text/html" = lib.mkForce [ "org.qutebrowser.qutebrowser.desktop" ];
-      "application/xhtml+xml" = lib.mkForce [ "org.qutebrowser.qutebrowser.desktop" ];
-      "x-scheme-handler/http" = lib.mkForce [ "org.qutebrowser.qutebrowser.desktop" ];
-      "x-scheme-handler/https" = lib.mkForce [ "org.qutebrowser.qutebrowser.desktop" ];
-    };
   };
 }
