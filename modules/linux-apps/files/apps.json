@@ -1,0 +1,26 @@
+[
+  {
+    "name": "chatgpt",
+    "description": "ChatGPT desktop app with Chat, Work and Codex",
+    "repository": "https://persistent.oaistatic.com/codex-app-prod/linux/deb",
+    "package": "chatgpt",
+    "version": "26.1201.41126",
+    "filename": "pool/main/c/chatgpt/chatgpt_26.1201.41126_amd64.deb",
+    "sha256": "d36ae731696996058332c2b03961c19e752e5c33015d425b8068c25f87695aa6",
+    "libDir": "chatgpt",
+    "executable": "ChatGPT",
+    "bin": "chatgpt"
+  },
+  {
+    "name": "claude-desktop",
+    "description": "Claude desktop app with Chat, Cowork and Claude Code",
+    "repository": "https://downloads.claude.ai/claude-desktop/apt/stable",
+    "package": "claude-desktop",
+    "version": "18.35363.2",
+    "filename": "pool/main/c/claude-desktop/claude-desktop_18.35363.2_amd64.deb",
+    "sha256": "524f1235f3d5b49bcd7351569def75c5744155d81db4f1c2d05c42e94f40ea40",
+    "libDir": "claude-desktop",
+    "executable": "claude-desktop",
+    "bin": "claude-desktop"
+  }
+]
