@@ -7,8 +7,8 @@ two Ghostty themes when its app is running.
 
 On macOS a stand-in until the pinned OmniWM has App Theming, which writes the
 same files (docs/wallpaper-theming.md). On Linux, which has no OmniWM, the
-`wallpaper` command (modules/theme) runs it for the Ghostty, Neovim and herdr
-colors, always dark. matugen turns the wallpaper into Material 3 roles; the
+`wallpaper` command (modules/theme) runs it for the Ghostty, Neovim, herdr and
+waybar colors, always dark. matugen turns the wallpaper into Material 3 roles; the
 terminal colors follow OmniWM's "Follow Palette" mapping.
 
 Usage: wallpaper-theme.py --matugen MATUGEN --scrim-shader TEMPLATE [--magick MAGICK] [IMAGE]
@@ -31,6 +31,16 @@ import tomllib
 from urllib.parse import unquote, urlparse
 
 WALLPAPER_INDEX = Path.home() / "Library/Application Support/com.apple.wallpaper/Store/Index.plist"
+# Linux: waybar's colors, imported by its style (modules/waybar), with the roles
+# of the OmniShell bar it imitates.
+WAYBAR_COLORS = Path.home() / ".config/waybar/colors.css"
+WAYBAR_ROLES = {
+    "accent": "primary",
+    "accent_fg": "on_primary",
+    "fg": "on_surface",
+    "fg_secondary": "on_surface_variant",
+    "error": "error",
+}
 # Linux: the link the `wallpaper` command keeps (modules/theme/files/wallpaper.sh).
 WALLPAPER_STATE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "wallpaper"
 THEMES = Path.home() / ".config/ghostty/themes"
@@ -282,6 +292,13 @@ def shell_theme(colors):
     return HEADER + "\n\n" + "\n".join(tables)
 
 
+def waybar_colors(colors, mode):
+    """waybar's @define-color lines for one mode."""
+    return HEADER.replace("#", "/*", 1) + " */\n" + "".join(
+        f"@define-color {name} {colors[role][mode]['color'].lower()};\n" for name, role in WAYBAR_ROLES.items()
+    )
+
+
 def table_span(lines):
     """Line range of [theme.custom], header through last key, as modules/herdr/files/sync-config.py keeps it."""
     start = next((i for i, line in enumerate(lines) if HERDR_TABLE.match(line.rstrip("\r\n"))), None)
@@ -489,6 +506,11 @@ def main():
         # Linux, where the process name is the wrapper's, cut to 15 characters.
         pkill = shutil.which("pkill") or "/usr/bin/pkill"
         subprocess.run([pkill, "-USR2", "-x", "ghostty|\\.ghostty-wrappe"], check=False)
+    if not darwin and replace(WAYBAR_COLORS, waybar_colors(json.loads(result.stdout)["colors"], mode)):
+        changed.add("waybar")
+        # SIGUSR2 reloads waybar's config and style; the process name is Nixpkgs' wrapper's.
+        pkill = shutil.which("pkill") or "/usr/bin/pkill"
+        subprocess.run([pkill, "-USR2", "-x", "waybar|\\.waybar-wrappe"], check=False)
     if "herdr" in changed:
         # launchd starts this with a bare PATH. Without a running server there is nothing to reload.
         profile = f"/etc/profiles/per-user/{Path.home().name}/bin"

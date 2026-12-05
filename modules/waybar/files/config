@@ -1,16 +1,43 @@
 {
   "layer": "top",
   "position": "top",
-  "height": 24,
+  "height": 34,
   "spacing": 0,
-  "margin-top": 0,
-  "margin-right": 0,
-  "margin-left": 0,
-  "modules-left": ["niri/workspaces"],
+  "reload_style_on_change": true,
+  "modules-left": ["custom/nix", "niri/workspaces"],
   "modules-center": [],
-  "modules-right": [],
+  "modules-right": ["mpris", "network", "clock"],
+  "custom/nix": {
+    "format": "",
+    "tooltip-format": "Vicinae",
+    "on-click": "vicinae toggle"
+  },
   "niri/workspaces": {
-    "format": "{index}",
+    "format": "{value}",
     "on-click": "activate"
+  },
+  "mpris": {
+    "format": "󰝚  {dynamic}",
+    "format-paused": "",
+    "format-stopped": "",
+    "dynamic-len": 40,
+    "dynamic-order": ["title", "artist"],
+    "dynamic-separator": " — "
+  },
+  "network": {
+    "format-ethernet": "",
+    "format-wifi": "",
+    "format-linked": "",
+    "format-disconnected": "󰈂",
+    "tooltip-format-disconnected": "ネットワーク未接続"
+  },
+  "clock": {
+    "format": "{:%-m月%-d日(%a) %H:%M}",
+    "locale": "ja_JP.UTF-8",
+    "tooltip-format": "<tt>{calendar}</tt>",
+    "calendar": {
+      "mode": "month",
+      "format": { "today": "<b><u>{}</u></b>" }
+    }
   }
 }

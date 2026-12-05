@@ -258,6 +258,13 @@ class ThemeTests(unittest.TestCase):
             self.assertEqual(module.wallpaper_colors(Path("/w.png"), str(magick)), ["#ff0010", "#0080ff"])
             self.assertEqual(arguments.read_text(), "/w.png -resize 32x32! -depth 8 -compress none ppm:-\n")
 
+    def test_waybar_gets_the_omnishell_bar_roles(self):
+        css = module.waybar_colors(COLORS, "dark")
+        self.assertTrue(css.startswith("/* Generated from the wallpaper"))
+        self.assertIn(f"@define-color accent {COLORS['primary']['dark']['color'].lower()};", css)
+        self.assertIn(f"@define-color accent_fg {COLORS['on_primary']['dark']['color'].lower()};", css)
+        self.assertEqual(css.count("@define-color"), len(module.WAYBAR_ROLES))
+
     def test_linux_writes_no_omniwm_bar_theme(self):
         with tempfile.TemporaryDirectory() as temporary:
             themes = Path(temporary) / "themes"
