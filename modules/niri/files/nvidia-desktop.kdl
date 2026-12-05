@@ -9,7 +9,7 @@ output "PNP(JPN) JAPANNEXT MNT 0x00000001" {
     // with it; keep the windows that far up.
     layout {
         struts {
-            bottom 4
+            bottom 6
         }
     }
 }
