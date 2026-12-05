@@ -16,6 +16,20 @@ let
     @define-color fg_secondary #9aa5b4;
     @define-color error #f28b82;
   '';
+  # The song title drifts smoothly only from a CFFI module (files/now-playing.c).
+  nowPlaying = pkgs.stdenv.mkDerivation {
+    name = "waybar-now-playing";
+    src = ./files/now-playing.c;
+    dontUnpack = true;
+    nativeBuildInputs = [ pkgs.pkg-config ];
+    buildInputs = [ pkgs.gtk3 ];
+    buildPhase = ''
+      $CC -shared -fPIC -O2 -Wall -o now-playing.so $src \
+        -DPLAYERCTL='"${pkgs.playerctl}/bin/playerctl"' \
+        $(pkg-config --cflags --libs gtk+-3.0) -lm
+    '';
+    installPhase = "install -Dm755 now-playing.so $out/lib/waybar-now-playing.so";
+  };
 in
 delib.module {
   name = "waybar";
@@ -37,15 +51,12 @@ delib.module {
       fi
     '';
 
-    xdg.configFile."waybar/config".source = ./files/config;
+    xdg.configFile."waybar/config".text =
+      builtins.replaceStrings [ "@nowPlaying@" ] [ "${nowPlaying}/lib/waybar-now-playing.so" ]
+        (builtins.readFile ./files/config);
 
     home.packages = [
-      (pkgs.writeShellApplication {
-        name = "waybar-now-playing";
-        runtimeInputs = [ pkgs.playerctl ];
-        text = "exec ${pkgs.python3}/bin/python3 ${./files/now-playing.py}";
-      })
-      # The module's click toggles playback.
+      # The now playing module's click toggles playback.
       pkgs.playerctl
     ];
     # An absolute import: a relative one would resolve inside the Nix store.

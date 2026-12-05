@@ -6,7 +6,7 @@
   "reload_style_on_change": true,
   "modules-left": ["custom/nix", "niri/workspaces"],
   "modules-center": [],
-  "modules-right": ["custom/now-playing", "network", "custom/clock"],
+  "modules-right": ["cffi/now-playing", "network", "custom/clock"],
   "custom/nix": {
     "format": "",
     "tooltip-format": "Vicinae",
@@ -16,11 +16,8 @@
     "format": "{value}",
     "on-click": "activate"
   },
-  "custom/now-playing": {
-    "exec": "waybar-now-playing",
-    "return-type": "json",
-    "escape": true,
-    "on-click": "playerctl play-pause"
+  "cffi/now-playing": {
+    "module_path": "@nowPlaying@"
   },
   "network": {
     "format-ethernet": "",
@@ -30,7 +27,7 @@
     "tooltip-format-disconnected": "ネットワーク未接続"
   },
   "custom/clock": {
-    "exec": "LC_TIME=ja_JP.UTF-8 date '+%-m月%-d日(%a) %-H:%M'",
+    "exec": "date '+%-H:%M'",
     "interval": 5,
     "tooltip": false
   }

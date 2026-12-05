@@ -79,15 +79,19 @@ label {
     color: transparent;
 }
 
-#custom-now-playing,
+#now-playing,
 #network,
 #custom-clock {
     margin: 0 7px;
 }
 
-/* The title drifts through a window of monospace cells (files/now-playing.py). */
-#custom-now-playing {
-    font-family: "CaskaydiaCove Nerd Font Mono", "Noto Sans Mono CJK JP", monospace;
+/* The title drifts through a fixed window (files/now-playing.c). */
+#now-playing .icon {
+    font-family: "CaskaydiaCove Nerd Font Propo";
+    color: @accent;
+}
+
+#now-playing .title {
     font-size: 14px;
     color: @fg_secondary;
 }
