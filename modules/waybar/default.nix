@@ -16,6 +16,7 @@ let
     @define-color fg_secondary #9aa5b4;
     @define-color error #f28b82;
     @define-color shadow alpha(black, 0.6);
+    @define-color tint alpha(black, 0.15);
   '';
   # The song title drifts smoothly only from a CFFI module (files/now-playing.c).
   nowPlaying = pkgs.stdenv.mkDerivation {

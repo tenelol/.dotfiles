@@ -45,6 +45,8 @@ WAYBAR_ROLES = {
 # its height, about the bar's), so its text is dark where that row is bright,
 # as macOS does with the menu bar.
 WAYBAR_SHADOWS = {"dark": "alpha(black, 0.6)", "light": "alpha(white, 0.6)"}
+# A faint tint over the blur niri draws under the bar, toward the shadow.
+WAYBAR_TINTS = {"dark": "alpha(black, 0.15)", "light": "alpha(white, 0.2)"}
 # Most of the bar should read: the contrast at this percentile decides.
 WAYBAR_PERCENTILE = 0.25
 # Linux: niri's border, included by its config (modules/niri) and live-reloaded:
@@ -328,6 +330,7 @@ def waybar_colors(colors, mode):
             f"@define-color {name} {colors[role][mode]['color'].lower()};\n" for name, role in WAYBAR_ROLES.items()
         )
         + f"@define-color shadow {WAYBAR_SHADOWS[mode]};\n"
+        + f"@define-color tint {WAYBAR_TINTS[mode]};\n"
     )
 
 

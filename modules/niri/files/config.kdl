@@ -313,6 +313,15 @@ window-rule {
     }
 }
 
+// waybar is transparent; blur the wallpaper under it, as the macOS menu bar
+// does, so busy patterns do not run through its text.
+layer-rule {
+    match namespace="^waybar$"
+    background-effect {
+        blur true
+    }
+}
+
 // OmniWM's quake terminal (niri-quake-terminal, Ctrl+Return): a floating
 // Ghostty 80% of the screen wide and high, dropped from the top.
 window-rule {

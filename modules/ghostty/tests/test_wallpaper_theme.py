@@ -270,7 +270,7 @@ class ThemeTests(unittest.TestCase):
         self.assertTrue(css.startswith("/* Generated from the wallpaper"))
         self.assertIn(f"@define-color accent {COLORS['primary']['dark']['color'].lower()};", css)
         self.assertIn(f"@define-color accent_fg {COLORS['on_primary']['dark']['color'].lower()};", css)
-        self.assertEqual(css.count("@define-color"), len(module.WAYBAR_ROLES) + 1)
+        self.assertEqual(css.count("@define-color"), len(module.WAYBAR_ROLES) + 2)
         self.assertIn("@define-color shadow alpha(black, 0.6);", css)
 
     def test_waybar_text_turns_dark_over_a_bright_top(self):

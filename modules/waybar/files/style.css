@@ -13,8 +13,10 @@
     box-shadow: none;
 }
 
+/* niri blurs the wallpaper under the bar (modules/niri); the tint follows the
+ * text, dark under light text and light under dark. */
 window#waybar {
-    background: transparent;
+    background: @tint;
     color: @fg;
 }
 
