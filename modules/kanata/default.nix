@@ -199,6 +199,13 @@ delib.scopedModule {
         config = linuxMacConfig;
       };
     };
+    # Like KeepAlive on macOS: kanata exits cleanly on its emergency chord
+    # (LCtrl+Space+Esc), which is easy to hit by accident, and the keyboard
+    # would stay unmapped until the next boot.
+    systemd.services.kanata-default.serviceConfig = {
+      Restart = "always";
+      RestartSec = 1;
+    };
   };
 
   darwin.ifEnabled = {
