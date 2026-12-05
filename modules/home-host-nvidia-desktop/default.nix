@@ -1,7 +1,6 @@
 {
   delib,
   host,
-  pkgs,
   ...
 }:
 delib.module {
@@ -10,10 +9,6 @@ delib.module {
   options = delib.singleEnableOption (host.name == "nvidia-desktop");
 
   home.ifEnabled = {
-    home.packages = [
-      pkgs.codex
-    ];
-
     programs.fish.functions.codex = ''
       command codex -a never -s danger-full-access $argv
     '';

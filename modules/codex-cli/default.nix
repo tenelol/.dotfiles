@@ -6,7 +6,7 @@
 delib.module {
   name = "codex-cli";
 
-  options = delib.singleEnableOption hostTraits.macbook;
+  options = delib.singleEnableOption hostTraits.desktop;
 
   home.ifEnabled = {
     home.file.".codex/themes/tokyonight-muted.tmTheme" = {
