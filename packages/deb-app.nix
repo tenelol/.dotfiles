@@ -135,6 +135,10 @@ stdenv.mkDerivation {
     runHook postInstall
   '';
 
+  # Unpacking and patching take minutes here, while a remote builder would
+  # fetch the .deb and send back gigabytes of unpacked app.
+  preferLocalBuild = true;
+
   # One wrapper instead of wrapGAppsHook's per-binary ones, so the helper
   # processes Chromium starts stay unwrapped.
   dontWrapGApps = true;
