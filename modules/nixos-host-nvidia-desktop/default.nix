@@ -32,6 +32,13 @@ delib.module {
     };
     networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 22 ];
 
+    # cache.nixos.org skips unfree CUDA, so ollama-cuda would otherwise build
+    # from source on every nixpkgs bump. https://wiki.nixos.org/wiki/CUDA
+    nix.settings = {
+      substituters = [ "https://cache.nixos-cuda.org" ];
+      trusted-public-keys = [ "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M=" ];
+    };
+
     services.ollama = {
       enable = true;
       package = pkgs.ollama-cuda;
