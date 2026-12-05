@@ -18,6 +18,10 @@ delib.module {
     hardware.nvidia.open = true;
     hardware.nvidia.modesetting.enable = true;
 
+    # intel_pstate's energy preference follows the profile: balanced by
+    # default, `powerprofilesctl set power-saver` when nothing heavy runs.
+    services.power-profiles-daemon.enable = true;
+
     users.users.${profile.username} = {
       openssh.authorizedKeys.keys = [ profile.sshPublicKey ];
     };

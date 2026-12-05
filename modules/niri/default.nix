@@ -45,6 +45,18 @@ delib.module {
       })
     ];
 
+    # Turn the monitors off after 10 idle minutes. No suspend: the desktop
+    # stays reachable over Tailscale and keeps serving Ollama.
+    services.swayidle = {
+      enable = true;
+      timeouts = [
+        {
+          timeout = 600;
+          command = "${pkgs.niri}/bin/niri msg action power-off-monitors";
+        }
+      ];
+    };
+
     home.file.".local/bin/niri-screenshot" = {
       source = ./files/niri-screenshot;
       executable = true;
