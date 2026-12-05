@@ -11,6 +11,7 @@ let
     patches = (old.patches or [ ]) ++ [
       ./files/vicinae-compact-transition.patch
       ./files/vicinae-selection-highlight.patch
+      ./files/vicinae-layer-shell-resize.patch
     ];
   });
   settings = pkgs.writeText "vicinae-settings.json" (

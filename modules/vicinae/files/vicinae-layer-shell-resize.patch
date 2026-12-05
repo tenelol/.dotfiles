@@ -1,0 +1,112 @@
+Animate the launcher's visible height on layer-shell (Linux), where the window
+keeps its full height, to match the resizing window macOS gets from
+vicinae-compact-transition.patch. Applies on top of that patch.
+
+--- a/src/server/src/ui/qml/launcher/LauncherWindow.qml
++++ b/src/server/src/ui/qml/launcher/LauncherWindow.qml
+@@ -36,7 +36,18 @@
+     readonly property int _h: Launcher.overrideHeight || Config.windowHeight
+     readonly property int _contentH: Launcher.compacted ? root.appearance.searchBarHeight + 2 * root.appearance.contentInset : root._h
+     readonly property int expandedHeight: root._h + 2 * shadowPadding
++    // The layer-shell window keeps its full height, so the visible height
++    // animates instead, as the resizing window does on macOS.
++    property real _shownH: root._contentH
+ 
++    Behavior on _shownH {
++        enabled: root.visible && root.opacity > 0
++        NumberAnimation {
++            duration: 200
++            easing.type: Easing.InOutQuad
++        }
++    }
++
+     width: root._w + 2 * shadowPadding
+     height: expandedHeight
+     minimumWidth: root._w + 2 * shadowPadding
+@@ -50,7 +61,7 @@
+ 
+     WindowMaterial.enabled: root.blurEnabled && !root.nativeChrome
+     WindowMaterial.radius: root.cornerRadius
+-    WindowMaterial.region: Qt.rect(shadowPadding, shadowPadding, root._w, Launcher.compacted ? root._contentH : root._h)
++    WindowMaterial.region: Qt.rect(shadowPadding, shadowPadding, root._w, Math.round(root._shownH))
+ 
+     Item {
+         id: shadowMask
+@@ -63,7 +74,7 @@
+             x: root.shadowPadding
+             y: root.shadowPadding
+             width: root._w
+-            height: root._contentH
++            height: root._shownH
+             radius: Config.borderRounding
+             color: "white"
+         }
+@@ -78,7 +89,7 @@
+             x: root.shadowPadding
+             y: root.shadowPadding
+             width: root._w
+-            height: root._contentH
++            height: root._shownH
+             radius: root.cornerRadius
+             blur: root.shadowPadding
+             color: Qt.rgba(0, 0, 0, 0.3)
+@@ -93,16 +104,21 @@
+     }
+ 
+     Item {
+-        id: content
+         x: root.shadowPadding
+         y: root.shadowPadding
+         width: root._w
++        height: Math.ceil(root._shownH)
++        clip: true
++
++    Item {
++        id: content
++        width: root._w
+         height: root._h
+ 
+         Rectangle {
+             visible: Launcher.compacted
+             width: root._w
+-            height: root.appearance.searchBarHeight + 2 * root.appearance.contentInset
++            height: root._shownH
+             radius: root.cornerRadius
+             color: root.appearance.windowBackground
+         }
+@@ -110,7 +126,7 @@
+         SourceBlendRect {
+             visible: Launcher.compacted && !root.nativeChrome
+             width: root._w
+-            height: root.appearance.searchBarHeight + 2 * root.appearance.contentInset
++            height: root._shownH
+             radius: root.cornerRadius
+             overlay: true
+             borderColor: Config.withAlpha(Theme.mainWindowBorder, Config.windowOpacity)
+@@ -120,7 +136,7 @@
+         Rectangle {
+             visible: !Launcher.compacted
+             width: root._w
+-            height: root._h
++            height: root._shownH
+             radius: root.cornerRadius
+             color: root.appearance.windowBackground
+         }
+@@ -230,7 +246,8 @@
+ 
+         SourceBlendRect {
+             visible: !Launcher.compacted && !root.nativeChrome
+-            anchors.fill: parent
++            width: parent.width
++            height: root._shownH
+             radius: root.cornerRadius
+             overlay: true
+             borderColor: Config.withAlpha(Theme.mainWindowBorder, Config.windowOpacity)
+@@ -312,6 +329,7 @@
+             onCanceled: Launcher.endWindowDrag()
+         }
+     }
++    }
+ 
+     Window {
+         id: anchorOverlay
