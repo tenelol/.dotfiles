@@ -6,9 +6,9 @@
   "reload_style_on_change": true,
   "modules-left": ["custom/nix", "niri/workspaces"],
   "modules-center": [],
-  "modules-right": ["mpris", "network", "clock"],
+  "modules-right": ["custom/now-playing", "network", "custom/clock"],
   "custom/nix": {
-    "format": "",
+    "format": "",
     "tooltip-format": "Vicinae",
     "on-click": "vicinae toggle"
   },
@@ -16,13 +16,11 @@
     "format": "{value}",
     "on-click": "activate"
   },
-  "mpris": {
-    "format": "󰝚  {dynamic}",
-    "format-paused": "",
-    "format-stopped": "",
-    "dynamic-len": 40,
-    "dynamic-order": ["title", "artist"],
-    "dynamic-separator": " — "
+  "custom/now-playing": {
+    "exec": "waybar-now-playing",
+    "return-type": "json",
+    "escape": true,
+    "on-click": "playerctl play-pause"
   },
   "network": {
     "format-ethernet": "",
@@ -31,13 +29,9 @@
     "format-disconnected": "󰈂",
     "tooltip-format-disconnected": "ネットワーク未接続"
   },
-  "clock": {
-    "format": "{:%-m月%-d日(%a) %H:%M}",
-    "locale": "ja_JP.UTF-8",
-    "tooltip-format": "<tt>{calendar}</tt>",
-    "calendar": {
-      "mode": "month",
-      "format": { "today": "<b><u>{}</u></b>" }
-    }
+  "custom/clock": {
+    "exec": "LC_TIME=ja_JP.UTF-8 date '+%-m月%-d日(%a) %-H:%M'",
+    "interval": 5,
+    "tooltip": false
   }
 }

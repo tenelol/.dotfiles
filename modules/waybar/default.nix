@@ -38,6 +38,16 @@ delib.module {
     '';
 
     xdg.configFile."waybar/config".source = ./files/config;
+
+    home.packages = [
+      (pkgs.writeShellApplication {
+        name = "waybar-now-playing";
+        runtimeInputs = [ pkgs.playerctl ];
+        text = "exec ${pkgs.python3}/bin/python3 ${./files/now-playing.py}";
+      })
+      # The module's click toggles playback.
+      pkgs.playerctl
+    ];
     # An absolute import: a relative one would resolve inside the Nix store.
     xdg.configFile."waybar/style.css".text =
       "@import url(\"file://${homeDir}/.config/waybar/colors.css\");\n\n"

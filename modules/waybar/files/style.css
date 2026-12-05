@@ -5,7 +5,7 @@
  * wallpaper (colors.css, docs/wallpaper-theming.md). */
 
 * {
-    font-family: "IBM Plex Sans", "Noto Sans JP", "CaskaydiaCove Nerd Font Propo", sans-serif;
+    font-family: "Noto Sans", "Noto Sans CJK JP", "CaskaydiaCove Nerd Font Propo", sans-serif;
     font-size: 15px;
     min-height: 0;
     border: none;
@@ -79,13 +79,16 @@ label {
     color: transparent;
 }
 
-#mpris,
+#custom-now-playing,
 #network,
-#clock {
+#custom-clock {
     margin: 0 7px;
 }
 
-#mpris {
+/* The title drifts through a window of monospace cells (files/now-playing.py). */
+#custom-now-playing {
+    font-family: "CaskaydiaCove Nerd Font Mono", "Noto Sans Mono CJK JP", monospace;
+    font-size: 14px;
     color: @fg_secondary;
 }
 
@@ -93,7 +96,7 @@ label {
     color: @error;
 }
 
-#clock {
+#custom-clock {
     margin-right: 14px;
     font-weight: 500;
 }
