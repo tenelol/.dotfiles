@@ -8,7 +8,9 @@
 
 #include <gtk/gtk.h>
 #include <math.h>
+#include <signal.h>
 #include <string.h>
+#include <sys/prctl.h>
 
 // The ABI of waybar's resources/custom_modules/cffi_example/waybar_cffi_module.h.
 typedef struct wbcffi_module wbcffi_module;
@@ -140,10 +142,16 @@ static void on_line(GObject* source, GAsyncResult* result, gpointer data) {
   g_data_input_stream_read_line_async(self->input, G_PRIORITY_DEFAULT, self->cancellable, on_line, self);
 }
 
+// waybar may be killed without deinit; playerctl must not outlive it.
+static void die_with_parent(gpointer data) { prctl(PR_SET_PDEATHSIG, SIGTERM); }
+
 static void follow(NowPlaying* self) {
-  self->process = g_subprocess_new(G_SUBPROCESS_FLAGS_STDOUT_PIPE | G_SUBPROCESS_FLAGS_STDERR_SILENCE, NULL,
-                                   PLAYERCTL, "--follow", "metadata", "--format",
-                                   "{{status}}\t{{title}}\t{{artist}}", NULL);
+  GSubprocessLauncher* launcher =
+      g_subprocess_launcher_new(G_SUBPROCESS_FLAGS_STDOUT_PIPE | G_SUBPROCESS_FLAGS_STDERR_SILENCE);
+  g_subprocess_launcher_set_child_setup(launcher, die_with_parent, NULL, NULL);
+  self->process = g_subprocess_launcher_spawn(launcher, NULL, PLAYERCTL, "--follow", "metadata", "--format",
+                                              "{{status}}\t{{title}}\t{{artist}}", NULL);
+  g_object_unref(launcher);
   if (!self->process) {
     self->restart = g_timeout_add_seconds(10, restart, self);
     return;
