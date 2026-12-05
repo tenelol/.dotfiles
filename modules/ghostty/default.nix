@@ -80,7 +80,8 @@ let
           lib.concatMap (
             line:
             if lib.hasPrefix "foreground = " line then
-              [ omniwmThemeLine ]
+              # On Linux the stand-in writes Neovim and herdr in dark only.
+              [ (if myconfig.theme.colors == "wallpaper" then "theme = omniwm-dark" else omniwmThemeLine) ]
             else if line == readabilityShaderLine then
               [ wallpaperScrimLine ]
             else if isColorLine line || lib.hasPrefix "theme = " line then
