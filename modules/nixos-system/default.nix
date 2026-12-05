@@ -69,6 +69,8 @@ delib.module {
           noto-fonts-cjk-sans
           noto-fonts-color-emoji
           jetbrains-mono
+          # Ghostty's face, shared with macOS.
+          monaspace
           fira-code
           hack-font
           nerd-fonts.jetbrains-mono

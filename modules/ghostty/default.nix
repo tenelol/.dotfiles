@@ -8,7 +8,11 @@
   ...
 }:
 let
-  baseConfig = if pkgs.stdenv.hostPlatform.isDarwin then ./files/config-darwin else ./files/config;
+  baseConfig =
+    builtins.readFile ./files/config
+    + builtins.readFile (
+      if pkgs.stdenv.hostPlatform.isDarwin then ./files/config-darwin else ./files/config-linux
+    );
 
   # Cursor and focus effects share hud_common.glsl; Ghostty has no includes.
   mkHudShader =
@@ -47,7 +51,7 @@ let
         "selection-foreground = ${theme.selectionForeground}"
         "selection-background = ${theme.selectionBackground}"
       ]
-      (builtins.readFile baseConfig);
+      baseConfig;
 
   # With myconfig.theme.colors = "omniwm" the colors move out of the config:
   # OmniWM App Theming writes them to themes/omniwm-{light,dark} and reloads
@@ -106,21 +110,6 @@ let
       --matugen ${pkgs.matugen}/bin/matugen --scrim-shader ${readabilityShader} "$@"
   '';
 
-  auroraShader =
-    pkgs.runCommand "ghostty-aurora-tokyo-night.glsl"
-      {
-        src = pkgs.fetchurl {
-          url = "https://raw.githubusercontent.com/cmmichael/ghostty-aurora/f75dc3ade01197ee0ba18e1d90cbdaef9a0a33ba/aurora.glsl";
-          hash = "sha256-HrlQWPSOsteyrZ/3PqOIie7K5Rqv40m18aRWdfWQWP0=";
-        };
-      }
-      ''
-        substitute "$src" "$out" \
-          --replace-fail '#define ACTIVE_THEME THEME_AURORA' '#define ACTIVE_THEME THEME_TOKYO_NIGHT' \
-          --replace-fail 'const float GLOW_OPACITY = 1.0;' 'const float GLOW_OPACITY = 0.45;' \
-          --replace-fail 'fragColor = vec4(finalColor, terminalColor.a);' 'fragColor = vec4(finalColor, max(terminalColor.a, finalSnakeAlpha * GLOW_OPACITY));'
-      '';
-
 in
 delib.module {
   name = "ghostty";
@@ -132,7 +121,6 @@ delib.module {
     {
       xdg.configFile = {
         "ghostty/config".source = mkConfig myconfig;
-        "ghostty/shaders/aurora.glsl".source = auroraShader;
         "ghostty/shaders/readability_scrim.glsl".source = mkReadabilityShader myconfig;
       }
       // lib.genAttrs' [

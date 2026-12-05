@@ -1,0 +1,4 @@
+
+# Linux only
+# niri draws no title bar either, matching the hidden macOS one.
+window-decoration = "none"

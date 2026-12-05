@@ -41,7 +41,7 @@ class ShaderTest(unittest.TestCase):
         hud = re.search(r"genAttrs' \[(.*?)\]", module, re.S)
         self.assertIsNotNone(hud)
         deployed |= set(re.findall(r'"([^"]+\.glsl)"', hud.group(1)))
-        for config in ("config", "config-darwin"):
+        for config in ("config", "config-darwin", "config-linux"):
             text = (MODULE / "files" / config).read_text()
             for name in re.findall(r"^#? ?custom-shader = ~/\.config/ghostty/shaders/(\S+)$", text, re.M):
                 with self.subTest(config=config, shader=name):

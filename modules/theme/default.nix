@@ -89,14 +89,14 @@ delib.scopedModule {
         text = strOption "0xeef5f7fa";
         textStrong = strOption "0xffffffff";
       };
-      # macOS uses the Glacier palette shared with Neovim; Linux keeps Tokyo Night.
+      # The Glacier palette shared with Neovim.
       ghostty = {
-        foreground = strOption (if pkgs.stdenv.hostPlatform.isDarwin then "c9d4e3" else "c0caf5");
-        background = strOption (if pkgs.stdenv.hostPlatform.isDarwin then "0a0d12" else "24283b");
+        foreground = strOption "c9d4e3";
+        background = strOption "0a0d12";
         readabilityScrim = floatOption 0.42;
-        cursor = strOption (if pkgs.stdenv.hostPlatform.isDarwin then "8ab4f8" else "5f7695");
-        selectionForeground = strOption (if pkgs.stdenv.hostPlatform.isDarwin then "eef3fa" else "c0caf5");
-        selectionBackground = strOption (if pkgs.stdenv.hostPlatform.isDarwin then "1d2a3d" else "364a82");
+        cursor = strOption "8ab4f8";
+        selectionForeground = strOption "eef3fa";
+        selectionBackground = strOption "1d2a3d";
       };
       jankyborders = {
         activeColor = strOption "gradient(top_left=0xff1e293b,bottom_right=0xffffffff)";
