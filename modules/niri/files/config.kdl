@@ -300,6 +300,16 @@ window-rule {
     open-floating true
 }
 
+// Ghostty's background is fully transparent (modules/ghostty). Blur the
+// wallpaper behind it, as background-blur does on macOS, so the text does not
+// sit on a sharp image.
+window-rule {
+    match app-id=r#"^com\.mitchellh\.ghostty$"#
+    background-effect {
+        blur true
+    }
+}
+
 // Example: block out two password managers from screen capture.
 // (This example rule is commented out with a "/-" in front.)
 /-window-rule {
