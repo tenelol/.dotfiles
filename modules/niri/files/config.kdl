@@ -227,13 +227,15 @@ include optional=true "~/.config/niri/colors.kdl"
 // See the binds section below for more spawn examples.
 
 // This line starts waybar, a commonly used bar for Wayland compositors.
+// Commands that need the user's PATH, which niri's spawns lack, start with a
+// placeholder that modules/niri/default.nix fills in.
 spawn-sh-at-startup "dbus-update-activation-environment --systemd XDG_CURRENT_DESKTOP=niri XDG_SESSION_TYPE=wayland DESKTOP_SESSION=niri WAYLAND_DISPLAY DISPLAY NIRI_SOCKET"
-spawn-sh-at-startup "PATH=$HOME/.nix-profile/bin:/run/current-system/sw/bin:$PATH; wl-paste --type text --watch cliphist store"
-spawn-sh-at-startup "PATH=$HOME/.nix-profile/bin:/run/current-system/sw/bin:$PATH; wl-paste --type image --watch cliphist store"
+spawn-sh-at-startup "@path@; wl-paste --type text --watch cliphist store"
+spawn-sh-at-startup "@path@; wl-paste --type image --watch cliphist store"
 spawn-sh-at-startup "fcitx5 -d"
-spawn-sh-at-startup "PATH=$HOME/.nix-profile/bin:/run/current-system/sw/bin:$PATH; waybar"
+spawn-sh-at-startup "@path@; waybar"
 // Apply the current denix wallpaper through the shared helper script.
-spawn-sh-at-startup "PATH=$HOME/.local/bin:$HOME/.nix-profile/bin:/run/current-system/sw/bin:$PATH; apply-theme-wallpaper"
+spawn-sh-at-startup "@path@; apply-theme-wallpaper"
 
 // To run a shell command (with variables, pipes, etc.), use spawn-sh-at-startup:
 // spawn-sh-at-startup "qs -c ~/source/qs/MyAwesomeShell"
@@ -382,8 +384,8 @@ binds {
     Alt+Shift+8 { move-window-to-workspace 8; }
     Alt+Shift+9 { move-window-to-workspace 9; }
     Alt+Tab { focus-workspace-previous; }
-    Alt+I { spawn-sh "PATH=$HOME/.local/bin:$HOME/.nix-profile/bin:/etc/profiles/per-user/$USER/bin:/run/current-system/sw/bin:$PATH; exec niri-workspace-cycle down"; }
-    Alt+U { spawn-sh "PATH=$HOME/.local/bin:$HOME/.nix-profile/bin:/etc/profiles/per-user/$USER/bin:/run/current-system/sw/bin:$PATH; exec niri-workspace-cycle up"; }
+    Alt+I { spawn-sh "@path@; exec niri-workspace-cycle down"; }
+    Alt+U { spawn-sh "@path@; exec niri-workspace-cycle up"; }
     Ctrl+Alt+Shift+I { move-window-to-workspace-down; }
     Ctrl+Alt+Shift+U { move-window-to-workspace-up; }
     Ctrl+Alt+Shift+Page_Down { move-column-to-workspace-down; }
@@ -441,17 +443,17 @@ binds {
     Alt+Shift+O repeat=false { toggle-overview; }
 
     // OmniWM's quake terminal and command palette.
-    Ctrl+Return hotkey-overlay-title="Quake Terminal" { spawn-sh "PATH=$HOME/.local/bin:$HOME/.nix-profile/bin:/etc/profiles/per-user/$USER/bin:/run/current-system/sw/bin:$PATH; exec niri-quake-terminal"; }
-    Ctrl+Alt+Space hotkey-overlay-title=null { spawn-sh "PATH=$HOME/.local/bin:$HOME/.nix-profile/bin:/etc/profiles/per-user/$USER/bin:/run/current-system/sw/bin:$PATH; exec vicinae toggle"; }
+    Ctrl+Return hotkey-overlay-title="Quake Terminal" { spawn-sh "@path@; exec niri-quake-terminal"; }
+    Ctrl+Alt+Space hotkey-overlay-title=null { spawn-sh "@path@; exec vicinae toggle"; }
 
     // Not OmniWM's: apps, screenshots, media and the session.
     Alt+Shift+Slash { show-hotkey-overlay; }
-    Alt+Return hotkey-overlay-title="Open a Terminal: Ghostty" { spawn-sh "PATH=$HOME/.local/bin:$HOME/.nix-profile/bin:/etc/profiles/per-user/$USER/bin:/run/current-system/sw/bin:$PATH; exec ghostty"; }
-    Alt+Space hotkey-overlay-title="Run an Application: Vicinae" { spawn-sh "PATH=$HOME/.local/bin:$HOME/.nix-profile/bin:/etc/profiles/per-user/$USER/bin:/run/current-system/sw/bin:$PATH; exec vicinae toggle"; }
-    Alt+Shift+Period hotkey-overlay-title="Emoji Picker: fuzzel" { spawn-sh "PATH=$HOME/.local/bin:$HOME/.nix-profile/bin:/etc/profiles/per-user/$USER/bin:/run/current-system/sw/bin:$PATH; exec emoji-fuzzel"; }
+    Alt+Return hotkey-overlay-title="Open a Terminal: Ghostty" { spawn-sh "@path@; exec ghostty"; }
+    Alt+Space hotkey-overlay-title="Run an Application: Vicinae" { spawn-sh "@path@; exec vicinae toggle"; }
+    Alt+Shift+Period hotkey-overlay-title="Emoji Picker: fuzzel" { spawn-sh "@path@; exec emoji-fuzzel"; }
     Alt+Q repeat=false { close-window; }
-    Print hotkey-overlay-title="Screenshot: Save and copy full screen" { spawn-sh "PATH=$HOME/.local/bin:$HOME/.nix-profile/bin:/etc/profiles/per-user/$USER/bin:/run/current-system/sw/bin:$PATH; exec niri-screenshot full"; }
-    Alt+Shift+S hotkey-overlay-title="Screenshot: Save and copy area" { spawn-sh "PATH=$HOME/.local/bin:$HOME/.nix-profile/bin:/etc/profiles/per-user/$USER/bin:/run/current-system/sw/bin:$PATH; exec niri-screenshot area"; }
+    Print hotkey-overlay-title="Screenshot: Save and copy full screen" { spawn-sh "@path@; exec niri-screenshot full"; }
+    Alt+Shift+S hotkey-overlay-title="Screenshot: Save and copy area" { spawn-sh "@path@; exec niri-screenshot area"; }
     Ctrl+Print { screenshot-screen; }
     Alt+Print { screenshot-window; }
     XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+ -l 1.0"; }

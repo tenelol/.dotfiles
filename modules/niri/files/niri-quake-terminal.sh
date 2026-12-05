@@ -3,19 +3,18 @@
 # inside keeps the shell for the next time.
 
 app_id="com.mitchellh.ghostty.quake"
-window="$(niri msg -j windows | jq -c --arg id "$app_id" 'first(.[] | select(.app_id == $id)) // empty')"
+read -r id focused < <(niri msg -j windows | jq -r --arg id "$app_id" 'first(.[] | select(.app_id == $id)) | "\(.id) \(.is_focused)"') || true
 
-if [ -z "$window" ]; then
+if [ -z "${id:-}" ]; then
   exec ghostty --class="$app_id" -e tmux new-session -A -s quake
 fi
 
-id="$(jq -r .id <<<"$window")"
-if [ "$(jq -r .is_focused <<<"$window")" = true ]; then
+if [ "$focused" = true ]; then
   niri msg action close-window --id "$id"
   exit 0
 fi
 
 # Bring it to the workspace in front of the user, as OmniWM does.
-workspace="$(niri msg -j workspaces | jq -r 'first(.[] | select(.is_focused)) | .name // (.idx | tostring)')"
+workspace="$(niri msg -j workspaces | jq -r 'first(.[] | select(.is_focused)) | .idx')"
 niri msg action move-window-to-workspace --window-id "$id" --focus false "$workspace"
 niri msg action focus-window --id "$id"

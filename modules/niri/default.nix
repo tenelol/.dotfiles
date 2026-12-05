@@ -11,6 +11,9 @@ let
   baseConfig = builtins.readFile ./files/config.kdl;
   hostOverlay =
     if host.name == "nvidia-desktop" then builtins.readFile ./files/nvidia-desktop.kdl else "";
+  # niri spawns commands without the user's PATH; config.kdl writes @path@
+  # before each one that needs it.
+  userPath = "PATH=$HOME/.local/bin:$HOME/.nix-profile/bin:/etc/profiles/per-user/$USER/bin:/run/current-system/sw/bin:$PATH";
 in
 delib.module {
   name = "niri";
@@ -35,20 +38,24 @@ delib.module {
     '';
 
     xdg.configFile."niri/config.kdl".text =
-      baseConfig + lib.optionalString (hostOverlay != "") "\n" + hostOverlay;
+      builtins.replaceStrings [ "@path@" ] [ userPath ] baseConfig
+      + lib.optionalString (hostOverlay != "") "\n"
+      + hostOverlay;
 
-    home.packages = [
-      (pkgs.writeShellApplication {
-        name = "niri-quake-terminal";
-        runtimeInputs = [ pkgs.jq ];
-        text = builtins.readFile ./files/niri-quake-terminal.sh;
-      })
-      (pkgs.writeShellApplication {
-        name = "niri-workspace-cycle";
-        runtimeInputs = [ pkgs.jq ];
-        text = builtins.readFile ./files/niri-workspace-cycle.sh;
-      })
-    ];
+    home.packages =
+      map
+        (
+          name:
+          pkgs.writeShellApplication {
+            inherit name;
+            runtimeInputs = [ pkgs.jq ];
+            text = builtins.readFile ./files/${name}.sh;
+          }
+        )
+        [
+          "niri-quake-terminal"
+          "niri-workspace-cycle"
+        ];
 
     # Turn the monitors off after 10 idle minutes. No suspend: the desktop
     # stays reachable over Tailscale and keeps serving Ollama.
