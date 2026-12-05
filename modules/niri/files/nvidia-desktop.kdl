@@ -5,12 +5,26 @@ output "PNP(JPN) JAPANNEXT MNT 0x00000001" {
     mode "3840x2160@75.000"
     scale 1.5
     position x=0 y=0
+    // The panel cuts off the bottom edge of the picture, and the border
+    // with it; keep the windows that far up.
+    layout {
+        struts {
+            bottom 4
+        }
+    }
 }
 
 output "I-O Data Device Inc LCD-GC243HXD 0x00000CA6" {
     mode "1920x1080@164.995"
     scale 1.0
     position x=2560 y=540
+    // The panel cuts off the left edge of the picture, as the other one does
+    // the bottom.
+    layout {
+        struts {
+            left 4
+        }
+    }
 }
 
 // Focus the left monitor (the 4K screen) after outputs settle.
