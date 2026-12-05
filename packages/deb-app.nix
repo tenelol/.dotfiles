@@ -147,6 +147,11 @@ stdenv.mkDerivation {
     makeWrapper "$out/lib/${app.libDir}/${app.executable}" "$out/bin/${app.bin}" \
       "''${gappsWrapperArgs[@]}" \
       --prefix PATH : ${lib.makeBinPath [ xdg-utils ]} \
+      ${
+        lib.concatStrings (
+          lib.mapAttrsToList (name: value: "--set-default ${name} ${value} ") (app.wrapperEnv or { })
+        )
+      }\
       --add-flags "\''${NIXOS_OZONE_WL:+\''${WAYLAND_DISPLAY:+--ozone-platform-hint=auto --enable-features=WaylandWindowDecorations --enable-wayland-ime=true}}"
   '';
 
