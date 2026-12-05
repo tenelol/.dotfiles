@@ -523,9 +523,10 @@ def main():
         subprocess.run([pkill, "-USR2", "-x", "ghostty|\\.ghostty-wrappe"], check=False)
     if not darwin and replace(WAYBAR_COLORS, waybar_colors(json.loads(result.stdout)["colors"], mode)):
         changed.add("waybar")
-        # SIGUSR2 reloads waybar's config and style; the process name is Nixpkgs' wrapper's.
+        # SIGUSR2 reloads waybar's config and style. The process name is Nixpkgs'
+        # wrapper's, short enough to stay whole.
         pkill = shutil.which("pkill") or "/usr/bin/pkill"
-        subprocess.run([pkill, "-USR2", "-x", "waybar|\\.waybar-wrappe"], check=False)
+        subprocess.run([pkill, "-USR2", "-x", "waybar|\\.waybar-wrapped"], check=False)
     if not darwin and replace(NIRI_COLORS, niri_colors(json.loads(result.stdout)["colors"], mode)):
         changed.add("niri")
     if "herdr" in changed:
