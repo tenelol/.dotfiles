@@ -1,15 +1,17 @@
 // Host-specific output layout for nvidia-desktop.
-output "DP-3" {
+// Match the monitors by make, model and serial: the connector names change
+// between drivers and boots (the 4K screen moved from DP-3 to DP-2).
+output "PNP(JPN) JAPANNEXT MNT 0x00000001" {
     mode "3840x2160@75.000"
     scale 1.5
     position x=0 y=0
 }
 
-output "HDMI-A-1" {
+output "I-O Data Device Inc LCD-GC243HXD 0x00000CA6" {
     mode "1920x1080@164.995"
     scale 1.0
     position x=2560 y=540
 }
 
-// Focus the left monitor (DP-3) after outputs settle.
+// Focus the left monitor (the 4K screen) after outputs settle.
 spawn-sh-at-startup "sleep 0.3; niri msg action focus-monitor-left"
