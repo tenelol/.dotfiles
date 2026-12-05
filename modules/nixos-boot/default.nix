@@ -8,7 +8,7 @@ delib.module {
     limine = {
       enable = true;
       style = {
-        wallpapers = [ ../../rices/wallpapers/rift.png ];
+        wallpapers = [ ./files/rift.png ];
         wallpaperStyle = "centered";
       };
     };

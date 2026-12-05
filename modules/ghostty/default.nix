@@ -75,7 +75,7 @@ let
   mkConfig =
     myconfig:
     pkgs.writeText "ghostty-config" (
-      if myconfig.theme.colors == "omniwm" then
+      if myconfig.theme.colors != "static" then
         lib.concatStringsSep "\n" (
           lib.concatMap (
             line:
@@ -105,9 +105,11 @@ let
   # Stand-in for OmniWM App Theming until the pinned OmniWM has it: writes the
   # same two themes from the macOS wallpaper. Remove it together with the agent
   # below once App Theming is on (docs/wallpaper-theming.md).
+  # On Linux, with no OmniWM to take over, it is what themes from the wallpaper.
   wallpaperTheme = pkgs.writeShellScriptBin "ghostty-wallpaper-theme" ''
     exec ${pkgs.python3}/bin/python3 ${./files/wallpaper-theme.py} \
-      --matugen ${pkgs.matugen}/bin/matugen --scrim-shader ${readabilityShader} "$@"
+      --matugen ${pkgs.matugen}/bin/matugen --scrim-shader ${readabilityShader} \
+      ${lib.optionalString pkgs.stdenv.hostPlatform.isLinux "--magick ${pkgs.imagemagick}/bin/magick"} "$@"
   '';
 
 in
@@ -135,7 +137,7 @@ delib.module {
 
       # Regular files, not store links: OmniWM replaces them once App Theming is
       # on, and only writes inside the home folder.
-      home.activation.seedGhosttyOmniwmThemes = lib.mkIf (myconfig.theme.colors == "omniwm") (
+      home.activation.seedGhosttyOmniwmThemes = lib.mkIf (myconfig.theme.colors != "static") (
         hm.dag.entryAfter [ "linkGeneration" ] ''
           for name in omniwm-light omniwm-dark; do
             target="$HOME/.config/ghostty/themes/$name"
@@ -151,7 +153,8 @@ delib.module {
         ''
       );
 
-      home.packages = lib.mkIf (myconfig.theme.colors == "omniwm") [ wallpaperTheme ];
+      # On Linux the `wallpaper` command (modules/theme) runs it.
+      home.packages = lib.mkIf (myconfig.theme.colors != "static") [ wallpaperTheme ];
 
       # macOS rewrites its wallpaper store when the wallpaper changes.
       launchd.agents.ghostty-wallpaper-theme = lib.mkIf (myconfig.theme.colors == "omniwm") {

@@ -14,7 +14,8 @@ delib.module {
   home.ifEnabled =
     { myconfig, ... }:
     let
-      omniwmColors = myconfig.theme.colors == "omniwm";
+      # On "wallpaper" the stand-in in modules/ghostty rewrites the same table.
+      omniwmColors = myconfig.theme.colors != "static";
     in
     {
       xdg.configFile."herdr/config.toml" = lib.mkIf (!omniwmColors) {

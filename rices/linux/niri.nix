@@ -4,5 +4,6 @@ delib.rice {
 
   myconfig = {
     desktop.linux.windowManager = "niri";
+    theme.colors = "wallpaper";
   };
 }

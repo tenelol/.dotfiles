@@ -29,7 +29,7 @@ Home servers on Proxmox VE are managed separately in
 | [`flake.nix`](./flake.nix) | inputs and configuration outputs |
 | [`hosts`](./hosts) | host identity, platform, hardware imports |
 | [`modules`](./modules) | denix-discovered system/Home Manager modules; feature directories contain their Nix definitions (normally `default.nix`), `files/`, and `tests/` |
-| [`rices`](./rices) | theme and desktop variants, including wallpapers |
+| [`rices`](./rices) | theme and desktop variants |
 | [`packages`](./packages) | custom packages, runtime builders, package-owned sources, and their tests |
 | [`extensions`](./extensions) | repository-owned denix extensions, including configuration scoping |
 | [`.agents/skills`](./.agents/skills) | Provider-original Codex skills and local integrations, deployed by Home Manager |
@@ -163,3 +163,8 @@ argument prints the current one). denix/Home Manager does not set them during
 | --- | --- | --- |
 | `niri` | Niri | wallpaper |
 | `hyprland` | Hyprland | wallpaper |
+
+Wallpapers live in `~/Pictures/Wallpapers`, as on macOS, not in this
+repository. `wallpaper <name>` sets one (the name may drop its extension; no
+argument prints the current one), and Ghostty, Neovim and herdr follow its
+colors on both rices; see [wallpaper theming](./docs/wallpaper-theming.md).

@@ -248,6 +248,26 @@ class ThemeTests(unittest.TestCase):
         ppm = "P3\n# 8-bit ppm - RGB\n2 1\n255\n255 0 16\n0 128 255\n"
         self.assertEqual(module.ppm_colors(ppm), ["#ff0010", "#0080ff"])
 
+    def test_imagemagick_shrinks_the_wallpaper_where_sips_is_missing(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            arguments = Path(temporary) / "arguments"
+            magick = Path(temporary) / "magick"
+            # ImageMagick wraps the plain PPM's pixel rows at its own width.
+            magick.write_text(f'#!/bin/sh\necho "$@" > {arguments}\nprintf "P3\\n2 1\\n255\\n255 0 16 0\\n128 255\\n"\n')
+            magick.chmod(0o755)
+            self.assertEqual(module.wallpaper_colors(Path("/w.png"), str(magick)), ["#ff0010", "#0080ff"])
+            self.assertEqual(arguments.read_text(), "/w.png -resize 32x32! -depth 8 -compress none ppm:-\n")
+
+    def test_linux_writes_no_omniwm_bar_theme(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            themes = Path(temporary) / "themes"
+            rendered = Path(temporary) / "theme/omniwm-palette"
+            missing = Path(temporary) / "missing"
+            changed = module.write_themes(COLORS, themes, rendered, missing / "herdr.toml", missing / "settings.toml", None, "dark")
+            self.assertEqual(changed, {"ghostty"})
+            self.assertEqual(rendered.read_text(), module.nvim_palette(COLORS, "dark"))
+            self.assertFalse(missing.exists())
+
     def test_files_are_written_once_and_left_to_omniwm(self):
         with tempfile.TemporaryDirectory() as temporary:
             themes = Path(temporary) / "themes"

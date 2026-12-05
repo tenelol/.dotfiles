@@ -28,7 +28,7 @@
 - Shared and host-specific behavior belongs in `modules/`.
 - Keep module definitions inside their feature directories, normally `modules/<feature>/default.nix`, beside `files/` and `tests/`.
 - Express integrated Home Manager behavior through each denix module's `home.*` sections; do not add a separate shared `home/` module tree.
-- Colocate deployed non-Nix sources under the owning `modules/<feature>/files/` directory. Rice wallpapers live in `rices/wallpapers/`, and package-owned sources belong beside their definition in `packages/`.
+- Colocate deployed non-Nix sources under the owning `modules/<feature>/files/` directory. Desktop wallpapers stay out of the repository, in `~/Pictures/Wallpapers`, and package-owned sources belong beside their definition in `packages/`.
 - Colocate artifact tests under the owning feature's `tests/` directory. Reserve `.codex/tests/` for Codex configuration and skill tests.
 - `denix` recursively auto-discovers `.nix` files in `hosts/`, `modules/`, and `rices/`, so every `.nix` file there must be a denix module or an explicitly excluded generated hardware module.
 - Do not manually import local denix modules. Keep `imports` for external Nix modules, generated hardware modules, and deliberate reusable-module boundaries.

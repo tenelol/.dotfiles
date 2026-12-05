@@ -7,9 +7,11 @@ local M = {}
 
 local config_home = vim.env.XDG_CONFIG_HOME or (vim.env.HOME .. "/.config")
 
--- modules/omniwm deploys the template on the OmniWM rice only, so a rendered
--- file left behind by an earlier rice is not picked up.
+-- modules/omniwm deploys the template on the OmniWM rice only, and
+-- modules/theme the marker on Linux rices whose colors follow the wallpaper,
+-- so a rendered file left behind by an earlier rice is not picked up.
 M.enabled = vim.uv.fs_stat(config_home .. "/omniwm/app-themes/nvim-palette") ~= nil
+  or vim.uv.fs_stat(config_home .. "/theme/follow-wallpaper") ~= nil
 M.path = config_home .. "/theme/omniwm-palette"
 
 local ROLES = {

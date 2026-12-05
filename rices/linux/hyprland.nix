@@ -4,6 +4,6 @@ delib.rice {
 
   myconfig = {
     desktop.linux.windowManager = "hyprland";
-    theme.wallpaper = "hyprland.png";
+    theme.colors = "wallpaper";
   };
 }

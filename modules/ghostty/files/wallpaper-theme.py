@@ -5,12 +5,16 @@ of its workspace bar from the macOS wallpaper, and darkens Ghostty's
 readability scrim as far as the wallpaper's brightness needs. Rex imports the
 two Ghostty themes when its app is running.
 
-A stand-in until the pinned OmniWM has App Theming, which writes the same
-files (docs/wallpaper-theming.md). matugen turns the wallpaper into
-Material 3 roles; the terminal colors follow OmniWM's "Follow Palette" mapping.
+On macOS a stand-in until the pinned OmniWM has App Theming, which writes the
+same files (docs/wallpaper-theming.md). On Linux, which has no OmniWM, the
+`wallpaper` command (modules/theme) runs it for the Ghostty, Neovim and herdr
+colors, always dark. matugen turns the wallpaper into Material 3 roles; the
+terminal colors follow OmniWM's "Follow Palette" mapping.
 
-Usage: wallpaper-theme.py --matugen MATUGEN --scrim-shader TEMPLATE [IMAGE]
-Without IMAGE, the wallpaper macOS used most recently is read from its store.
+Usage: wallpaper-theme.py --matugen MATUGEN --scrim-shader TEMPLATE [--magick MAGICK] [IMAGE]
+Without IMAGE, the wallpaper macOS used most recently is read from its store,
+or on Linux the one the `wallpaper` command set. MAGICK (ImageMagick) shrinks
+the image where macOS's sips is missing.
 """
 
 import argparse
@@ -27,6 +31,8 @@ import tomllib
 from urllib.parse import unquote, urlparse
 
 WALLPAPER_INDEX = Path.home() / "Library/Application Support/com.apple.wallpaper/Store/Index.plist"
+# Linux: the link the `wallpaper` command keeps (modules/theme/files/wallpaper.sh).
+WALLPAPER_STATE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "wallpaper"
 THEMES = Path.home() / ".config/ghostty/themes"
 # Read by modules/nvim/files/lua/core/wallpaper-palette.lua, which watches the folder.
 NVIM_PALETTE = Path.home() / ".config/theme/omniwm-palette"
@@ -225,14 +231,22 @@ def herdr_table(colors, mode):
 
 
 def ppm_colors(text):
-    """The pixels of a plain (P3) 8-bit PPM, as sips writes it, in hex."""
+    """The pixels of a plain (P3) 8-bit PPM, as sips and ImageMagick write it, in hex."""
     values = [int(token) for line in text.splitlines() for token in line.split("#")[0].split() if token != "P3"]
     pixels = values[3:]
     return ["#" + "".join(f"{value:02x}" for value in pixels[i : i + 3]) for i in range(0, len(pixels), 3)]
 
 
-def wallpaper_colors(image):
+def wallpaper_colors(image, magick=None):
     """The wallpaper shrunk to 32 by 32 pixels. sips reads every format macOS shows."""
+    if magick is not None:
+        result = subprocess.run(
+            [magick, str(image), "-resize", "32x32!", "-depth", "8", "-compress", "none", "ppm:-"],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        return ppm_colors(result.stdout)
     with tempfile.TemporaryDirectory() as temporary:
         output = Path(temporary) / "wallpaper.ppm"
         subprocess.run(
@@ -374,6 +388,8 @@ def replace(path, text):
 def write_themes(colors, themes, palette, herdr, settings, shell, mode):
     """Write both Ghostty themes and the bar theme, and Neovim's palette, herdr's table and OmniWM's borders for the current mode.
 
+    shell is None where there is no OmniWM bar to theme (Linux).
+
     Returns the apps to reload, or None, writing nothing, when OmniWM owns the
     files: its themes and its herdr table carry its header, and its palette is
     any that lacks ours.
@@ -397,7 +413,7 @@ def write_themes(colors, themes, palette, herdr, settings, shell, mode):
         changed.add("herdr")
     if replace_settings(settings, colors, mode):
         changed.add("borders")
-    if replace(shell, shell_theme(colors)):
+    if shell is not None and replace(shell, shell_theme(colors)):
         changed.add("bar")
     return changed
 
@@ -429,14 +445,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--matugen", required=True)
     parser.add_argument("--scrim-shader", required=True, type=Path)
+    parser.add_argument("--magick")
     parser.add_argument("image", nargs="?", type=Path)
     arguments = parser.parse_args()
 
+    darwin = sys.platform == "darwin"
     image = arguments.image
-    if image is None:
+    if image is None and darwin:
         image = current_wallpaper(plistlib.loads(WALLPAPER_INDEX.read_bytes()))
         if image is None:
             sys.exit("The current wallpaper is not an image file; pass one as an argument.")
+    elif image is None:
+        if not WALLPAPER_STATE.exists():
+            sys.exit("No wallpaper set yet; set one with the wallpaper command.")
+        image = WALLPAPER_STATE.resolve()
     if not image.is_file():
         # macOS keeps showing its own copy, which sits in a folder this script may not read.
         sys.exit(f"{image} is gone; set the wallpaper from a file that stays, such as one in ~/Pictures/Wallpapers.")
@@ -450,18 +472,23 @@ def main():
     )
     if result.returncode != 0:
         sys.exit(f"matugen could not read {image}: {result.stderr.strip()}")
-    # macOS has no AppleInterfaceStyle while it is light.
-    appearance = subprocess.run(["/usr/bin/defaults", "read", "-g", "AppleInterfaceStyle"], capture_output=True, text=True)
-    mode = "dark" if appearance.stdout.strip() == "Dark" else "light"
-    changed = write_themes(json.loads(result.stdout)["colors"], THEMES, NVIM_PALETTE, HERDR_CONFIG, OMNIWM_SETTINGS, SHELL_THEME, mode)
+    mode = "dark"
+    if darwin:
+        # macOS has no AppleInterfaceStyle while it is light.
+        appearance = subprocess.run(["/usr/bin/defaults", "read", "-g", "AppleInterfaceStyle"], capture_output=True, text=True)
+        mode = "dark" if appearance.stdout.strip() == "Dark" else "light"
+    shell = SHELL_THEME if darwin else None
+    changed = write_themes(json.loads(result.stdout)["colors"], THEMES, NVIM_PALETTE, HERDR_CONFIG, OMNIWM_SETTINGS, shell, mode)
     if changed is None:
         sys.exit("OmniWM App Theming owns the themes now; remove this stand-in.")
-    alpha = scrim_alpha(wallpaper_colors(image), json.loads(result.stdout)["colors"], mode)
+    alpha = scrim_alpha(wallpaper_colors(image, arguments.magick), json.loads(result.stdout)["colors"], mode)
     if replace(SCRIM, scrim_shader(arguments.scrim_shader.read_text(), alpha)):
         changed.add("ghostty")
     if "ghostty" in changed:
-        # Ghostty 1.2 and newer reload their config on SIGUSR2.
-        subprocess.run(["/usr/bin/pkill", "-USR2", "-x", "ghostty"], check=False)
+        # Ghostty 1.2 and newer reload their config on SIGUSR2. Nixpkgs wraps it on
+        # Linux, where the process name is the wrapper's, cut to 15 characters.
+        pkill = shutil.which("pkill") or "/usr/bin/pkill"
+        subprocess.run([pkill, "-USR2", "-x", "ghostty|\\.ghostty-wrappe"], check=False)
     if "herdr" in changed:
         # launchd starts this with a bare PATH. Without a running server there is nothing to reload.
         profile = f"/etc/profiles/per-user/{Path.home().name}/bin"

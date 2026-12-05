@@ -21,11 +21,19 @@ let
     )
     + "\n";
 
+  # Puts the image the `wallpaper` command chose on the desktop: at login, and
+  # from that command with a fade.
   linuxApplyWallpaperBin = {
     executable = true;
     text = ''
       #!/usr/bin/env bash
       set -eu
+
+      transition="''${1:-none}"
+      wallpaper="$(${pkgs.coreutils}/bin/readlink -f "''${XDG_STATE_HOME:-$HOME/.local/state}/wallpaper" || true)"
+      if [ ! -f "$wallpaper" ]; then
+        exit 0
+      fi
 
       runtime_dir="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
       if [ ! -d "$runtime_dir" ]; then
@@ -52,7 +60,6 @@ let
 
       export XDG_RUNTIME_DIR="$runtime_dir"
       export WAYLAND_DISPLAY="$wayland_display"
-      wallpaper="$(${pkgs.coreutils}/bin/readlink -f "$HOME/.config/theme/wallpaper.png")"
 
       if ! ${pkgs.procps}/bin/pgrep -x awww-daemon >/dev/null 2>&1; then
         ${pkgs.awww}/bin/awww-daemon >/dev/null 2>&1 &
@@ -67,8 +74,14 @@ let
         ${pkgs.coreutils}/bin/sleep 0.1
       done
 
-      exec ${pkgs.awww}/bin/awww img "$wallpaper" --transition-type none
+      exec ${pkgs.awww}/bin/awww img "$wallpaper" --transition-type "$transition"
     '';
+  };
+
+  wallpaperCommand = pkgs.writeShellApplication {
+    name = "wallpaper";
+    runtimeInputs = [ pkgs.coreutils ];
+    text = builtins.readFile ./files/wallpaper.sh;
   };
 in
 delib.scopedModule {
@@ -78,12 +91,16 @@ delib.scopedModule {
   options =
     with delib;
     moduleOptions {
-      wallpaper = strOption "black.png";
-      # "omniwm" hands the Ghostty, Neovim and herdr colors to OmniWM's App
+      # "wallpaper" (Linux) writes the Ghostty, Neovim and herdr colors from the
+      # wallpaper the `wallpaper` command sets; "omniwm" (macOS) hands the Ghostty, Neovim and herdr colors to OmniWM's App
       # Theming, which follows its (wallpaper) palette. The static values below
       # then only seed those apps until OmniWM takes over.
       # See docs/wallpaper-theming.md.
-      colors = enumOption [ "static" "omniwm" ] "static";
+      colors = enumOption [
+        "static"
+        "wallpaper"
+        "omniwm"
+      ] "static";
       sketchybar = {
         transparent = strOption "0x00000000";
         text = strOption "0xeef5f7fa";
@@ -118,10 +135,16 @@ delib.scopedModule {
       })
 
       (lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
-        xdg.configFile = {
-          "theme/wallpaper.png".source = ../../rices/wallpapers + "/${cfg.wallpaper}";
-          "wallpapers".source = ../../rices/wallpapers;
+        # Neovim reads the wallpaper palette only where this file is.
+        xdg.configFile."theme/follow-wallpaper" = lib.mkIf (cfg.colors == "wallpaper") {
+          text = "Neovim takes its colors from ~/.config/theme/omniwm-palette.\n";
         };
+
+        # The wallpapers live in ~/Pictures/Wallpapers, not in this repository.
+        home.packages = [ wallpaperCommand ];
+        xdg.configFile."fish/completions/wallpaper.fish".text = ''
+          complete -c wallpaper -f -a "(path basename ~/Pictures/Wallpapers/*)"
+        '';
 
         home.pointerCursor = {
           enable = true;
