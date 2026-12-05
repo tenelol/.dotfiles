@@ -21,12 +21,14 @@ let
               patches = [ "/fixture/upstream.patch" ];
               overrideAttrs = change: { inherit outPath; } // change { inherit patches; };
             };
+            systemd = "/fixture/systemd";
             writeText = _: text: text;
           };
           hm.dag.entryBefore = before: data: { inherit before data; };
         };
         modules = [
           {
+            options.system = opaque;
             options.home-manager.users = lib.mkOption {
               type = lib.types.attrsOf (
                 lib.types.submoduleWith {

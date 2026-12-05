@@ -33,6 +33,13 @@ delib.module {
 
   options = delib.singleEnableOption hostTraits.desktop;
 
+  # Vicinae watches the application directories it resolved at start, but a
+  # switch only repoints /run/current-system and /etc/profiles at new store
+  # paths, so apps installed since then stay hidden until it restarts.
+  nixos.ifEnabled.system.userActivationScripts.vicinae-rescan = ''
+    ${pkgs.systemd}/bin/systemctl --user try-restart vicinae.service || true
+  '';
+
   home.ifEnabled =
     lib.optionalAttrs hostTraits.linuxDesktop {
       programs.vicinae = {
