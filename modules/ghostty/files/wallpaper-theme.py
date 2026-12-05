@@ -91,10 +91,15 @@ MIN_CONTRAST = 4.5
 # The readability scrim Ghostty's config reads on this rice (modules/ghostty).
 SCRIM = Path.home() / ".config/ghostty/wallpaper_scrim.glsl"
 SCRIM_LINE = re.compile(r"^const float SCRIM_ALPHA = [0-9.]+;$", re.M)
+SCRIM_SHADE_LINE = re.compile(r"^const float SCRIM_SHADE = [0-9.]+;$", re.M)
 # Never so light that the scrim disappears, never so dark that the wallpaper does.
 SCRIM_RANGE = (0.2, 0.8)
 # The shader's scrim color is the background scaled by this.
 SCRIM_SHADE = 0.55
+# Linux: niri blurs the wallpaper behind Ghostty, and the dark theme's scrim
+# lightened its dark parts, so the scrim is black and never under half.
+LINUX_SCRIM_SHADE = 0.0
+LINUX_SCRIM_RANGE = (0.5, 0.8)
 # Text crosses bright patches too; the brightest tenth of the wallpaper is ignored.
 SCRIM_PERCENTILE = 0.9
 
@@ -270,20 +275,21 @@ def wallpaper_colors(image, magick=None):
         return ppm_colors(output.read_text())
 
 
-def scrim_alpha(samples, colors, mode):
+def scrim_alpha(samples, colors, mode, shade=SCRIM_SHADE, scrim_range=SCRIM_RANGE):
     """The lightest scrim that keeps the text readable over a bright part of the wallpaper."""
     role = lambda name: colors[name][mode]["color"].lower()
-    scrim = "#" + "".join(f"{round(value * SCRIM_SHADE):02x}" for value in channels(role("surface")))
+    scrim = "#" + "".join(f"{round(value * shade):02x}" for value in channels(role("surface")))
     bright = sorted(samples, key=luminance)[int(SCRIM_PERCENTILE * (len(samples) - 1))]
-    low, high = SCRIM_RANGE
+    low, high = scrim_range
     for step in range(round(low * 100), round(high * 100) + 1):
         if contrast(blend(bright, scrim, step / 100), role("on_surface")) >= MIN_CONTRAST:
             return step / 100
     return high
 
 
-def scrim_shader(template, alpha):
-    return SCRIM_LINE.sub(f"const float SCRIM_ALPHA = {alpha:.2f};", template, count=1)
+def scrim_shader(template, alpha, shade=SCRIM_SHADE):
+    shader = SCRIM_LINE.sub(f"const float SCRIM_ALPHA = {alpha:.2f};", template, count=1)
+    return SCRIM_SHADE_LINE.sub(f"const float SCRIM_SHADE = {shade:.2f};", shader, count=1)
 
 
 def shell_theme(colors):
@@ -513,8 +519,9 @@ def main():
     changed = write_themes(json.loads(result.stdout)["colors"], THEMES, NVIM_PALETTE, HERDR_CONFIG, OMNIWM_SETTINGS, shell, mode)
     if changed is None:
         sys.exit("OmniWM App Theming owns the themes now; remove this stand-in.")
-    alpha = scrim_alpha(wallpaper_colors(image, arguments.magick), json.loads(result.stdout)["colors"], mode)
-    if replace(SCRIM, scrim_shader(arguments.scrim_shader.read_text(), alpha)):
+    shade, scrim_range = (SCRIM_SHADE, SCRIM_RANGE) if darwin else (LINUX_SCRIM_SHADE, LINUX_SCRIM_RANGE)
+    alpha = scrim_alpha(wallpaper_colors(image, arguments.magick), json.loads(result.stdout)["colors"], mode, shade, scrim_range)
+    if replace(SCRIM, scrim_shader(arguments.scrim_shader.read_text(), alpha, shade)):
         changed.add("ghostty")
     if "ghostty" in changed:
         # Ghostty 1.2 and newer reload their config on SIGUSR2. Nixpkgs wraps it on

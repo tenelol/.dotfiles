@@ -244,6 +244,13 @@ class ThemeTests(unittest.TestCase):
         self.assertIn("const float SCRIM_ALPHA = 0.60;", shader)
         self.assertEqual(shader.replace("0.60;", "0.42;"), template)
 
+    def test_linux_scrim_is_black_and_at_least_half(self):
+        template = (FEATURE / "files/shaders/readability_scrim.glsl").read_text()
+        shader = module.scrim_shader(template, 0.5, module.LINUX_SCRIM_SHADE)
+        self.assertIn("const float SCRIM_SHADE = 0.00;", shader)
+        dark = module.scrim_alpha(["#101010"] * 100, COLORS, "dark", module.LINUX_SCRIM_SHADE, module.LINUX_SCRIM_RANGE)
+        self.assertEqual(dark, module.LINUX_SCRIM_RANGE[0])
+
     def test_sips_pixels_are_read_in_order(self):
         ppm = "P3\n# 8-bit ppm - RGB\n2 1\n255\n255 0 16\n0 128 255\n"
         self.assertEqual(module.ppm_colors(ppm), ["#ff0010", "#0080ff"])
