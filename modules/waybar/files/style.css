@@ -30,7 +30,6 @@ label {
     margin: 4px 2px 4px 10px;
     padding: 0 9px 0 7px;
     border-radius: 13px;
-    color: @fg;
 }
 
 #custom-nix:hover {
@@ -87,16 +86,15 @@ label {
     margin: 0 7px;
 }
 
-/* The title drifts through a fixed window (files/now-playing.c). */
 #now-playing .icon {
     font-family: "CaskaydiaCove Nerd Font Propo";
     color: @accent;
 }
 
-/* The clock's color, not OmniShell's secondary one: the bar is transparent. */
+/* The title drifts through a fixed window (files/now-playing.c), in the
+ * clock's color rather than OmniShell's secondary one: the bar is transparent. */
 #now-playing .title {
     font-size: 14px;
-    color: @fg;
 }
 
 #network.disconnected {

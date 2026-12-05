@@ -57,10 +57,6 @@ delib.module {
       builtins.replaceStrings [ "@nowPlaying@" ] [ "${nowPlaying}/lib/waybar-now-playing.so" ]
         (builtins.readFile ./files/config);
 
-    home.packages = [
-      # The now playing module's click toggles playback.
-      pkgs.playerctl
-    ];
     # An absolute import: a relative one would resolve inside the Nix store.
     xdg.configFile."waybar/style.css".text =
       "@import url(\"file://${homeDir}/.config/waybar/colors.css\");\n\n"

@@ -34,6 +34,7 @@ typedef struct {
   PangoLayout* layout;
   char* text;
   gint64 start;
+  double drawn;  // x of the last frame, in device pixels
   guint tick;
   guint restart;
   GSubprocess* process;
@@ -43,21 +44,34 @@ typedef struct {
 
 static void follow(NowPlaying* self);
 
-static gboolean draw(GtkWidget* area, cairo_t* cr, NowPlaying* self) {
-  if (!self->layout) return FALSE;
-  int width, height;
-  pango_layout_get_pixel_size(self->layout, &width, &height);
+// Where the title starts now: from just out of sight on the left to just out
+// of sight on the right.
+static double title_x(NowPlaying* self, GtkWidget* area) {
+  int width;
+  pango_layout_get_pixel_size(self->layout, &width, NULL);
   GdkFrameClock* clock = gtk_widget_get_frame_clock(area);
   gint64 now = clock ? gdk_frame_clock_get_frame_time(clock) : g_get_monotonic_time();
-  // From just out of sight on the left to just out of sight on the right.
-  double x = -width + fmod((now - self->start) / 1e6 * SPEED, width + WIDTH);
+  return -width + fmod((now - self->start) / 1e6 * SPEED, width + WIDTH);
+}
+
+static gboolean draw(GtkWidget* area, cairo_t* cr, NowPlaying* self) {
+  if (!self->layout) return FALSE;
+  int height;
+  pango_layout_get_pixel_size(self->layout, NULL, &height);
   double y = (gtk_widget_get_allocated_height(area) - height) / 2.0;
-  gtk_render_layout(gtk_widget_get_style_context(area), cr, x, y, self->layout);
+  gtk_render_layout(gtk_widget_get_style_context(area), cr, title_x(self, area), y, self->layout);
   return FALSE;
 }
 
+// Redraw only once the title has moved half a device pixel: at 30 pixels a
+// second most frames of a 165 Hz monitor would otherwise repaint the same image.
 static gboolean tick(GtkWidget* area, GdkFrameClock* clock, gpointer data) {
-  gtk_widget_queue_draw(area);
+  NowPlaying* self = data;
+  double x = round(title_x(self, area) * gtk_widget_get_scale_factor(area) * 2) / 2;
+  if (x != self->drawn) {
+    self->drawn = x;
+    gtk_widget_queue_draw(area);
+  }
   return G_SOURCE_CONTINUE;
 }
 
@@ -111,9 +125,10 @@ static void on_line(GObject* source, GAsyncResult* result, gpointer data) {
     return;
   }
   char** fields = g_strsplit(line, "\t", 3);
-  const char* title = fields[0] && fields[1] ? fields[1] : "";
-  const char* artist = fields[0] && fields[1] && fields[2] ? fields[2] : "";
-  if (g_strcmp0(fields[0], "Playing") == 0 && *title) {
+  guint count = g_strv_length(fields);
+  const char* title = count > 1 ? fields[1] : "";
+  const char* artist = count > 2 ? fields[2] : "";
+  if (count > 0 && strcmp(fields[0], "Playing") == 0 && *title) {
     char* text = *artist ? g_strdup_printf("%s — %s", title, artist) : g_strdup(title);
     show(self, text);
     g_free(text);

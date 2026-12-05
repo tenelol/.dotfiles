@@ -3,7 +3,6 @@
   "position": "top",
   "height": 34,
   "spacing": 0,
-  "reload_style_on_change": true,
   "modules-left": ["custom/nix", "niri/workspaces"],
   "modules-center": [],
   "modules-right": ["cffi/now-playing", "network", "custom/clock"],
@@ -13,7 +12,7 @@
     "on-click": "vicinae toggle"
   },
   "niri/workspaces": {
-    "format": "{value}",
+    "format": "{index}",
     "on-click": "activate"
   },
   "cffi/now-playing": {
@@ -27,8 +26,7 @@
     "tooltip-format-disconnected": "ネットワーク未接続"
   },
   "custom/clock": {
-    "exec": "date '+%-H:%M'",
-    "interval": 5,
+    "exec": "while :; do date '+%-H:%M'; sleep $((60 - $(date +%-S))); done",
     "tooltip": false
   }
 }
