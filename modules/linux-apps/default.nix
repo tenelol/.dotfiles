@@ -31,6 +31,9 @@ delib.module {
       polkitPolicyOwners = [ profile.username ];
     };
   };
+  # niri and Hyprland start no polkit agent, so the app's unlock with the
+  # system password had nothing to ask with.
+  nixos.ifEnabled.security.soteria.enable = true;
   # Zen is missing from the browsers 1Password's extension may connect from.
   nixos.ifEnabled.environment.etc."1password/custom_allowed_browsers" = {
     text = "zen\n";
