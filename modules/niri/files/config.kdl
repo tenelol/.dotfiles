@@ -107,8 +107,8 @@ layout {
     // preset-window-heights { }
 
     // You can change the default width of the new windows.
-    // New windows open at the full width, as in OmniWM.
-    default-column-width { proportion 1.0; }
+    // The width a window opened at the full width returns to with Alt+F.
+    default-column-width { proportion 0.5; }
     // If you leave the brackets empty, the windows themselves will decide their initial width.
     // default-column-width {}
 
@@ -278,6 +278,11 @@ animations {
 // Find more information on the wiki:
 // https://yalter.github.io/niri/Configuration:-Window-Rules
 
+// New windows open at the full width, as in OmniWM; Alt+F halves them.
+window-rule {
+    open-maximized true
+}
+
 // Work around WezTerm's initial configure bug
 // by setting an empty default-column-width.
 window-rule {
@@ -341,31 +346,31 @@ window-rule {
 
 binds {
     // The window manager keys follow OmniWM on macOS (modules/omniwm: its
-    // settings.toml and the omniwm.nix defaults), with Option as Alt. The
-    // workspaces are the named ones of the host overlay, so Alt+6 reaches the
-    // secondary monitor as on macOS. OmniWM keys without a niri action are
-    // left out: balance sizes, the menu anywhere and the last monitor.
+    // settings.toml and the omniwm.nix defaults), with Option as Alt. Alt+N
+    // is niri's own N-th workspace of the focused monitor. OmniWM keys without
+    // a niri action are left out: balance sizes, the menu anywhere and the last
+    // monitor. Alt+F is niri's: it halves a window opened at the full width.
     // Keys for things macOS does elsewhere (launcher, screenshots, media) follow.
 
     // Workspaces
-    Alt+1 { focus-workspace "1"; }
-    Alt+2 { focus-workspace "2"; }
-    Alt+3 { focus-workspace "3"; }
-    Alt+4 { focus-workspace "4"; }
-    Alt+5 { focus-workspace "5"; }
-    Alt+6 { focus-workspace "6"; }
-    Alt+7 { focus-workspace "7"; }
-    Alt+8 { focus-workspace "8"; }
-    Alt+9 { focus-workspace "9"; }
-    Alt+Shift+1 { move-window-to-workspace "1"; }
-    Alt+Shift+2 { move-window-to-workspace "2"; }
-    Alt+Shift+3 { move-window-to-workspace "3"; }
-    Alt+Shift+4 { move-window-to-workspace "4"; }
-    Alt+Shift+5 { move-window-to-workspace "5"; }
-    Alt+Shift+6 { move-window-to-workspace "6"; }
-    Alt+Shift+7 { move-window-to-workspace "7"; }
-    Alt+Shift+8 { move-window-to-workspace "8"; }
-    Alt+Shift+9 { move-window-to-workspace "9"; }
+    Alt+1 { focus-workspace 1; }
+    Alt+2 { focus-workspace 2; }
+    Alt+3 { focus-workspace 3; }
+    Alt+4 { focus-workspace 4; }
+    Alt+5 { focus-workspace 5; }
+    Alt+6 { focus-workspace 6; }
+    Alt+7 { focus-workspace 7; }
+    Alt+8 { focus-workspace 8; }
+    Alt+9 { focus-workspace 9; }
+    Alt+Shift+1 { move-window-to-workspace 1; }
+    Alt+Shift+2 { move-window-to-workspace 2; }
+    Alt+Shift+3 { move-window-to-workspace 3; }
+    Alt+Shift+4 { move-window-to-workspace 4; }
+    Alt+Shift+5 { move-window-to-workspace 5; }
+    Alt+Shift+6 { move-window-to-workspace 6; }
+    Alt+Shift+7 { move-window-to-workspace 7; }
+    Alt+Shift+8 { move-window-to-workspace 8; }
+    Alt+Shift+9 { move-window-to-workspace 9; }
     Alt+Tab { focus-workspace-previous; }
     Alt+I { focus-workspace-down; }
     Alt+U { focus-workspace-up; }
@@ -419,6 +424,7 @@ binds {
     Ctrl+Alt+F { expand-column-to-available-width; }
     Ctrl+Alt+R { reset-window-height; }
     Alt+T { toggle-column-tabbed-display; }
+    Alt+F { maximize-column; }
     Alt+Shift+F { fullscreen-window; }
     Alt+Shift+Space { toggle-window-floating; }
     Alt+Shift+R { switch-focus-between-floating-and-tiling; }
