@@ -1,12 +1,12 @@
 # OmniWM's quake terminal on niri (Ctrl+Return): a floating Ghostty, placed by
 # its window rule in config.kdl. Hiding closes the window; the tmux session
-# inside keeps the shell for the next time.
+# inside keeps the shell for the next time, so closing asks nothing.
 
 app_id="com.mitchellh.ghostty.quake"
 read -r id focused < <(niri msg -j windows | jq -r --arg id "$app_id" 'first(.[] | select(.app_id == $id)) | "\(.id) \(.is_focused)"') || true
 
 if [ -z "${id:-}" ]; then
-  exec ghostty --class="$app_id" -e tmux new-session -A -s quake
+  exec ghostty --class="$app_id" --confirm-close-surface=false -e tmux new-session -A -s quake
 fi
 
 if [ "$focused" = true ]; then
