@@ -263,11 +263,15 @@ def ppm_colors(text):
     return ["#" + "".join(f"{value:02x}" for value in pixels[i : i + 3]) for i in range(0, len(pixels), 3)]
 
 
+# The wallpaper is sampled on a GRID by GRID raster, row by row.
+GRID = 32
+
+
 def wallpaper_colors(image, magick=None):
-    """The wallpaper shrunk to 32 by 32 pixels. sips reads every format macOS shows."""
+    """The wallpaper shrunk to GRID by GRID pixels. sips reads every format macOS shows."""
     if magick is not None:
         result = subprocess.run(
-            [magick, str(image), "-resize", "32x32!", "-depth", "8", "-compress", "none", "ppm:-"],
+            [magick, str(image), "-resize", f"{GRID}x{GRID}!", "-depth", "8", "-compress", "none", "ppm:-"],
             capture_output=True,
             text=True,
             check=True,
@@ -276,7 +280,7 @@ def wallpaper_colors(image, magick=None):
     with tempfile.TemporaryDirectory() as temporary:
         output = Path(temporary) / "wallpaper.ppm"
         subprocess.run(
-            ["/usr/bin/sips", "-s", "format", "pbm", "-z", "32", "32", str(image), "--out", str(output)],
+            ["/usr/bin/sips", "-s", "format", "pbm", "-z", str(GRID), str(GRID), str(image), "--out", str(output)],
             capture_output=True,
             check=True,
         )
@@ -311,7 +315,7 @@ def shell_theme(colors):
 
 def waybar_mode(samples, colors):
     """The mode whose text reads better over the wallpaper's top row."""
-    top = samples[: int(len(samples) ** 0.5)]
+    top = samples[:GRID]
 
     def readability(mode):
         text = colors["on_surface"][mode]["color"].lower()
@@ -336,7 +340,8 @@ def waybar_colors(colors, mode):
 
 def niri_colors(colors, mode):
     """niri's border with OmniWM's gradient roles (BORDER_ROLES)."""
-    start, end = (colors[BORDER_ROLES[f"borders.gradient.{end}"]][mode]["color"].lower() for end in ("start", "end"))
+    role = lambda key: colors[BORDER_ROLES[f"borders.gradient.{key}"]][mode]["color"].lower()
+    start, end = role("start"), role("end")
     return HEADER.replace("#", "//", 1) + f"""
 layout {{
     border {{
@@ -541,29 +546,27 @@ def main():
         # macOS has no AppleInterfaceStyle while it is light.
         appearance = subprocess.run(["/usr/bin/defaults", "read", "-g", "AppleInterfaceStyle"], capture_output=True, text=True)
         mode = "dark" if appearance.stdout.strip() == "Dark" else "light"
+    colors = json.loads(result.stdout)["colors"]
     shell = SHELL_THEME if darwin else None
-    changed = write_themes(json.loads(result.stdout)["colors"], THEMES, NVIM_PALETTE, HERDR_CONFIG, OMNIWM_SETTINGS, shell, mode)
+    changed = write_themes(colors, THEMES, NVIM_PALETTE, HERDR_CONFIG, OMNIWM_SETTINGS, shell, mode)
     if changed is None:
         sys.exit("OmniWM App Theming owns the themes now; remove this stand-in.")
     shade, scrim_range = (SCRIM_SHADE, SCRIM_RANGE) if darwin else (LINUX_SCRIM_SHADE, LINUX_SCRIM_RANGE)
     samples = wallpaper_colors(image, arguments.magick)
-    alpha = scrim_alpha(samples, json.loads(result.stdout)["colors"], mode, shade, scrim_range)
+    alpha = scrim_alpha(samples, colors, mode, shade, scrim_range)
     if replace(SCRIM, scrim_shader(arguments.scrim_shader.read_text(), alpha, shade)):
         changed.add("ghostty")
-    if "ghostty" in changed:
-        # Ghostty 1.2 and newer reload their config on SIGUSR2. Nixpkgs wraps it on
-        # Linux, where the process name is the wrapper's, cut to 15 characters.
-        pkill = shutil.which("pkill") or "/usr/bin/pkill"
-        subprocess.run([pkill, "-USR2", "-x", "ghostty|\\.ghostty-wrappe"], check=False)
-    colors = json.loads(result.stdout)["colors"]
-    if not darwin and replace(WAYBAR_COLORS, waybar_colors(colors, waybar_mode(samples, colors))):
-        changed.add("waybar")
-        # SIGUSR2 reloads waybar's config and style. The process name is Nixpkgs'
-        # wrapper's, short enough to stay whole.
-        pkill = shutil.which("pkill") or "/usr/bin/pkill"
-        subprocess.run([pkill, "-USR2", "-x", "waybar|\\.waybar-wrapped"], check=False)
-    if not darwin and replace(NIRI_COLORS, niri_colors(json.loads(result.stdout)["colors"], mode)):
-        changed.add("niri")
+    if not darwin:
+        if replace(WAYBAR_COLORS, waybar_colors(colors, waybar_mode(samples, colors))):
+            changed.add("waybar")
+        if replace(NIRI_COLORS, niri_colors(colors, mode)):
+            changed.add("niri")
+    # Ghostty 1.2 and newer and waybar reload on SIGUSR2. Nixpkgs wraps both on
+    # Linux, where the process name is the wrapper's, cut to 15 characters.
+    pkill = shutil.which("pkill") or "/usr/bin/pkill"
+    for app, names in (("ghostty", "ghostty|\\.ghostty-wrappe"), ("waybar", "waybar|\\.waybar-wrapped")):
+        if app in changed:
+            subprocess.run([pkill, "-USR2", "-x", names], check=False)
     if "herdr" in changed:
         # launchd starts this with a bare PATH. Without a running server there is nothing to reload.
         profile = f"/etc/profiles/per-user/{Path.home().name}/bin"
