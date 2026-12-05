@@ -279,8 +279,11 @@ animations {
 // https://yalter.github.io/niri/Configuration:-Window-Rules
 
 // New windows open at the full width, as in OmniWM; Alt+F halves them.
+// niri fills the area behind a window with its border, which shows through
+// Ghostty's transparent background; draw only the border itself.
 window-rule {
     open-maximized true
+    draw-border-with-background false
 }
 
 // Work around WezTerm's initial configure bug
