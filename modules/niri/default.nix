@@ -43,6 +43,11 @@ delib.module {
         runtimeInputs = [ pkgs.jq ];
         text = builtins.readFile ./files/niri-quake-terminal.sh;
       })
+      (pkgs.writeShellApplication {
+        name = "niri-workspace-cycle";
+        runtimeInputs = [ pkgs.jq ];
+        text = builtins.readFile ./files/niri-workspace-cycle.sh;
+      })
     ];
 
     # Turn the monitors off after 10 idle minutes. No suspend: the desktop
