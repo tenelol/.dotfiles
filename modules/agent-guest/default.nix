@@ -112,6 +112,9 @@ delib.module {
         gh
         jq
         ripgrep
+        eza
+        gomi
+        clang
         distrobox
       ])
       ++ lib.optional (host.name == "agent-main") pkgs._1password-cli;
