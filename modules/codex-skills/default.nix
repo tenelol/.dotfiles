@@ -9,6 +9,8 @@
 }:
 let
   skillRoot = ../../.agents/skills;
+  # Pi and Phi run only on the MacBook; Linux gets the shared skills alone.
+  withMacOnlySkills = hostTraits.macbook;
   herdrDevSkills = "${inputs.herdr}/.agents/skills";
   skills = lib.mapAttrs (name: _: skillRoot + "/${name}") (
     lib.filterAttrs (_: type: type == "directory") (builtins.readDir skillRoot)
@@ -32,9 +34,10 @@ let
       force = true;
     }
   ) skills;
-  extensionSkillTargets = lib.mapAttrs (_: relative: ".pi/agent/${relative}") (
-    builtins.fromJSON (builtins.readFile ../pi-coding-agent/files/skill-catalog.json)
-  ).extensions;
+  extensionSkillTargets = lib.optionalAttrs withMacOnlySkills (
+    lib.mapAttrs (_: relative: ".pi/agent/${relative}")
+      (builtins.fromJSON (builtins.readFile ../pi-coding-agent/files/skill-catalog.json)).extensions
+  );
   # Keep parent-side Claude delegation, Codex model routing, and Pi runtime skills out of Claude Code.
   runtimeSpecificSkills = [
     "ask-claude"
@@ -48,18 +51,18 @@ let
         runtimeSpecificSkills ++ [ "ponytail-bundle" ]
       )
     )
-    // lib.genAttrs [
+    // lib.genAttrs (lib.optionals withMacOnlySkills [
       "ponytail"
       "ponytail-audit"
       "ponytail-debt"
       "ponytail-gain"
       "ponytail-help"
       "ponytail-review"
-    ] (name: ".agents/skills/ponytail-bundle/${name}");
+    ]) (name: ".agents/skills/ponytail-bundle/${name}");
   # App-bundled skills ship and update with their app, so link each agent's
   # skill directory into the installed bundle instead of copying the files.
   # Phi's skill drives Phi over CDP and must match the installed Phi version.
-  appBundledSkills = {
+  appBundledSkills = lib.optionalAttrs withMacOnlySkills {
     phi-browser = {
       source = "/Applications/Phi.app/Contents/Resources/phi-browser-skill";
       targets = [
@@ -79,7 +82,7 @@ in
 delib.module {
   name = "codex-skills";
 
-  options = delib.singleEnableOption hostTraits.macbook;
+  options = delib.singleEnableOption hostTraits.desktop;
 
   home.ifEnabled = {
     home.file = sharedSkillFiles;
@@ -116,9 +119,11 @@ delib.module {
       )
     ];
 
-    home.activation.linkPiExtensionSkills = hm.dag.entryAfter [ "linkGeneration" ] ''
-      $DRY_RUN_CMD mkdir -p "$HOME/.agents/skills"
-      ${linkExtensionSkills}
-    '';
+    home.activation.linkPiExtensionSkills = lib.mkIf withMacOnlySkills (
+      hm.dag.entryAfter [ "linkGeneration" ] ''
+        $DRY_RUN_CMD mkdir -p "$HOME/.agents/skills"
+        ${linkExtensionSkills}
+      ''
+    );
   };
 }

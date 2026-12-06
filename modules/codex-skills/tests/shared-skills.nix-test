@@ -9,21 +9,24 @@ let
     inherit (herdrLocked) type owner repo rev narHash;
   }).outPath;
   lib = import (nixpkgs.outPath + "/lib");
-  module = import ../default.nix {
+  mkModule = macbook: import ../default.nix {
     inherit lib;
     delib = { module = value: value; singleEnableOption = value: value; };
-    hostTraits.macbook = true;
+    hostTraits = { inherit macbook; desktop = true; };
     hm.dag.entryAfter = after: text: { inherit after text; };
     inputs.herdr = herdr;
     pkgs.writeTextDir = path: text: { inherit path text; };
   };
-  home = (builtins.head module.home.ifEnabled.imports) {
+  agentFiles = module: ((builtins.head module.home.ifEnabled.imports) {
     config = {
       home.homeDirectory = "/fixture/home";
       lib.file.mkOutOfStoreSymlink = path: path;
     };
-  };
-  files = home.home.file;
+  }).home.file;
+  module = mkModule true;
+  files = agentFiles module;
+  linuxModule = mkModule false;
+  linuxFiles = agentFiles linuxModule;
   shared = module.home.ifEnabled.home.file;
   repositorySkills = builtins.attrNames (
     lib.filterAttrs (_: type: type == "directory") (builtins.readDir ../../../.agents/skills)
@@ -54,6 +57,14 @@ assert builtins.all (dir:
   files."${dir}/phi-browser".source == "/Applications/Phi.app/Contents/Resources/phi-browser-skill"
 ) [ ".claude/skills" ".codex/skills" ".gemini/config/skills" ".pi/agent/skills" ];
 assert builtins.all (name: files.${name}.force) (builtins.attrNames files);
+# Linux has neither Pi nor Phi: it gets the shared skills without links into them.
+assert linuxModule.home.ifEnabled.home.file == shared;
+assert builtins.all (dir: builtins.all (name:
+  linuxFiles."${dir}/${name}".source == "/fixture/home/.agents/skills/${name}"
+) (lib.subtractLists runtimeSpecificSkills repositorySkills ++ herdrSkillNames)) agentSkillDirs;
+assert builtins.all (name: !(lib.hasInfix "phi-browser" name || lib.hasInfix "ponytail" name
+  || lib.hasInfix "playwright-cli" name)) (builtins.attrNames linuxFiles);
+assert !(linuxModule.home.ifEnabled.home.activation.linkPiExtensionSkills.condition);
 {
   sharedSkills = builtins.attrNames files;
 }
