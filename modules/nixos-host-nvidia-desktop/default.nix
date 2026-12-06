@@ -34,7 +34,35 @@ delib.module {
         PermitRootLogin = "no";
       };
     };
-    networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 22 ];
+    # Moonlight on the Mac streams this desktop over Tailscale. Sunshine reads
+    # the screen through KMS and sends input through uinput, so it needs
+    # nothing from niri, which has no remote-desktop portal.
+    services.sunshine = {
+      enable = true;
+      capSysAdmin = true;
+    };
+    # Moonlight reaches the host by its Tailscale name, so Sunshine's mDNS
+    # announcement, which would also open UDP 5353 on the LAN, is not needed.
+    services.avahi.enable = false;
+
+    # Sunshine's ports for its default base port, 47989, as its openFirewall
+    # option would open them on every interface.
+    networking.firewall.interfaces.tailscale0 = {
+      allowedTCPPorts = [
+        22
+        47984
+        47989
+        47990
+        48010
+      ];
+      allowedUDPPorts = [
+        47998
+        47999
+        48000
+        48002
+        48010
+      ];
+    };
 
     # cache.nixos.org skips unfree CUDA, so ollama-cuda would otherwise build
     # from source on every nixpkgs bump. https://wiki.nixos.org/wiki/CUDA
