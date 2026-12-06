@@ -41,6 +41,9 @@
     herdr-bin.url = "github:herdrdev/herdr-nix";
     herdr-bin.inputs.nixpkgs.follows = "nixpkgs";
 
+    kanata-switcher.url = "github:7mind/kanata-switcher";
+    kanata-switcher.inputs.nixpkgs.follows = "nixpkgs";
+
     omniwm.url = "github:mst-mkt/omniwm.nix";
     omniwm.inputs.nixpkgs.follows = "nixpkgs";
 

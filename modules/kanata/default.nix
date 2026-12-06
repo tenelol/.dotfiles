@@ -2,6 +2,7 @@
   delib,
   homeDir,
   hostTraits,
+  inputs,
   lib,
   pkgs,
   profile,
@@ -10,6 +11,7 @@
 let
   isDesktop = hostTraits.darwinDesktop || hostTraits.linuxDesktop;
   linuxMacConfig = builtins.readFile ./files/linux-mac.kbd;
+  kanataPort = 10000;
   # macOS Input Monitoring follows the executable's code identity. Keep using
   # Kanata's official cmd-allowed binary instead of rebuilding it from nixpkgs.
   darwinKanataPackage = pkgs.callPackage ../../packages/kanata-with-cmd.nix { };
@@ -181,6 +183,8 @@ delib.scopedModule {
   scope = {
     nixos = hostTraits.linuxDesktop;
     darwin = hostTraits.darwinDesktop;
+    # Only Linux runs kanata-switcher; macOS has no app-based layers.
+    home = hostTraits.linuxDesktop;
   };
 
   options = delib.singleEnableOption isDesktop;
@@ -195,16 +199,50 @@ delib.scopedModule {
     services.kanata = {
       enable = true;
       keyboards.default = {
-        extraDefCfg = "process-unmapped-keys yes";
+        extraDefCfg = ''
+          process-unmapped-keys yes
+          delegate-to-first-layer yes
+        '';
         config = linuxMacConfig;
+        # For kanata-switcher. A bare port binds 127.0.0.1, and the module
+        # allows only localhost through systemd's IP filter, so the server
+        # stays off the Tailscale interface.
+        port = kanataPort;
       };
     };
+    home-manager.sharedModules = [ inputs.kanata-switcher.homeModules.default ];
     # Like KeepAlive on macOS: kanata exits cleanly on its emergency chord
     # (LCtrl+Space+Esc), which is easy to hit by accident, and the keyboard
     # would stay unmapped until the next boot.
     systemd.services.kanata-default.serviceConfig = {
       Restart = "always";
       RestartSec = 1;
+    };
+  };
+
+  # Swaps kanata's base layer with the focused app: Ghostty gets `native`
+  # (files/linux-mac.kbd), everything else `base`.
+  home.ifEnabled = {
+    services.kanata-switcher = {
+      enable = true;
+      inherit kanataPort;
+      settings = [
+        { default = "base"; }
+        {
+          # The quake terminal's app-id, com.mitchellh.ghostty.quake, matches too.
+          class = "^com\\.mitchellh\\.ghostty";
+          layer = "native";
+        }
+      ];
+    };
+    # The upstream unit starts with default.target, before niri exports
+    # WAYLAND_DISPLAY; follow the graphical session instead.
+    systemd.user.services.kanata-switcher = {
+      Unit = {
+        After = [ "graphical-session.target" ];
+        PartOf = [ "graphical-session.target" ];
+      };
+      Install.WantedBy = lib.mkForce [ "graphical-session.target" ];
     };
   };
 

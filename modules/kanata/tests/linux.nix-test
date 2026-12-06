@@ -1,0 +1,27 @@
+let
+  module = import ../default.nix {
+    delib = {
+      scopedModule = value: value;
+      singleEnableOption = value: value;
+    };
+    homeDir = "/home/test";
+    hostTraits = {
+      darwinDesktop = false;
+      linuxDesktop = true;
+    };
+    inputs.kanata-switcher.homeModules.default = "kanata-switcher-home-module";
+    lib = {
+      mkAfter = value: value;
+      mkForce = value: value;
+    };
+    pkgs.callPackage = _: _: "/nix/store/test-kanata";
+    profile.username = "test";
+  };
+  keyboard = module.nixos.ifEnabled.services.kanata.keyboards.default;
+in
+{
+  inherit (keyboard) extraDefCfg config port;
+  sharedModules = module.nixos.ifEnabled.home-manager.sharedModules;
+  switcher = module.home.ifEnabled.services.kanata-switcher;
+  switcherUnit = module.home.ifEnabled.systemd.user.services.kanata-switcher;
+}

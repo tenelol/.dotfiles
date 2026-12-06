@@ -41,6 +41,9 @@ class DarwinTests(unittest.TestCase):
         self.assertIn("bootout system/org.nixos.kanata-vhid", self.config["disabled"])
         self.assertNotIn("launchctl enable", self.config["disabled"])
 
+    def test_kanata_switcher_stays_off_macos(self):
+        self.assertIs(self.config["homeScope"], False)
+
 
 if __name__ == "__main__":
     unittest.main()

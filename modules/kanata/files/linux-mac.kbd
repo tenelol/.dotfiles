@@ -1,5 +1,9 @@
+;; Mac-style keys on Linux. kanata-switcher swaps the base layer with ChangeLayer:
+;; Ghostty gets `native`, where Cmd stays Super for its super+ bindings; every
+;; other app gets `base`, where Cmd is Ctrl plus the `cmd` layer. Keys `native`
+;; leaves out fall through to `base` (delegate-to-first-layer in defcfg).
 (defsrc
-  caps f v h j k l u i o p n m comm . scln / lmet rmet
+  caps f v h j k l u i o p n m comm . scln / lmet rmet lalt
   a e spc
   f1 f2 f3 f4 f5 f6 f7 f8 f9 f10 f11 f12
 )
@@ -9,6 +13,7 @@
   ;; interrupts Claude Code before F12 (the herdr prefix) arrives. A single tap
   ;; therefore sends Esc after the 200ms double-tap window.
   capctl (tap-hold 200 180 (tap-dance 200 (esc f12)) lctl)
+  capmac (tap-hold 200 180 (tap-dance 200 (esc f12)) (multi lctl (layer-while-held macctl)))
   fsyms (tap-hold-tap-keys 200 150 f (layer-while-held symbols) (a e i o u))
   vnav (tap-hold-tap-keys 200 150 v (layer-while-held navigation) (a e i o u))
   scru (mwheel-up 50 120)
@@ -18,24 +23,62 @@
   mup (movemouse-accel-up 1 1000 1 12)
   mright (movemouse-accel-right 1 1000 1 12)
   ime C-spc
-  lcmd (tap-hold-press 200 180 @ime lctl)
-  rcmd lctl
+  lcmd (tap-hold-press 200 180 @ime (multi lctl (layer-while-held cmd)))
+  rcmd (multi lctl (layer-while-held cmd))
+  supr (tap-hold-press 200 180 @ime lmet)
+  lopt (multi lalt (layer-while-held opt))
 )
 
+;; Must stay the first layer: delegate-to-first-layer falls through to it.
 (deflayer base
-  @capctl @fsyms @vnav h j k l u i o p n m comm . scln / @lcmd @rcmd
+  @capmac @fsyms @vnav h j k l u i o p n m comm . scln / @lcmd @rcmd @lopt
   a e spc
   brdn brup mctl sls dtn dnd prev pp next mute vold volu
 )
 
 (deflayer symbols
-  XX XX XX S-9 lbrc rbrc S-0 S-lbrc S-rbrc S-comm S-. S-= - = bksl bspc S-bksl XX XX
+  XX XX XX S-9 lbrc rbrc S-0 S-lbrc S-rbrc S-comm S-. S-= - = bksl bspc S-bksl XX XX _
   XX XX spc
   brdn brup mctl sls dtn dnd prev pp next mute vold volu
 )
 
 (deflayer navigation
-  XX XX XX left down up rght home end @scru @scrd @mleft @mdown @mup @mright XX mrtp XX XX
+  XX XX XX left down up rght home end @scru @scrd @mleft @mdown @mup @mright XX mrtp XX XX _
   XX XX mltp
   brdn brup mctl sls dtn dnd prev pp next mute vold volu
+)
+
+;; Ghostty: Cmd is Super and Caps a plain Ctrl, so Ctrl+C stays SIGINT.
+(deflayermap (native)
+  caps @capctl
+  lmet @supr
+  rmet rmet
+)
+
+;; Held with Ctrl by Cmd. Ctrl is already down, so up/down need only home/end.
+(deflayermap (cmd)
+  left (unmod (lctl) home)
+  rght (unmod (lctl) end)
+  up home
+  down end
+)
+
+;; Held with Ctrl by Caps: the Emacs-style motions of macOS Control.
+(deflayermap (macctl)
+  a (unmod (lctl) home)
+  e (unmod (lctl) end)
+  b (unmod (lctl) left)
+  f (unmod (lctl) rght)
+  p (unmod (lctl) up)
+  n (unmod (lctl) down)
+  h (unmod (lctl) bspc)
+  d (unmod (lctl) del)
+)
+
+;; Held with Alt by Option: word motions. Other keys stay Alt+key for niri.
+;; unmod takes plain key names, so Ctrl is listed as a key of the chord.
+(deflayermap (opt)
+  left (unmod (lalt) lctl left)
+  rght (unmod (lalt) lctl rght)
+  bspc (unmod (lalt) lctl bspc)
 )

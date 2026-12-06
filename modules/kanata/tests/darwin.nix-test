@@ -5,6 +5,7 @@ let
       singleEnableOption = value: value;
     };
     homeDir = "/Users/test";
+    inputs = { };
     hostTraits = {
       darwinDesktop = true;
       linuxDesktop = false;
@@ -18,4 +19,5 @@ in
   services = module.darwin.ifEnabled.launchd.daemons;
   activation = module.darwin.ifEnabled.system.activationScripts.postActivation.text;
   disabled = module.darwin.ifDisabled.system.activationScripts.postActivation.text;
+  homeScope = module.scope.home;
 }
