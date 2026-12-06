@@ -15,7 +15,7 @@ delib.module {
     # Incus and MagicDNS both advertise the short names. Rex needs Tailscale SSH.
     programs.ssh.extraConfig = ''
       Host agent-main agent-sub
-        HostName %h-1.tail0d4c05.ts.net
+        HostName %h.tail0d4c05.ts.net
       Host *
     '';
     virtualisation.incus = {
