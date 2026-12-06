@@ -413,8 +413,6 @@ binds {
     Ctrl+Alt+7 { focus-column 7; }
     Ctrl+Alt+8 { focus-column 8; }
     Ctrl+Alt+9 { focus-column 9; }
-    Ctrl+Alt+Shift+Left { move-column-left; }
-    Ctrl+Alt+Shift+Right { move-column-right; }
     Ctrl+Alt+Home { move-column-to-first; }
     Ctrl+Alt+End { move-column-to-last; }
     Alt+WheelScrollRight { focus-column-right; }
