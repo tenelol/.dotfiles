@@ -47,7 +47,7 @@ delib.module {
         '')
       ];
     }
-    // lib.optionalAttrs hostTraits.linuxDesktop {
+    // lib.optionalAttrs hostTraits.linux {
       services.rex.enable = true;
       programs.rex = {
         package = rexPackage;

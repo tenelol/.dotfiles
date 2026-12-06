@@ -83,10 +83,11 @@
           moduleSystem,
           hostPaths,
           ricePaths ? [ ],
+          userProfile ? profile,
         }:
         denix.lib.configurations {
           inherit moduleSystem;
-          homeManagerUser = profile.username;
+          homeManagerUser = userProfile.username;
 
           paths = hostPaths ++ [ ./modules ] ++ ricePaths;
           # Keep generated hardware configs out of denix auto-discovery without
@@ -104,7 +105,8 @@
           ];
 
           specialArgs = {
-            inherit inputs profile;
+            inherit inputs;
+            profile = userProfile;
           };
         };
 
@@ -134,7 +136,18 @@
         hostPaths = linuxDesktopHostPaths;
         ricePaths = [ ./rices/linux ];
       };
-      nixosConfigurations = nixosServerConfigurations // nixosDesktopConfigurations;
+      agentConfigurations = mkConfigurations {
+        moduleSystem = "nixos";
+        hostPaths = [
+          ./hosts/agent-main
+          ./hosts/agent-sub
+        ];
+        userProfile = profile // {
+          username = "agent";
+        };
+      };
+      nixosConfigurations =
+        nixosServerConfigurations // nixosDesktopConfigurations // agentConfigurations;
       darwinConfigurations = mkConfigurations {
         moduleSystem = "darwin";
         hostPaths = darwinHostPaths;
