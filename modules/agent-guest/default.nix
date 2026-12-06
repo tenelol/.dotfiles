@@ -1,6 +1,7 @@
 {
   delib,
   host,
+  inputs,
   profile,
   pkgs,
   lib,
@@ -149,6 +150,8 @@ delib.module {
     };
   };
   home.ifEnabled = {
+    # Rex on iOS invokes this path directly over SSH.
+    home.file.".local/bin/rex".source = "${inputs.rex.packages.${pkgs.stdenv.hostPlatform.system}.rex}/bin/rex";
     xdg.configFile."distrobox/distrobox.conf".text = ''
       container_image_default="docker.io/library/debian:13"
     '';
