@@ -2,3 +2,10 @@
 # Linux only
 # niri draws no title bar either, matching the hidden macOS one.
 window-decoration = "none"
+
+# kanata passes Cmd through as Super in Ghostty only (modules/kanata), so the
+# shared super+ keys work here too. These add macOS's line motions for the shell:
+# start of line, end of line and delete to start of line.
+keybind = "super+left=text:\x01"
+keybind = "super+right=text:\x05"
+keybind = "super+backspace=text:\x15"
