@@ -40,6 +40,8 @@ delib.module {
     services.sunshine = {
       enable = true;
       capSysAdmin = true;
+      # Without CUDA, Sunshine cannot load libcuda and encodes on the CPU.
+      package = pkgs.sunshine.override { cudaSupport = true; };
     };
     # Moonlight reaches the host by its Tailscale name, so Sunshine's mDNS
     # announcement, which would also open UDP 5353 on the LAN, is not needed.
