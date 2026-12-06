@@ -42,6 +42,8 @@ delib.module {
       capSysAdmin = true;
       # Without CUDA, Sunshine cannot load libcuda and encodes on the CPU.
       package = pkgs.sunshine.override { cudaSupport = true; };
+      # The web UI only trusts localhost; the Mac opens it by Tailscale name.
+      settings.csrf_allowed_origins = "https://nvidia-desktop:47990";
     };
     # Moonlight reaches the host by its Tailscale name, so Sunshine's mDNS
     # announcement, which would also open UDP 5353 on the LAN, is not needed.
