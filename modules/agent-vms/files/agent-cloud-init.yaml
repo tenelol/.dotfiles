@@ -1,0 +1,115 @@
+#cloud-config
+timezone: Asia/Tokyo
+ssh_pwauth: false
+users:
+  - name: agent
+    groups: [sudo]
+    shell: /bin/bash
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    lock_passwd: true
+package_update: true
+packages:
+  - openssh-server
+  - ca-certificates
+  - curl
+  - git
+  - gh
+  - jq
+  - ripgrep
+  - build-essential
+  - xvfb
+  - x11-utils
+  - xdotool
+  - wmctrl
+  - scrot
+  - imagemagick
+  - fonts-noto-cjk
+  - dbus-user-session
+  - at-spi2-core
+  - unattended-upgrades
+write_files:
+  - path: /etc/environment.d/70-agent-display.conf
+    content: |
+      DISPLAY=:99
+      XDG_SESSION_TYPE=x11
+      XDG_CURRENT_DESKTOP=XFCE
+  - path: /etc/profile.d/agent-display.sh
+    content: |
+      if [ "$(id -un)" = agent ]; then
+        . /etc/environment.d/70-agent-display.conf
+        export DISPLAY XDG_SESSION_TYPE XDG_CURRENT_DESKTOP
+        export DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u)/bus"
+      fi
+  - path: /etc/systemd/user/agent-display.service
+    content: |
+      [Unit]
+      Description=Virtual X display for agent
+      [Service]
+      ExecStart=/usr/bin/Xvfb :99 -screen 0 1920x1080x24 -nolisten tcp
+      ExecStartPost=/bin/sh -c 'until xdpyinfo -display :99 >/dev/null 2>&1; do sleep 0.2; done'
+      Restart=on-failure
+      [Install]
+      WantedBy=default.target
+  - path: /etc/systemd/user/agent-desktop.service
+    content: |
+      [Unit]
+      Description=XFCE agent desktop
+      Requires=agent-display.service
+      After=agent-display.service
+      [Service]
+      ExecStartPre=/usr/bin/dbus-update-activation-environment --systemd DISPLAY XDG_SESSION_TYPE XDG_CURRENT_DESKTOP
+      ExecStartPre=/usr/bin/env computer-use-linux setup
+      ExecStart=/usr/bin/startxfce4
+      Restart=on-failure
+      [Install]
+      WantedBy=default.target
+  - path: /etc/systemd/user/agent-chrome.service
+    content: |
+      [Unit]
+      Description=Agent Chrome browser
+      Requires=agent-desktop.service
+      After=agent-desktop.service
+      [Service]
+      ExecStart=/usr/bin/google-chrome --user-data-dir=%h/.config/agent-chrome --remote-debugging-address=127.0.0.1 --remote-debugging-port=9222 --force-renderer-accessibility --no-first-run --no-default-browser-check
+      Restart=always
+      RestartSec=3
+      [Install]
+      WantedBy=default.target
+  - path: /etc/apt/apt.conf.d/20auto-upgrades
+    content: |
+      APT::Periodic::Update-Package-Lists "1";
+      APT::Periodic::Unattended-Upgrade "1";
+  - path: /home/agent/.codex/config.toml
+    owner: agent:agent
+    defer: true
+    content: |
+      [mcp_servers.chrome-devtools]
+      command = "npx"
+      args = ["-y", "chrome-devtools-mcp@latest", "--browser-url=http://127.0.0.1:9222"]
+runcmd:
+  - |
+    set -eu
+    export DEBIAN_FRONTEND=noninteractive
+    curl -fsSLo /run/install-tailscale.sh https://tailscale.com/install.sh
+    sh /run/install-tailscale.sh
+    chown agent:agent /home/agent/.codex
+    apt-get install -y --no-install-recommends xfce4-session xfwm4 xfce4-panel xfdesktop4 xfce4-settings xfce4-terminal
+    curl -fsSLo /run/chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+    apt-get install -y /run/chrome.deb
+    rm /run/chrome.deb
+    curl -fsSLo /run/setup-node https://deb.nodesource.com/setup_22.x
+    bash /run/setup-node
+    apt-get install -y nodejs
+    npm install -g @openai/codex @agent-sh/computer-use-linux
+    curl -fsSLo /run/install-claude.sh https://claude.ai/install.sh
+    runuser -l agent -c 'bash /run/install-claude.sh'
+    if [ "$(hostname -s)" = agent-main ]; then
+      curl -fsSLo /usr/share/keyrings/1password.asc https://downloads.1password.com/linux/keys/1password.asc
+      echo 'deb [arch=amd64 signed-by=/usr/share/keyrings/1password.asc] https://downloads.1password.com/linux/debian/amd64 stable main' >/etc/apt/sources.list.d/1password.list
+      apt-get update
+      apt-get install -y 1password-cli
+    fi
+    loginctl enable-linger agent
+    systemctl start "user@$(id -u agent).service"
+    systemctl --user --machine=agent@.host daemon-reload
+    systemctl --user --machine=agent@.host enable --now agent-display agent-desktop agent-chrome
