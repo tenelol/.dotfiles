@@ -4,14 +4,18 @@ delib.module {
 
   options = delib.singleEnableOption false;
 
-  nixos.ifEnabled.boot.loader = {
-    limine = {
-      enable = true;
-      style = {
-        wallpapers = [ ./files/rift.png ];
-        wallpaperStyle = "centered";
+  nixos.ifEnabled.boot = {
+    initrd.systemd.enable = true;
+    loader = {
+      timeout = 2;
+      limine = {
+        enable = true;
+        style = {
+          wallpapers = [ ./files/rift.png ];
+          wallpaperStyle = "centered";
+        };
       };
+      efi.canTouchEfiVariables = true;
     };
-    efi.canTouchEfiVariables = true;
   };
 }
