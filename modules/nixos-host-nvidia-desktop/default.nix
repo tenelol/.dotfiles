@@ -94,6 +94,11 @@ delib.module {
     # announcement, which would also open UDP 5353 on the LAN, is not needed.
     services.avahi.enable = false;
 
+    # SSH from the LAN is the way back in when Tailscale is down: the Mac
+    # reaches it through pve (`ssh nvidia-desktop-lan`), which stays on the
+    # tailnet. Keys only, and the router keeps it off the internet.
+    networking.firewall.interfaces.enp3s0.allowedTCPPorts = [ 22 ];
+
     # Sunshine's ports for its default base port, 47989, as its openFirewall
     # option would open them on every interface.
     networking.firewall.interfaces.tailscale0 = {
