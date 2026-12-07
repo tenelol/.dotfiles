@@ -1,6 +1,7 @@
 {
   delib,
   host,
+  lib,
   pkgs,
   profile,
   ...
@@ -12,6 +13,27 @@ delib.module {
 
   nixos.ifEnabled = {
     boot.kernelPackages = pkgs.linuxPackages_latest;
+
+    boot.kernel.sysctl = {
+      "vm.swappiness" = lib.mkForce 180;
+      "vm.watermark_boost_factor" = 0;
+      "vm.watermark_scale_factor" = 125;
+    };
+    zramSwap.memoryPercent = lib.mkForce 50;
+
+    # Apps launched by vicinae.service share its cgroup under KillMode=process.
+    # Target individual processes to spare sibling apps and VMs under pressure.
+    systemd.oomd.enable = false;
+    services.earlyoom = {
+      enable = true;
+      freeMemThreshold = 5;
+      freeSwapThreshold = 10;
+      extraArgs = [
+        # earlyoom matches 15-byte /proc/<pid>/comm names, including Nix wrapper dot prefixes.
+        "--avoid"
+        "^\\.?(niri|sshd|tailscaled|systemd|qemu-system-x8|incusd|vicinae|sunshine)"
+      ];
+    };
 
     # Sunshine uses the NVIDIA driver for CUDA, and Steam uses it for rendering.
     services.xserver.videoDrivers = [ "nvidia" ];
