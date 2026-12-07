@@ -119,17 +119,8 @@ delib.module {
     nix.settings = {
       substituters = [ "https://cache.nixos-cuda.org" ];
       trusted-public-keys = [ "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M=" ];
-      # Without this, every local build takes all 28 threads; two switches
-      # compiling Vicinae at once filled the 31 GiB and froze the host.
+      # Twice the NixOS default per build; nixos-base caps the daemon's memory.
       cores = 8;
-    };
-    # Builds run in the daemon's cgroup: past this cap the kernel kills the
-    # largest build, so a runaway build fails instead of freezing the desktop,
-    # Tailscale included. `continue` keeps the daemon and its other builds.
-    systemd.services.nix-daemon.serviceConfig = {
-      MemoryHigh = "10G";
-      MemoryMax = "12G";
-      OOMPolicy = "continue";
     };
 
     security.sudo.extraRules = [

@@ -1,6 +1,7 @@
 {
   delib,
   host,
+  lib,
   pkgs,
   profile,
   ...
@@ -20,6 +21,21 @@ delib.module {
       options = "--delete-older-than 7d";
     };
     nix.settings.ssl-cert-file = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
+
+    # Every build runs locally. Nix's defaults (one job per thread, each using
+    # every thread) let a switch compile dozens of C++ units at once; on
+    # nvidia-desktop two switches building Vicinae froze the host.
+    nix.settings.max-jobs = lib.mkDefault 2;
+    nix.settings.cores = lib.mkDefault 4;
+    # Builds run in the daemon's cgroup: past this cap the kernel kills the
+    # largest build, so a runaway build fails instead of freezing the host,
+    # Tailscale included. `continue` keeps the daemon and its other builds.
+    # Percentages scale with each host's RAM, from the 8 GiB agent VMs up.
+    systemd.services.nix-daemon.serviceConfig = {
+      MemoryHigh = "35%";
+      MemoryMax = "40%";
+      OOMPolicy = "continue";
+    };
 
     # All active Linux hosts have no disk swap configured. zram keeps the
     # desktop and small server responsive under memory pressure without adding
