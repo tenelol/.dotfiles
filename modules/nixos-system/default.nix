@@ -24,6 +24,7 @@ delib.module {
       niriEnabled = myconfig.niri.enable;
     in
     {
+      networking.dhcpcd.wait = lib.mkIf (!usesIwdNetworkd) "background";
       networking.useNetworkd = usesIwdNetworkd;
       networking.resolvconf.enable = lib.mkForce false;
       networking.wireless.iwd.enable = true;
