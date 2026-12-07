@@ -8,7 +8,6 @@ delib.host {
   rice = "rift";
 
   myconfig = {
-    nixbuild.enable = true;
     codex-notion-token.enable = false;
   };
 }

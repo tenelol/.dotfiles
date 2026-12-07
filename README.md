@@ -5,7 +5,6 @@
 - NixOS / nix-darwin / Home Manager
 - denix / nh / nixvim
 - Tailscale / systemd-resolved
-- nixbuild.net remote builders
 - brew-nix Cask metadata and Nix packages for macOS apps, fonts, installers and CLI tools
 - GitHub Actions / Determinate Nix / Magic Nix Cache
 - Neovim / Fish / Ghostty
