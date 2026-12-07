@@ -70,6 +70,11 @@ delib.module {
     };
   };
 
-  home.ifEnabled.xdg.configFile."fish/conf.d/game.fish".source = ./files/game.fish;
+  home.ifEnabled.programs.fish.shellAliases = {
+    agent-main-off = "incus stop --stateful agent-main";
+    agent-main-on = "incus start agent-main";
+    agent-sub-off = "incus stop --stateful agent-sub";
+    agent-sub-on = "incus start agent-sub";
+  };
   home.ifEnabled.xdg.configFile."fish/functions/agent-view.fish".source = ./files/agent-view.fish;
 }
