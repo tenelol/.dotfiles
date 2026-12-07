@@ -229,7 +229,7 @@ include optional=true "~/.config/niri/colors.kdl"
 // This line starts waybar, a commonly used bar for Wayland compositors.
 // Commands that need the user's PATH, which niri's spawns lack, start with a
 // placeholder that modules/niri/default.nix fills in.
-spawn-sh-at-startup "dbus-update-activation-environment --systemd XDG_CURRENT_DESKTOP=niri XDG_SESSION_TYPE=wayland DESKTOP_SESSION=niri WAYLAND_DISPLAY DISPLAY NIRI_SOCKET"
+spawn-sh-at-startup "dbus-update-activation-environment --systemd XDG_CURRENT_DESKTOP=niri XDG_SESSION_TYPE=wayland DESKTOP_SESSION=niri WAYLAND_DISPLAY DISPLAY NIRI_SOCKET NIXOS_OZONE_WL ELECTRON_OZONE_PLATFORM_HINT"
 spawn-sh-at-startup "@path@; wl-paste --type text --watch cliphist store"
 spawn-sh-at-startup "@path@; wl-paste --type image --watch cliphist store"
 spawn-sh-at-startup "fcitx5 -d"

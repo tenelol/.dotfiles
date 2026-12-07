@@ -57,6 +57,11 @@ delib.module {
       services.upower.enable = true;
       services.xserver.desktopManager.runXdgAutostartIfNone = true;
 
+      environment.sessionVariables = {
+        NIXOS_OZONE_WL = "1";
+        ELECTRON_OZONE_PLATFORM_HINT = "wayland";
+      };
+
       environment.variables = {
         GTK_IM_MODULE = "fcitx";
         QT_IM_MODULE = "fcitx";
