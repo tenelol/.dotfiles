@@ -71,4 +71,5 @@ delib.module {
   };
 
   home.ifEnabled.xdg.configFile."fish/conf.d/game.fish".source = ./files/game.fish;
+  home.ifEnabled.xdg.configFile."fish/functions/agent-view.fish".source = ./files/agent-view.fish;
 }
