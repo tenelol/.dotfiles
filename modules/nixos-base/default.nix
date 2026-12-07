@@ -13,6 +13,7 @@ delib.module {
       "nix-command"
       "flakes"
     ];
+    nix.optimise.automatic = true;
     nix.gc = {
       automatic = true;
       dates = "weekly";
