@@ -57,8 +57,8 @@ delib.module {
           "niri-workspace-cycle"
         ];
 
-    # Turn the monitors off after 10 idle minutes. No suspend: the desktop
-    # stays reachable over Tailscale and keeps serving Ollama.
+    # Power off the monitors after 10 idle minutes. Keeping the host awake
+    # keeps Sunshine and the agent VMs available over Tailscale.
     services.swayidle = {
       enable = true;
       timeouts = [

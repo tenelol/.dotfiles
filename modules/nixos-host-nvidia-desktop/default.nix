@@ -13,7 +13,7 @@ delib.module {
   nixos.ifEnabled = {
     boot.kernelPackages = pkgs.linuxPackages_latest;
 
-    # The GPU driver belongs to the machine; ollama-cuda and Steam both use it.
+    # Sunshine uses the NVIDIA driver for CUDA, and Steam uses it for rendering.
     services.xserver.videoDrivers = [ "nvidia" ];
     hardware.nvidia.open = true;
     hardware.nvidia.modesetting.enable = true;
@@ -87,8 +87,7 @@ delib.module {
       ];
     };
 
-    # cache.nixos.org skips unfree CUDA, so ollama-cuda would otherwise build
-    # from source on every nixpkgs bump. https://wiki.nixos.org/wiki/CUDA
+    # Sunshine uses CUDA dependencies that cache.nixos.org does not distribute.
     nix.settings = {
       substituters = [ "https://cache.nixos-cuda.org" ];
       trusted-public-keys = [ "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M=" ];
@@ -103,26 +102,6 @@ delib.module {
       MemoryHigh = "10G";
       MemoryMax = "12G";
       OOMPolicy = "continue";
-    };
-
-    services.ollama = {
-      enable = true;
-      package = pkgs.ollama-cuda;
-      host = "127.0.0.1";
-      port = 11434;
-      openFirewall = false;
-      loadModels = [
-        "qwen3:8b"
-        "qwen3:4b"
-        "qwen2.5-coder:7b"
-      ];
-      environmentVariables = {
-        OLLAMA_CONTEXT_LENGTH = "4096";
-        OLLAMA_KEEP_ALIVE = "30m";
-        OLLAMA_MAX_LOADED_MODELS = "1";
-        OLLAMA_NO_CLOUD = "1";
-        OLLAMA_NUM_PARALLEL = "1";
-      };
     };
 
     security.sudo.extraRules = [
