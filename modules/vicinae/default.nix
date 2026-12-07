@@ -14,6 +14,7 @@ let
       ./files/vicinae-layer-shell-resize.patch
       ./files/vicinae-macos-launch-env.patch
       ./files/vicinae-macos-window.patch
+      ./files/vicinae-smooth-transitions.patch
     ];
   });
   settings = pkgs.writeText "vicinae-settings.json" (

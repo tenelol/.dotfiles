@@ -1,0 +1,74 @@
+Ease the launcher's resize and fades out over a little longer: a curve that
+starts fast reads smoother than one that eases in, above all while macOS
+resizes the window every frame.
+
+diff --git a/src/server/src/ui/qml/launcher/LauncherWindow.qml b/src/server/src/ui/qml/launcher/LauncherWindow.qml
+--- a/src/server/src/ui/qml/launcher/LauncherWindow.qml
++++ b/src/server/src/ui/qml/launcher/LauncherWindow.qml
+@@ -43,8 +43,8 @@
+     Behavior on _shownH {
+         enabled: root.visible && root.opacity > 0
+         NumberAnimation {
+-            duration: 200
+-            easing.type: Easing.InOutQuad
++            duration: 260
++            easing.type: Easing.OutCubic
+         }
+     }
+ 
+@@ -163,8 +163,8 @@
+                 Behavior on opacity {
+                     enabled: root.visible && root.opacity > 0
+                     NumberAnimation {
+-                        duration: 120
+-                        easing.type: Easing.InOutQuad
++                        duration: 180
++                        easing.type: Easing.OutCubic
+                     }
+                 }
+                 loading: Launcher.isLoading
+@@ -199,8 +199,8 @@
+                             Behavior on opacity {
+                                 enabled: root.visible && root.opacity > 0
+                                 NumberAnimation {
+-                                    duration: 120
+-                                    easing.type: Easing.InOutQuad
++                                    duration: 180
++                                    easing.type: Easing.OutCubic
+                                 }
+                             }
+                         }
+@@ -233,8 +233,8 @@
+             Behavior on opacity {
+                 enabled: root.visible && root.opacity > 0
+                 NumberAnimation {
+-                    duration: 120
+-                    easing.type: Easing.InOutQuad
++                    duration: 180
++                    easing.type: Easing.OutCubic
+                 }
+             }
+             anchors.left: parent.left
+diff --git a/src/server/src/ui/qml/launcher/LauncherWindowMacOS.qml b/src/server/src/ui/qml/launcher/LauncherWindowMacOS.qml
+--- a/src/server/src/ui/qml/launcher/LauncherWindowMacOS.qml
++++ b/src/server/src/ui/qml/launcher/LauncherWindowMacOS.qml
+@@ -26,8 +26,8 @@
+     Behavior on height {
+         enabled: visible && opacity > 0
+         NumberAnimation {
+-            duration: 200
+-            easing.type: Easing.InOutQuad
++            duration: 260
++            easing.type: Easing.OutCubic
+         }
+     }
+ 
+@@ -39,7 +39,7 @@
+         property: "opacity"
+         from: 0
+         to: 1
+-        duration: 160
++        duration: 200
+         easing.type: Easing.OutCubic
+     }
+ 
