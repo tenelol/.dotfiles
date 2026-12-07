@@ -99,7 +99,10 @@
             (denix.lib.callExtension ./extensions/module-scope)
             (base.withConfig {
               args.enable = true;
-              hosts.features.features = [ "fullDesktop" ];
+              hosts.features.features = [
+                "fullDesktop"
+                "agent"
+              ];
               rices.enable = ricePaths != [ ];
             })
           ];

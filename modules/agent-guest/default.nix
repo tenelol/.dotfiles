@@ -54,12 +54,7 @@ let
 in
 delib.module {
   name = "agent-guest";
-  options = delib.singleEnableOption (
-    builtins.elem host.name [
-      "agent-main"
-      "agent-sub"
-    ]
-  );
+  options = delib.singleEnableOption host.agentFeatured;
   myconfig.ifEnabled = {
     rex.enable = true;
     nvim.enable = true;
@@ -116,8 +111,8 @@ delib.module {
         gomi
         clang
         distrobox
-      ])
-      ++ lib.optional (host.name == "agent-main") pkgs._1password-cli;
+        _1password-cli
+      ]);
     systemd.user.services = {
       agent-display = service // {
         description = "Virtual X display for the agent";
