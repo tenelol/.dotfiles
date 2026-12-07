@@ -1,0 +1,43 @@
+Vicinae launches apps with its own environment, including the nix Qt wrapper's
+plugin paths, which break apps that bundle Qt.
+
+diff --git a/src/server/src/services/app-service/macos/mac-app-database.mm b/src/server/src/services/app-service/macos/mac-app-database.mm
+--- a/src/server/src/services/app-service/macos/mac-app-database.mm
++++ b/src/server/src/services/app-service/macos/mac-app-database.mm
+@@ -21,6 +21,18 @@
+ }
+ 
+ NSString *toNSString(const fs::path &p) { return [NSString stringWithUTF8String:p.c_str()]; }
++
++// The nix wrapper points Qt at Vicinae's own plugins and QML modules, and
++// NSWorkspace hands this process's environment to every app it launches. An
++// app that bundles its own Qt, such as Moonlight, then loads these plugins,
++// which macOS rejects for their different signature, and aborts at startup.
++// Setting the variables in the configuration overrides the inherited values;
++// leaving them out does not.
++NSWorkspaceOpenConfiguration *launchConfiguration() {
++  NSWorkspaceOpenConfiguration *cfg = [NSWorkspaceOpenConfiguration configuration];
++  cfg.environment = @{@"QT_PLUGIN_PATH" : @"", @"NIXPKGS_QT6_QML_IMPORT_PATH" : @""};
++  return cfg;
++}
+ 
+ QString bundleIdentifierAt(NSURL *url) {
+   if (!url) return {};
+@@ -210,7 +222,7 @@
+     if (!bundleURL) return false;
+ 
+     NSWorkspace *ws = [NSWorkspace sharedWorkspace];
+-    NSWorkspaceOpenConfiguration *cfg = [NSWorkspaceOpenConfiguration configuration];
++    NSWorkspaceOpenConfiguration *cfg = launchConfiguration();
+ 
+     if (args.empty()) {
+       [ws openApplicationAtURL:bundleURL configuration:cfg completionHandler:nil];
+@@ -290,7 +302,7 @@
+       qWarning() << "Terminal.app not found";
+       return false;
+     }
+-    NSWorkspaceOpenConfiguration *cfg = [NSWorkspaceOpenConfiguration configuration];
++    NSWorkspaceOpenConfiguration *cfg = launchConfiguration();
+     [ws openURLs:@[ scriptURL ] withApplicationAtURL:terminalURL configuration:cfg completionHandler:nil];
+   }
+ 
