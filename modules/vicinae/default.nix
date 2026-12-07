@@ -21,6 +21,10 @@ let
         close_on_focus_loss = true;
         pop_to_root_on_close = true;
         launcher_window.compact_mode.enabled = true;
+        # modules/ghostty/files/wallpaper-theme.py writes both from the
+        # wallpaper; until it first runs, Vicinae falls back to its own themes.
+        theme.dark.name = "matugen-dark";
+        theme.light.name = "matugen-light";
       }
       // lib.optionalAttrs hostTraits.darwinDesktop {
         # Qt maps Control to Command on macOS.

@@ -194,6 +194,26 @@ class ThemeTests(unittest.TestCase):
         self.assertIsNone(module.with_border_colors(OMNIWM_SETTINGS.replace("[borders.gradient.end]", "[borders.gradient.stop]"), COLORS, "dark"))
         self.assertIsNone(module.with_border_colors(OMNIWM_SETTINGS.replace("green = 0.49260300397872925\n", ""), COLORS, "dark"))
 
+    def test_vicinae_themes_frame_the_launcher_in_the_accent(self):
+        for mode in ("light", "dark"):
+            text = module.vicinae_theme(COLORS, mode)
+            self.assertTrue(text.startswith("# Generated from the wallpaper"))
+            theme = tomllib.loads(text)
+            self.assertEqual(theme["meta"]["variant"], mode)
+            self.assertEqual(theme["meta"]["inherits"], f"vicinae-{mode}")
+            colors = theme["colors"]
+            primary = COLORS["primary"][mode]["color"].lower()
+            self.assertEqual(colors["main_window"]["border"], primary)
+            self.assertEqual(colors["core"]["accent"], primary)
+            self.assertEqual(colors["list"]["item"]["selection"]["background"], COLORS["secondary_container"][mode]["color"].lower())
+        # Every key is one Vicinae 0.29.0 recognizes.
+        known = {
+            "core.accent", "core.accent_foreground", "core.background", "core.foreground",
+            "core.secondary_background", "core.border", "main_window.border", "input.border_focus",
+            "list.item.selection.background", "list.item.selection.foreground",
+        }
+        self.assertEqual({f"{table}.{key}" for table, keys in module.VICINAE_ROLES.items() for key in keys}, known)
+
     def test_the_bar_theme_has_both_modes_of_omniwms_wallpaper_roles(self):
         theme = tomllib.loads(module.shell_theme(COLORS))
         self.assertEqual(sorted(theme), ["dark", "light"])

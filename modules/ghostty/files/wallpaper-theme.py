@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Write Ghostty's omniwm-light and omniwm-dark themes, the palette Neovim
 reads, herdr's [theme.custom], OmniWM's border colors and the OmniShell theme
-of its workspace bar from the macOS wallpaper, and darkens Ghostty's
+of its workspace bar, and Vicinae's matugen themes from the macOS
+wallpaper, and darkens Ghostty's
 readability scrim as far as the wallpaper's brightness needs. Rex imports the
 two Ghostty themes when its app is running.
 
 On macOS a stand-in until the pinned OmniWM has App Theming, which writes the
 same files (docs/wallpaper-theming.md). On Linux, which has no OmniWM, the
-`wallpaper` command (modules/theme) runs it for the Ghostty, Neovim, herdr and
-waybar colors, always dark. matugen turns the wallpaper into Material 3 roles; the
+`wallpaper` command (modules/theme) runs it for the Ghostty, Neovim, herdr,
+Vicinae and waybar colors, always dark. matugen turns the wallpaper into Material 3 roles; the
 terminal colors follow OmniWM's "Follow Palette" mapping.
 
 Usage: wallpaper-theme.py --matugen MATUGEN --scrim-shader TEMPLATE [--magick MAGICK] [IMAGE]
@@ -52,6 +53,23 @@ WAYBAR_PERCENTILE = 0.25
 # Linux: niri's border, included by its config (modules/niri) and live-reloaded:
 # OmniWM's gradient, on the focused window only.
 NIRI_COLORS = Path.home() / ".config/niri/colors.kdl"
+# Vicinae watches this folder and shows matugen-dark or matugen-light (modules/vicinae).
+VICINAE_THEMES = Path.home() / ".local/share/vicinae/themes"
+# Theme keys Vicinae 0.29.0 reads (src/server/src/theme/theme-parser.cpp), by
+# table; the rest come from vicinae-dark or vicinae-light.
+VICINAE_ROLES = {
+    "core": {
+        "background": "surface",
+        "foreground": "on_surface",
+        "secondary_background": "surface_container",
+        "border": "outline_variant",
+        "accent": "primary",
+        "accent_foreground": "on_primary",
+    },
+    "main_window": {"border": "primary"},
+    "input": {"border_focus": "primary"},
+    "list.item.selection": {"background": "secondary_container", "foreground": "on_secondary_container"},
+}
 # Linux: the link the `wallpaper` command keeps (modules/theme/files/wallpaper.sh).
 WALLPAPER_STATE = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "wallpaper"
 THEMES = Path.home() / ".config/ghostty/themes"
@@ -313,6 +331,22 @@ def shell_theme(colors):
     return HEADER + "\n\n" + "\n".join(tables)
 
 
+def vicinae_theme(colors, mode):
+    """A Vicinae theme for one mode, over Vicinae's own theme of that mode."""
+    tables = "".join(
+        f"\n[colors.{table}]\n" + "".join(f'{key} = "{colors[role][mode]["color"].lower()}"\n' for key, role in keys.items())
+        for table, keys in VICINAE_ROLES.items()
+    )
+    return (
+        HEADER
+        + "\n\n[meta]\nversion = 1\n"
+        + f'name = "Matugen {mode.capitalize()}"\n'
+        + f'variant = "{mode}"\n'
+        + f'inherits = "vicinae-{mode}"\n'
+        + tables
+    )
+
+
 def waybar_mode(samples, colors):
     """The mode whose text reads better over the wallpaper's top row."""
     top = samples[:GRID]
@@ -556,6 +590,8 @@ def main():
     alpha = scrim_alpha(samples, colors, mode, shade, scrim_range)
     if replace(SCRIM, scrim_shader(arguments.scrim_shader.read_text(), alpha, shade)):
         changed.add("ghostty")
+    if any([replace(VICINAE_THEMES / f"matugen-{name}.toml", vicinae_theme(colors, name)) for name in ("light", "dark")]):
+        changed.add("vicinae")
     if not darwin:
         if replace(WAYBAR_COLORS, waybar_colors(colors, waybar_mode(samples, colors))):
             changed.add("waybar")
