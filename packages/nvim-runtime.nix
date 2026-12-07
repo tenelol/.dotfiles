@@ -104,7 +104,6 @@ let
       cmp-cmdline
       cmp_luasnip
       conform-nvim
-      copilot-vim
       ccc-nvim
       nvim-colorizer-lua
       nvim-dap
