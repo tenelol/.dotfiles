@@ -113,6 +113,8 @@ delib.module {
       ];
     };
 
+    nix.daemonCPUSchedPolicy = "idle";
+    nix.daemonIOSchedClass = "idle";
     # Sunshine uses CUDA dependencies that cache.nixos.org does not distribute.
     nix.settings = {
       substituters = [ "https://cache.nixos-cuda.org" ];
