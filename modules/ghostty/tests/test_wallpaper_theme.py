@@ -200,6 +200,9 @@ class ThemeTests(unittest.TestCase):
             self.assertTrue(text.startswith("# Generated from the wallpaper"))
             theme = tomllib.loads(text)
             self.assertEqual(theme["meta"]["variant"], mode)
+            # Vicinae 0.29.0 rejects a theme whose meta lacks a name or a description.
+            self.assertIsInstance(theme["meta"]["name"], str)
+            self.assertIsInstance(theme["meta"]["description"], str)
             self.assertEqual(theme["meta"]["inherits"], f"vicinae-{mode}")
             colors = theme["colors"]
             primary = COLORS["primary"][mode]["color"].lower()

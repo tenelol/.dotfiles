@@ -341,6 +341,8 @@ def vicinae_theme(colors, mode):
         HEADER
         + "\n\n[meta]\nversion = 1\n"
         + f'name = "Matugen {mode.capitalize()}"\n'
+        # Vicinae skips a theme without a description.
+        + 'description = "Generated from the wallpaper."\n'
         + f'variant = "{mode}"\n'
         + f'inherits = "vicinae-{mode}"\n'
         + tables
