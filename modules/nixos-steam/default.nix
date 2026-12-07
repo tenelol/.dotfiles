@@ -1,6 +1,7 @@
 {
   delib,
   pkgs,
+  profile,
   ...
 }:
 delib.module {
@@ -9,6 +10,9 @@ delib.module {
   options = delib.singleEnableOption false;
 
   nixos.ifEnabled = {
+    programs.gamemode.enable = true;
+    users.users.${profile.username}.extraGroups = [ "gamemode" ];
+
     programs.steam = {
       enable = true;
       remotePlay.openFirewall = true;
