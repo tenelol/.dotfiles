@@ -44,6 +44,25 @@ delib.module {
       package = pkgs.sunshine.override { cudaSupport = true; };
       # The web UI only trusts localhost; the Mac opens it by Tailscale name.
       settings.csrf_allowed_origins = "https://nvidia-desktop:47990";
+      # Sunshine's default list also offers "Low Res Desktop", which resizes
+      # the screen with xrandr and so always fails under niri.
+      applications.apps = [
+        {
+          name = "Desktop";
+          image-path = "desktop.png";
+        }
+        {
+          name = "Steam Big Picture";
+          image-path = "steam.png";
+          detached = [ "setsid steam steam://open/bigpicture" ];
+          prep-cmd = [
+            {
+              do = "";
+              undo = "setsid steam steam://close/bigpicture";
+            }
+          ];
+        }
+      ];
     };
     # Moonlight reaches the host by its Tailscale name, so Sunshine's mDNS
     # announcement, which would also open UDP 5353 on the LAN, is not needed.
