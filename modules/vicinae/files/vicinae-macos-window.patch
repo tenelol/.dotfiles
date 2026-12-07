@@ -1,0 +1,43 @@
+Draw the macOS launcher's border in the theme's main window border color, at
+full strength, and fade the launcher in when it opens.
+
+diff --git a/src/server/src/ui/qml/launcher/LauncherWindowMacOS.qml b/src/server/src/ui/qml/launcher/LauncherWindowMacOS.qml
+--- a/src/server/src/ui/qml/launcher/LauncherWindowMacOS.qml
++++ b/src/server/src/ui/qml/launcher/LauncherWindowMacOS.qml
+@@ -31,15 +31,33 @@
+         }
+     }
+ 
+-    onAboutToShow: Launcher.prepareShow()
+-    onShown: Launcher.finalizeShow()
++    // A window's opacity is its NSWindow alpha, so the native blur and border
++    // fade in with the content.
++    NumberAnimation {
++        id: fadeIn
++        target: root
++        property: "opacity"
++        from: 0
++        to: 1
++        duration: 160
++        easing.type: Easing.OutCubic
++    }
+ 
++    onAboutToShow: {
++        root.opacity = 0;
++        Launcher.prepareShow();
++    }
++    onShown: {
++        Launcher.finalizeShow();
++        fadeIn.restart();
++    }
++
+     MacOSWindow.enabled: true
+     MacOSWindow.cornerRadius: cornerRadius
+     MacOSWindow.blurEnabled: blurEnabled
+     MacOSWindow.material: Config.windowMaterial === "liquid_glass" ? "liquidGlass" : "underWindowBackground"
+     MacOSWindow.appearance: Theme.isDark ? "dark" : "light"
+-    MacOSWindow.borderColor: Config.withAlpha(Theme.foreground, Theme.isDark ? 0.16 : 0.12)
++    MacOSWindow.borderColor: Theme.mainWindowBorder
+     MacOSWindow.borderWidth: Config.borderWidth
+ 
+     MacOSPanel.enabled: true

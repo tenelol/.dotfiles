@@ -13,6 +13,7 @@ let
       ./files/vicinae-selection-highlight.patch
       ./files/vicinae-layer-shell-resize.patch
       ./files/vicinae-macos-launch-env.patch
+      ./files/vicinae-macos-window.patch
     ];
   });
   settings = pkgs.writeText "vicinae-settings.json" (
