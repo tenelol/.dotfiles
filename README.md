@@ -76,6 +76,9 @@ the standalone VirtualHIDDevice driver without Karabiner-Elements; check
 installer's read-only plan with `dotfiles-installers --plan` when diagnosing an
 activation failure.
 
+See [Trackpad Shortcuts](./docs/trackpad-shortcuts.md) for the MacBook's tab
+gestures and login setup.
+
 ## Codex skills
 
 Keep provider files unchanged when refreshing a skill. Local integrations are limited to `imoocs`, `proxmox-pve`, `line-delivery`, `project-context-init`, `project-context-promote`, `ask-claude`, and the personal `subagent-model-router` policy. Home Manager deploys them through the existing denix module.
@@ -148,9 +151,8 @@ To refresh an extension, download its pinned release, apply its existing patches
 Select OmniWM with `nh darwin switch . -H macbook-omniwm`; return with
 `nh darwin switch . -H macbook-rift`. The denix rice stops the previous window
 manager before activation. OmniWM needs Accessibility and Input Monitoring
-permissions on first launch. Its settings are declared through
-[omniwm.nix](https://github.com/mst-mkt/omniwm.nix) in
-[`modules/omniwm/files/settings.toml`](./modules/omniwm/files/settings.toml), so
+permissions on first launch. Its settings are managed in
+[`modules/omniwm/files/settings.luau`](./modules/omniwm/files/settings.luau), so
 a change made in the app is reverted by the next switch unless it is copied
 there; see [the window manager notes](./docs/window-managers.md).
 On this rice, Ghostty, Neovim, herdr and the OmniWM bar and borders follow the

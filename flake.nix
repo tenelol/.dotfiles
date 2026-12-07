@@ -44,9 +44,6 @@
     kanata-switcher.url = "github:7mind/kanata-switcher";
     kanata-switcher.inputs.nixpkgs.follows = "nixpkgs";
 
-    omniwm.url = "github:mst-mkt/omniwm.nix";
-    omniwm.inputs.nixpkgs.follows = "nixpkgs";
-
     # The lock records the release URL; `nix flake update rex` moves it on.
     rex.url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
     rex.inputs.nixpkgs.follows = "nixpkgs";

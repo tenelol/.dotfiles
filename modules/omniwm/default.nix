@@ -4,12 +4,17 @@
   homeDir,
   hostTraits,
   hm,
-  inputs,
   lib,
   pkgs,
   stopDarwinWindowManager,
   ...
 }:
+let
+  localSeed = pkgs.writeText "omniwm-local-seed.luau" ''
+    -- Machine-specific OmniWM overrides (monitors, routing) kept across switches.
+    return {}
+  '';
+in
 delib.scopedModule {
   name = "omniwm";
   scope = hostTraits.darwinDesktop;
@@ -17,11 +22,6 @@ delib.scopedModule {
   options = delib.moduleOptions {
     enable = delib.readOnly (delib.boolOption desktopSelection.omniwm);
   };
-
-  # darwin-installers copies pkgs.omniwm into /Applications.
-  darwin.always.nixpkgs.overlays = [ inputs.omniwm.overlays.default ];
-
-  darwin.ifEnabled.home-manager.sharedModules = [ inputs.omniwm.homeManagerModules.default ];
 
   # The menu bar stays up behind the OmniWM bar instead of auto-hiding. When it
   # slid in at the top edge, Phi came to the front and pulled its workspace
@@ -45,36 +45,42 @@ delib.scopedModule {
       source = ./files/shell/tener;
       recursive = true;
     };
-    programs.omniwm = {
+
+    # Deploy settings.luau as a regular file inside ~/.config/omniwm so relative
+    # require("./...") resolves sibling helper modules reliably, and seed the
+    # mutable helper files only when absent.
+    home.activation.omniwmSettings = hm.dag.entryAfter [ "writeBoundary" "linkGeneration" ] ''
+      config_dir="${homeDir}/.config/omniwm"
+      $DRY_RUN_CMD ${pkgs.coreutils}/bin/mkdir -p "$config_dir"
+      $DRY_RUN_CMD ${pkgs.coreutils}/bin/rm -f "$config_dir/settings.luau"
+      $DRY_RUN_CMD ${pkgs.coreutils}/bin/install -m 0644 ${./files/settings.luau} "$config_dir/settings.luau"
+      if [ ! -e "$config_dir/borders-theme.luau" ]; then
+        $DRY_RUN_CMD ${pkgs.coreutils}/bin/install -m 0644 ${./files/borders-theme.luau} "$config_dir/borders-theme.luau"
+      fi
+      if [ ! -e "$config_dir/local.luau" ]; then
+        $DRY_RUN_CMD ${pkgs.coreutils}/bin/install -m 0644 ${localSeed} "$config_dir/local.luau"
+      fi
+    '';
+
+    # Restart only after a crash. OmniWM exits cleanly when it finds another
+    # instance (or is quit), and an unconditional KeepAlive turned that into
+    # an endless "competing window manager" dialog loop.
+    launchd.agents.omniwm = {
       enable = true;
-      # The signed app lives in /Applications via darwin-installers; a second
-      # copy linked into Home Manager Apps would compete as a window manager.
-      package = pkgs.emptyDirectory;
-      # Values that differ from omniwm.nix's defaults. Lists other than hotkeys
-      # replace the defaults whole, so appRules and workspaces are complete.
-      # Settings made in the GUI are reverted on the next switch unless added
-      # here.
-      settings = ./files/settings.toml;
-      preserveSettings = [
-        # Recolored from the wallpaper by modules/ghostty/files/wallpaper-theme.py.
-        "borders.color"
-        "borders.gradient"
-        # Per-display layout, keyed by this machine's display UUIDs.
-        "monitors"
-        "routing"
-      ];
-      # Restart only after a crash. OmniWM exits cleanly when it finds another
-      # instance (or is quit), and an unconditional KeepAlive turned that into
-      # an endless "competing window manager" dialog loop.
-      launchd.keepAlive = {
-        Crashed = true;
-        SuccessfulExit = false;
+      config = {
+        Program = "/Applications/OmniWM.app/Contents/MacOS/OmniWM";
+        ProcessType = "Interactive";
+        KeepAlive = {
+          Crashed = true;
+          SuccessfulExit = false;
+        };
+        RunAtLoad = true;
+        EnvironmentVariables.XDG_CONFIG_HOME = "${homeDir}/.config";
+        StandardOutPath = "${homeDir}/Library/Logs/omniwm.log";
+        StandardErrorPath = "${homeDir}/Library/Logs/omniwm.err.log";
       };
     };
-    launchd.agents.omniwm.config = {
-      Program = lib.mkForce "/Applications/OmniWM.app/Contents/MacOS/OmniWM";
-      ProcessType = "Interactive";
-    };
+
     # OmniWM writes the auto-hide preference into the global domain.
     launchd.agents.omniwm-menu-bar = {
       enable = true;
@@ -89,6 +95,7 @@ delib.scopedModule {
         StandardErrorPath = "/tmp/omniwm-menu-bar.log";
       };
     };
+
     home.activation.registerOmniwm = hm.dag.entryAfter [ "setupLaunchAgents" ] ''
       $DRY_RUN_CMD /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister \
         -f /Applications/OmniWM.app

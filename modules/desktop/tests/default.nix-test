@@ -47,10 +47,6 @@ let
     lib.evalModules {
       specialArgs = {
         inherit delib host;
-        inputs.omniwm = {
-          overlays.default = "/stub/overlay";
-          homeManagerModules.default = { };
-        };
         profile.username = "probe";
         hm.dag = {
           entryBetween = before: after: data: { inherit before after data; };
@@ -65,6 +61,7 @@ let
         };
         pkgs.coreutils = "/stub/coreutils";
         pkgs.python3 = "/stub/python3";
+        pkgs.writeText = _: _: "/stub/writeText";
         pkgs.callPackage = _: _: "/stub/package";
       };
       modules = [
@@ -109,7 +106,6 @@ let
           };
         in
         assert selection result == expected;
-        # omniwm.nix (stubbed here) declares the agent; the module only overrides it.
         assert
           (result.config.home-manager.users.probe.launchd.agents or { }) ? omniwm
           == (backend == "omniwm");

@@ -1,6 +1,6 @@
 # Alt+U/I: the previous or next workspace of the focused monitor, looping
 # around the ones with windows, like OmniWM's niri layout (infiniteLoop in
-# modules/omniwm/files/settings.toml). With no other such workspace, niri's own
+# modules/omniwm/files/settings.luau). With no other such workspace, niri's own
 # step, which reaches the empty workspace at the end.
 
 direction="$1" # up or down

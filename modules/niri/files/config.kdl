@@ -77,7 +77,7 @@ input {
 // https://yalter.github.io/niri/Configuration:-Layout
 layout {
     // Set gaps around windows in logical pixels.
-    // No gaps, as OmniWM (modules/omniwm/files/settings.toml).
+    // No gaps, as OmniWM (modules/omniwm/files/settings.luau).
     gaps 0
 
     // When to center a column when changing focus, options are:
@@ -162,7 +162,7 @@ layout {
     }
 
     // You can also add a border. It's similar to the focus ring, but always visible.
-    // OmniWM's border (modules/omniwm/files/settings.toml): 2 pixels, a
+    // OmniWM's border (modules/omniwm/files/settings.luau): 2 pixels, a
     // gradient on the focused window only. The wallpaper replaces these colors
     // through colors.kdl, included after this block.
     border {
@@ -358,7 +358,7 @@ window-rule {
 
 binds {
     // The window manager keys follow OmniWM on macOS (modules/omniwm: its
-    // settings.toml and the omniwm.nix defaults), with Option as Alt. Alt+N
+    // settings.luau), with Option as Alt. Alt+N
     // is niri's own N-th workspace of the focused monitor. OmniWM keys without
     // a niri action are left out: balance sizes, the menu anywhere and the last
     // monitor. Alt+F is niri's: it halves a window opened at the full width.

@@ -36,7 +36,7 @@ cases = [
     ("AeroSpace", ".config/rift/config.toml", "aerospace"),
     ("rift", ".config/aerospace/aerospace.toml", "rift"),
     ("rift", "Library/LaunchAgents/org.nix-community.home.omniwm.plist", "rift"),
-    ("", ".config/omniwm/settings.toml", "mac"),
+    ("", ".config/omniwm/settings.luau", "mac"),
     ("Rift", "", "rift"),
 ]
 
