@@ -14,11 +14,15 @@ delib.module {
   nixos.ifEnabled = {
     boot.kernelPackages = pkgs.linuxPackages_latest;
 
+    boot.kernelModules = [ "tcp_bbr" ];
     boot.kernel.sysctl = {
+      "net.core.default_qdisc" = "fq";
+      "net.ipv4.tcp_congestion_control" = "bbr";
       "vm.swappiness" = lib.mkForce 180;
       "vm.watermark_boost_factor" = 0;
       "vm.watermark_scale_factor" = 125;
     };
+    fileSystems."/".options = [ "noatime" ];
     zramSwap.memoryPercent = lib.mkForce 50;
 
     # Apps launched by vicinae.service share its cgroup under KillMode=process.
