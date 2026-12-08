@@ -1,13 +1,13 @@
 ---
 name: project-context-init
-description: ユーザーが共同・業務repositoryへのproject contextの初期導入・構造修復・backup設定を依頼したときに使う。通常の情報保存やプロジェクト作成だけでは使わない。
+description: 正本のない業務repositoryで作業を始めるとき、またはユーザーがproject contextの初期導入・構造修復・backup設定を依頼したときに使う。通常の情報保存やプロジェクト作成だけでは使わない。
 ---
 
 # Project Context Init
 
-共同・業務repository向けの下書き置き場を、指定されたprojectに準備する。`INDEX.md`がこの運用の目印になるため、ユーザーが対象と範囲を指定したprojectだけを処理し、個人repositoryや別projectを一括処理しない。対象rootはユーザーの指定または現在のprojectから確定する。
+業務repository向けの下書き置き場を準備する。`INDEX.md`がこの運用の目印になるため、処理するのは作業中の業務repository（判定は`~/.codex/project-context-protocol.md`）か、ユーザーが対象と範囲を指定したprojectだけとし、個人repositoryや別projectを一括処理しない。他ホストにbackupがあるか、backupをどこに作るかもprotocolの「導入と他ホストからの取得」に従う。
 
-既存の初期化処理を実行する。この環境ではHome Managerの反映待ちでも最新の構造を作れるよう、管理元スクリプトを使う。rootは絶対パスで引用し、表示名を指定したい場合だけ`--title`を付ける。backupはユーザーが求めた場合だけ`--git-backup`を付け、remoteはユーザーがそのrepository用に指定したURLだけを`--remote`に渡す。
+既存の初期化処理を実行する。この環境ではHome Managerの反映待ちでも最新の構造を作れるよう、管理元スクリプトを使う。rootは絶対パスで引用し、表示名を指定したい場合だけ`--title`を付ける。業務repositoryでは常に`--git-backup`を付け、protocolで決まるbackup用private repositoryのURLを`--remote`に渡す。それ以外ではユーザーが求めた場合だけ付ける。
 
 ```sh
 python3 ~/.dotfiles/modules/vault-context/files/project-context-init.py "/absolute/project/root" --title "Project name" --git-backup --remote "<private remote URL>"

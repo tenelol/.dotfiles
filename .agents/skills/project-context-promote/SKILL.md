@@ -35,7 +35,7 @@ project contextの下書きのうち確定したものを、repositoryの`docs/`
 4. 作業ツリーへは書かず、移動先ごとの差分（新規fileは全文、既存fileはunified diff）と、移さない記録とその理由をユーザーに示す。
 5. ユーザーが承認した差分だけを作業ツリーへ書き込む。書き込んだfileに対して`rg -n '/Users/|~/|context/|canonical/|ai_output/|project-context' <files>`を実行し、該当があれば直してから先へ進む。
 6. 書き込んだfileがあることを確認してから、移した記録の本文を消してfrontmatterだけを残し、`promoted_to`にrepository rootからの相対パスを書く。
-7. `INDEX.md`のある正本では`project-context-init <project root> --reindex`を実行する。正本の直下に`.git`があれば正本のrepositoryだけでローカルcommitする。なければcommitせず、`--git-backup`での導入を提案する。
+7. `INDEX.md`のある正本では`project-context-init <project root> --reindex`を実行する。続けて`~/.codex/project-context-protocol.md`の保存後の手順どおり、正本のrepositoryだけでcommitし、他ホストの記録を取り込んでpushする。正本の直下に`.git`がなければ、先にprotocolの手順でbackupを設定する。
 8. 本体repositoryの`git status`と変更fileの一覧を示して終える。
 
 承認したすべての記録について、移動先fileが作業ツリーにあり、5の検査に該当がなく、記録の`promoted_to`が設定されてINDEXに反映されていれば完了とする。承認されなかった記録とdocsには手を付けない。
