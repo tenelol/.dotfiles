@@ -13,10 +13,10 @@ let
   # commits do not re-run it.
   testRepository = lib.fileset.toSource {
     root = ../..;
-    fileset = ./files/project-context-init.py;
+    fileset = ./files/work-context-init.py;
   };
-  projectContextInitCheck =
-    pkgs.runCommand "project-context-init-check"
+  workContextInitCheck =
+    pkgs.runCommand "work-context-init-check"
       {
         nativeBuildInputs = [
           pkgs.git
@@ -25,20 +25,20 @@ let
       }
       ''
         DOTFILES_REPOSITORY=${testRepository} PYTHONDONTWRITEBYTECODE=1 python3 \
-          ${./tests}/test_project_context_init.py -v
+          ${./tests}/test_work_context_init.py -v
         touch "$out"
       '';
-  projectContextInit = pkgs.writeShellApplication {
-    name = "project-context-init";
+  workContextInit = pkgs.writeShellApplication {
+    name = "work-context-init";
     runtimeInputs = [
+      pkgs.gh
       pkgs.git
-      pkgs.gitleaks
       pkgs.python3
     ];
     # Referencing the check output makes building the command run the test.
     text = ''
-      # tested by ${projectContextInitCheck}
-      exec python3 ${./files/project-context-init.py} "$@"
+      # tested by ${workContextInitCheck}
+      exec python3 ${./files/work-context-init.py} "$@"
     '';
   };
 in
@@ -49,6 +49,9 @@ delib.module {
   options = delib.singleEnableOption (hostTraits.desktop || host.agentFeatured);
 
   home.ifEnabled = {
+    # work-context's pre-push hook scans every push with gitleaks.
+    home.packages = [ pkgs.gitleaks ];
+
     home.file = {
       # Each agent gets the shared rules plus only its own runtime-specific section.
       ".codex/AGENTS.md" = {
@@ -64,12 +67,12 @@ delib.module {
         text = sharedRules + builtins.readFile ./files/antigravity/AGENTS.md;
         force = true;
       };
-      ".codex/project-context-protocol.md" = {
-        source = ./files/codex/project-context-protocol.md;
+      ".codex/work-context-protocol.md" = {
+        source = ./files/codex/work-context-protocol.md;
         force = true;
       };
-      ".local/bin/project-context-init" = {
-        source = "${projectContextInit}/bin/project-context-init";
+      ".local/bin/work-context-init" = {
+        source = "${workContextInit}/bin/work-context-init";
         executable = true;
       };
     };

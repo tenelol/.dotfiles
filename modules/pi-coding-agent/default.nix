@@ -83,8 +83,8 @@ delib.module {
               source = ./files/AGENTS.md;
               force = true;
             };
-            ".pi/agent/project-context-protocol.md" = {
-              source = ../vault-context/files/codex/project-context-protocol.md;
+            ".pi/agent/work-context-protocol.md" = {
+              source = ../vault-context/files/codex/work-context-protocol.md;
               force = true;
             };
             ".pi/agent/references/delegation.md" = {
