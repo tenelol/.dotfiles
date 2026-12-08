@@ -45,7 +45,7 @@ originのownerが本人以外のrepositoryで`INDEX.md`がない場合は、`doc
 
 保存・更新・promoteの後は次を行う。
 
-1. `project-context-init <project root> --reindex` で`INDEX.md`を再生成する。配布済みコマンドが`--reindex`を知らなければ管理元の`python3 /Users/tener/.dotfiles/modules/vault-context/files/project-context-init.py`を使う。frontmatterの不備で失敗したら記録を直して再実行する。
+1. `project-context-init <project root> --reindex` で`INDEX.md`を再生成する。配布済みコマンドが`--reindex`を知らなければ管理元の`python3 ~/.dotfiles/modules/vault-context/files/project-context-init.py`を使う。frontmatterの不備で失敗したら記録を直して再実行する。
 2. 正本の直下に`.git`があれば、正本のrepositoryだけでローカルcommitする（`git -C <context-root> add -A && git -C <context-root> commit -m '<内容>'`）。pushはユーザーが行う。
 3. 正本の直下に`.git`がなければcommitせず、正本でgitコマンドも実行しない（Git projectでは本体repositoryの`.git`配下にあるため）。保存結果の報告で`project-context-init <project root> --git-backup`による導入を提案する。提案は会話ごとに一度とし、断られたら繰り返さない。
 

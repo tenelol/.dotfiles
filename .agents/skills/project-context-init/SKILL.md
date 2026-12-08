@@ -10,7 +10,7 @@ description: ユーザーが共同・業務repositoryへのproject contextの初
 既存の初期化処理を実行する。この環境ではHome Managerの反映待ちでも最新の構造を作れるよう、管理元スクリプトを使う。rootは絶対パスで引用し、表示名を指定したい場合だけ`--title`を付ける。backupはユーザーが求めた場合だけ`--git-backup`を付け、remoteはユーザーがそのrepository用に指定したURLだけを`--remote`に渡す。
 
 ```sh
-python3 /Users/tener/.dotfiles/modules/vault-context/files/project-context-init.py "/absolute/project/root" --title "Project name" --git-backup --remote "<private remote URL>"
+python3 ~/.dotfiles/modules/vault-context/files/project-context-init.py "/absolute/project/root" --title "Project name" --git-backup --remote "<private remote URL>"
 ```
 
 管理元がない環境では、配布済みの`project-context-init`コマンドに同じ引数を渡す。初期化処理をスキル内に複製しない。

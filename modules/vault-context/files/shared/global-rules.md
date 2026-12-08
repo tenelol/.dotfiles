@@ -5,13 +5,13 @@
 - 日本語で簡潔に、結論と確認済み証拠を先に示す。Vaultの不在を根拠にせず、必要な一次情報（repository/docs/issue/PR/CI/runtime）を確認する。
 - 成果物・scope・優先度・権限を左右する未解決事項だけ確認する。既存の許可は引き継ぎ、確認に依存しない作業は続ける。合意済みplanの実質変更は選択肢と推奨案を示す。
 - 既存構成・未commit変更を保持し、不要な大規模refactorを避ける。実装依頼は安全な範囲で実装と検証まで進める。
-- `AGENTS.md`・`CLAUDE.md`は依頼範囲の局所diffで編集し、無関係な規則を保持する。グローバル規則の管理元は `/Users/tener/.dotfiles/modules/vault-context/files/` の `shared/global-rules.md`（共通）と `codex/AGENTS.md`・`claude/CLAUDE.md`・`antigravity/AGENTS.md`（各エージェント固有）。編集前とHome Manager反映後に配布先の `~/.codex/AGENTS.md`・`~/.claude/CLAUDE.md`・`~/.gemini/config/AGENTS.md` と照合し、未反映の差分を一致済みと報告しない。
+- `AGENTS.md`・`CLAUDE.md`は依頼範囲の局所diffで編集し、無関係な規則を保持する。グローバル規則の管理元は `~/.dotfiles/modules/vault-context/files/` の `shared/global-rules.md`（共通）と `codex/AGENTS.md`・`claude/CLAUDE.md`・`antigravity/AGENTS.md`（各エージェント固有）。編集前とHome Manager反映後に配布先の `~/.codex/AGENTS.md`・`~/.claude/CLAUDE.md`・`~/.gemini/config/AGENTS.md` と照合し、未反映の差分を一致済みと報告しない。
 
 ## Project router
 
 - 本人の経歴・活動・関心・価値観や個人的な判断が回答に影響するときは `~/Documents/personal-context/README.md` を読み、必要なmaster・雑多コンテキストと出典だけ参照する。キャリア・学習・生活の相談、本人に向けた提案や優先順位付け、本人名義・本人紹介の文章、日記の壁打ちが該当する。該当するか迷う場合も短いREADMEを入口にし、本人固有の事情で結論が変わるときだけ参照先へ進む。
 - project contextは共同・業務repository向けのオプションで、運用の判定は正本（Git common-dirの`project-context/`または非Git projectの`context/`）に`INDEX.md`があるかどうかだけで行う。ある場合は作業開始時に`INDEX.md`だけを読み、本文は関係する記録だけ開いて現在の一次証拠と照合する。ない場合はproject contextを使わず、メモは`docs/`に書く。
-- 保存・docsへの移動・修復・正本のバックアップのpushが必要になったとき、または`INDEX.md`のないrepositoryのoriginのownerが本人以外のときだけ `~/.codex/project-context-protocol.md` を読む。未反映時の管理元は `/Users/tener/.dotfiles/modules/vault-context/files/codex/project-context-protocol.md`。
+- 保存・docsへの移動・修復・正本のバックアップのpushが必要になったとき、または`INDEX.md`のないrepositoryのoriginのownerが本人以外のときだけ `~/.codex/project-context-protocol.md` を読む。未反映時の管理元は `~/.dotfiles/modules/vault-context/files/codex/project-context-protocol.md`。
 
 ## Capture
 
