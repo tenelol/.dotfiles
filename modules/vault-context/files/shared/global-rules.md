@@ -10,18 +10,18 @@
 ## Project router
 
 - 本人の経歴・活動・関心・価値観や個人的な判断が回答に影響するときは `~/projects/tenelol-life/profile/` を `now.md` → `notes/master.md` → `notes/` の話題別ファイルの順に、必要なところと出典だけ参照する（規則は同じ場所の `README.md`。cloneのないホストでは参照・保存しない）。キャリア・学習・生活の相談、本人に向けた提案や優先順位付け、本人名義・本人紹介の文章、日記の壁打ちが該当する。該当するか迷う場合も短い `now.md` を入口にし、本人固有の事情で結論が変わるときだけ先へ進む。
-- work contextは業務repository（originのownerが本人（GitHubの`tenelol`）以外のprivate repository）だけで使う。記録は`~/projects/work-context/<案件名>/`（入口はproject rootの`context`リンク）にあり、`sources/`が人間の原文、`notes/`がAIの記録。作業開始時に`git -C ~/projects/work-context pull --rebase -q`で他ホストの記録を取り込み、`rg -n '^summary:' context/notes`で一覧を見て、関係するnoteだけ開いて現在の一次証拠と照合する。業務repository以外では使わず、メモは`docs/`に書く。
-- 保存・docsへの移動が必要になったとき、または業務repositoryの`context`リンクがない・旧project contextを指しているときだけ `~/.codex/work-context-protocol.md` を読む。未反映時の管理元は `~/.dotfiles/modules/vault-context/files/codex/work-context-protocol.md`。
+- projectの記録は個人開発・業務案件を問わずdev contextに置く。記録は`~/projects/dev-context/<project名>/`（入口はproject rootの`context`リンク）にあり、`sources/`が人間の原文と受け取った資料、`notes/`がAIの記録。作業開始時に`git -C ~/projects/dev-context pull --rebase -q`で他ホストの記録を取り込み、`rg -n '^summary:' context/notes`で一覧を見て、関係するnoteだけ開いて現在の一次証拠と照合する。
+- 保存・docsへの写しが必要になったとき、またはprojectの`context`リンクがない・旧project contextや改名前の`~/projects/work-context`を指しているときだけ `~/.codex/dev-context-protocol.md` を読む。未反映時の管理元は `~/.dotfiles/modules/vault-context/files/codex/dev-context-protocol.md`。
 
 ## Capture
 
-- 最終回答前に一度、今後の判断に効く情報を確認する。本人が明示した汎用的な価値判断・選好・判断基準は、作業中のwork contextの有無にかかわらず `~/projects/tenelol-life/profile/README.md` に従って漏れなく保存・更新する。
-- プロジェクト固有の経緯・制約・判断理由は、再構成しにくく今後の判断に効くものだけ残す。業務repositoryではwork contextの`notes/`へプロトコルに従って重複確認・保存し、それ以外は`docs/`へ書く。該当情報がなければ何もしない。
+- 最終回答前に一度、今後の判断に効く情報を確認する。本人が明示した汎用的な価値判断・選好・判断基準は、作業中のprojectにかかわらず `~/projects/tenelol-life/profile/README.md` に従って漏れなく保存・更新する。
+- プロジェクト固有の経緯・制約・判断理由は、再構成しにくく今後の判断に効くものだけ残す。dev contextの`notes/`へプロトコルに従って重複確認・保存する。該当情報がなければ何もしない。
 - secret・不要な個人情報・会話全文・raw tool output・routine logは保存しない。必要なユーザー原文とAIが加工した情報をプロトコルに従って分離し、検証・承認によって由来を変えない。
 
 ## Documentation
 
-- READMEは入口とする。業務repository以外では、設計判断・手順・経緯・制約を`docs/`（既存の構成を優先し、なければ`docs/notes/`）に書き、区切りで整理する。業務repositoryでは下書きをwork contextに置き、確定したものだけをユーザーの承認を得て`docs/`等へ移す。
+- READMEは入口とする。設計判断・手順・経緯・制約はまずdev contextに残し、他の人や別のマシンに必要な内容を必要なときに`docs/`（既存の構成を優先）へ整えて写す。個人repository（originのownerが本人）の`docs/`はそのままcommit・pushし、それ以外ではユーザーの承認を得て写す。
 - 一つの内容に正本を一つ置き、コード・設定から読める一覧や版、検証ログの説明を重複させない。文書整理では必要な情報を適切な正本へ残してから古い場所を削り、参照を確認する。
 
 ## Browser
@@ -31,7 +31,7 @@
 ## Permission and safety
 
 - 単一責務でscopeが明確な小規模repository変更は、直接artifact testとdiff確認後に明示許可なしでcommitしてよい。大規模変更・複数責務を跨ぐ変更・履歴変更のcommitは明示許可を待つ。
-- push、merge、deploy、提出、購入、予約、登録、外部送信、task状態変更は明示許可なしに行わない。例外として、個人repository（originのownerが本人）の`docs/`と`tenelol-life`の`profile/`への検証済みの自分のcommitはpushまで行い、`tenelol/work-context`へはprotocolに従ってpushまで行う。force push、他セッションの未push commit、業務repository本体へのpushは例外に含めない。
+- push、merge、deploy、提出、購入、予約、登録、外部送信、task状態変更は明示許可なしに行わない。例外として、個人repository（originのownerが本人）の`docs/`と`tenelol-life`の`profile/`への検証済みの自分のcommitはpushまで行い、`tenelol/dev-context`へはprotocolに従ってpushまで行う。force push、他セッションの未push commit、業務repository本体へのpushは例外に含めない。
 - 削除・上書き・移行は対象をread-onlyで確定しscopeを守る。broad path、未解決変数、危険なrecursive操作を避け、可能ならCAS・backup・rollbackを使う。worktree guardやhost security controlを迂回しない。
 
 ## Subagents and recovery

@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 REPOSITORY = Path(os.environ.get("DOTFILES_REPOSITORY", Path(__file__).resolve().parents[3]))
-SCRIPT = REPOSITORY / "modules/vault-context/files/work-context-init.py"
+SCRIPT = REPOSITORY / "modules/vault-context/files/dev-context-init.py"
 
 
 def git(*args: str, cwd: Path) -> str:
@@ -16,7 +16,7 @@ def git(*args: str, cwd: Path) -> str:
     return subprocess.run(["git", *args], cwd=cwd, env=env, check=True, capture_output=True, text=True).stdout
 
 
-class WorkContextInitTest(unittest.TestCase):
+class DevContextInitTest(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp)
@@ -24,13 +24,13 @@ class WorkContextInitTest(unittest.TestCase):
         git("init", "-q", "--bare", "-b", "main", str(self.remote), cwd=self.tmp)
         seed = self.tmp / "seed"
         git("clone", "-q", str(self.remote), str(seed), cwd=self.tmp)
-        (seed / "README.md").write_text("work-context\n")
+        (seed / "README.md").write_text("dev-context\n")
         git("add", "-A", cwd=seed)
         git("commit", "-q", "-m", "seed", cwd=seed)
         git("push", "-q", "origin", "HEAD:main", cwd=seed)
         self.seed = seed
-        self.repo = self.tmp / "home/projects/work-context"
-        self.env = {**os.environ, "WORK_CONTEXT_REPO": str(self.repo), "WORK_CONTEXT_REMOTE": str(self.remote)}
+        self.repo = self.tmp / "home/projects/dev-context"
+        self.env = {**os.environ, "DEV_CONTEXT_REPO": str(self.repo), "DEV_CONTEXT_REMOTE": str(self.remote)}
 
     def run_init(self, root: Path, *args: str) -> subprocess.CompletedProcess[str]:
         return subprocess.run([sys.executable, str(SCRIPT), str(root), *args],
@@ -91,6 +91,16 @@ class WorkContextInitTest(unittest.TestCase):
         self.assertTrue((root / "context.old-v4/canonical").is_dir())
         self.assertEqual(Path(os.readlink(root / "context")), self.repo / "client-work")
         self.assertEqual(self.run_init(root).returncode, 0)
+
+    def test_relinks_pre_rename_link_and_strips_leading_dot(self) -> None:
+        root = self.git_project("dots", "git@github.com:me/.dotfiles.git")
+        (root / "context").symlink_to(self.tmp / "home/projects/work-context/old-name")
+        result = self.run_init(root)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(Path(os.readlink(root / "context")), self.repo / "old-name")
+        other = self.git_project("dots2", "git@github.com:me/.dotfiles.git")
+        self.assertEqual(self.run_init(other).returncode, 0)
+        self.assertEqual(Path(os.readlink(other / "context")), self.repo / "dotfiles")
 
     def test_non_git_project_needs_a_name(self) -> None:
         root = self.tmp / "loose"

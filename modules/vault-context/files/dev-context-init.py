@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Point a business project's `context` link at its folder in work-context."""
+"""Point a project's `context` link at its folder in dev-context."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ def git(*args: str, cwd: Path | None = None, check: bool = True) -> subprocess.C
 
 
 def default_repo() -> Path:
-    return Path(os.environ.get("WORK_CONTEXT_REPO", Path.home() / "projects" / "work-context"))
+    return Path(os.environ.get("DEV_CONTEXT_REPO", Path.home() / "projects" / "dev-context"))
 
 
 def ensure_repo(repo: Path) -> None:
@@ -31,9 +31,9 @@ def ensure_repo(repo: Path) -> None:
             raise InitError(f"{repo} exists but is not a git checkout")
         repo.parent.mkdir(parents=True, exist_ok=True)
         # Tests point this at a local remote; real hosts clone through gh's login.
-        remote = os.environ.get("WORK_CONTEXT_REMOTE")
+        remote = os.environ.get("DEV_CONTEXT_REMOTE")
         command = ["git", "clone", "-q", remote, str(repo)] if remote else [
-            "gh", "repo", "clone", "tenelol/work-context", str(repo), "--", "-q"]
+            "gh", "repo", "clone", "tenelol/dev-context", str(repo), "--", "-q"]
         result = subprocess.run(command, capture_output=True, text=True)
         if result.returncode != 0:
             raise InitError(f"clone failed: {result.stderr.strip()}")
@@ -52,7 +52,8 @@ def git_common_dir(root: Path) -> Path | None:
 
 
 def repo_name(url: str) -> str:
-    return re.sub(r"\.git$", "", url.rstrip("/").rsplit("/", 1)[-1].rsplit(":", 1)[-1])
+    # `.dotfiles` becomes `dotfiles`: case folders must not be hidden.
+    return re.sub(r"\.git$", "", url.rstrip("/").rsplit("/", 1)[-1].rsplit(":", 1)[-1]).lstrip(".")
 
 
 def old_store(root: Path, common: Path | None) -> Path | None:
@@ -70,7 +71,8 @@ def case_name(root: Path, common: Path | None, repo: Path, explicit: str | None)
         link = root / "context"
         store = old_store(root, common)
         store_origin = git("remote", "get-url", "origin", cwd=store, check=False) if store and (store / ".git").exists() else None
-        if link.is_symlink() and Path(os.readlink(link)).parent == repo:
+        # Links made before the rename point into ~/projects/work-context.
+        if link.is_symlink() and Path(os.readlink(link)).parent in (repo, repo.parent / "work-context"):
             name = Path(os.readlink(link)).name
         elif store_origin and store_origin.returncode == 0 and repo_name(store_origin.stdout.strip()).endswith("-context"):
             name = repo_name(store_origin.stdout.strip())[: -len("-context")]
@@ -115,7 +117,7 @@ def exclude_context(common: Path) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path, help="business project root")
-    parser.add_argument("--name", help="case folder name in work-context")
+    parser.add_argument("--name", help="project folder name in dev-context")
     args = parser.parse_args()
     root = args.root.expanduser().resolve()
     repo = default_repo().expanduser()
@@ -132,7 +134,7 @@ def main() -> int:
         if common:
             exclude_context(common)
     except InitError as error:
-        print(f"work-context-init: {error}", file=sys.stderr)
+        print(f"dev-context-init: {error}", file=sys.stderr)
         return 1
     print(f"{root / 'context'} -> {target} ({state})")
     return 0

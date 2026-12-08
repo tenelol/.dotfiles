@@ -13,10 +13,10 @@ let
   # commits do not re-run it.
   testRepository = lib.fileset.toSource {
     root = ../..;
-    fileset = ./files/work-context-init.py;
+    fileset = ./files/dev-context-init.py;
   };
-  workContextInitCheck =
-    pkgs.runCommand "work-context-init-check"
+  devContextInitCheck =
+    pkgs.runCommand "dev-context-init-check"
       {
         nativeBuildInputs = [
           pkgs.git
@@ -25,11 +25,11 @@ let
       }
       ''
         DOTFILES_REPOSITORY=${testRepository} PYTHONDONTWRITEBYTECODE=1 python3 \
-          ${./tests}/test_work_context_init.py -v
+          ${./tests}/test_dev_context_init.py -v
         touch "$out"
       '';
-  workContextInit = pkgs.writeShellApplication {
-    name = "work-context-init";
+  devContextInit = pkgs.writeShellApplication {
+    name = "dev-context-init";
     runtimeInputs = [
       pkgs.gh
       pkgs.git
@@ -37,8 +37,8 @@ let
     ];
     # Referencing the check output makes building the command run the test.
     text = ''
-      # tested by ${workContextInitCheck}
-      exec python3 ${./files/work-context-init.py} "$@"
+      # tested by ${devContextInitCheck}
+      exec python3 ${./files/dev-context-init.py} "$@"
     '';
   };
 in
@@ -49,7 +49,7 @@ delib.module {
   options = delib.singleEnableOption (hostTraits.desktop || host.agentFeatured);
 
   home.ifEnabled = {
-    # work-context's pre-push hook scans every push with gitleaks.
+    # dev-context's pre-push hook scans every push with gitleaks.
     home.packages = [ pkgs.gitleaks ];
 
     home.file = {
@@ -67,12 +67,12 @@ delib.module {
         text = sharedRules + builtins.readFile ./files/antigravity/AGENTS.md;
         force = true;
       };
-      ".codex/work-context-protocol.md" = {
-        source = ./files/codex/work-context-protocol.md;
+      ".codex/dev-context-protocol.md" = {
+        source = ./files/codex/dev-context-protocol.md;
         force = true;
       };
-      ".local/bin/work-context-init" = {
-        source = "${workContextInit}/bin/work-context-init";
+      ".local/bin/dev-context-init" = {
+        source = "${devContextInit}/bin/dev-context-init";
         executable = true;
       };
     };
