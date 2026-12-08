@@ -503,7 +503,6 @@
         "nixvim": "nixvim",
         "rex": "rex",
         "spicetify-nix": "spicetify-nix",
-        "vault-context": "vault-context",
         "zen-browser": "zen-browser"
       }
     },
@@ -609,26 +608,6 @@
         "owner": "nix-systems",
         "repo": "default",
         "type": "github"
-      }
-    },
-    "vault-context": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1787841337,
-        "narHash": "sha256-71waGhTbbGevpjNQq+PiSQzQgjUjyUchJyKWu8ale0c=",
-        "ref": "refs/heads/main",
-        "rev": "fc0e65cb69d0951e793294e0a4837bd84c3d7122",
-        "revCount": 10,
-        "type": "git",
-        "url": "ssh://git@github.com/tenelol/vault-context.git"
-      },
-      "original": {
-        "type": "git",
-        "url": "ssh://git@github.com/tenelol/vault-context.git"
       }
     },
     "zen-browser": {

@@ -18,7 +18,7 @@
 | プロジェクトコンテキスト | タスクをまたいで残す原文・原資料・AIによる分析 | Git共通ディレクトリの `project-context/`、または非Gitプロジェクトの `context/` |
 | 初期化用スキル・コマンド | コンテキストの初期導入、構造修復、INDEX再生成、バックアップ設定 | `project-context-init` |
 | 移動用スキル | 確定したAI出力を `docs/` などへ移す。未確認の記録の照合も手伝う | `project-context-promote` |
-| 旧Vault連携 | 旧判断の確認・復旧など、必要な場合だけ使う補助経路 | Obsidian Vault、`vault-context` CLI・MCP |
+| 旧Vault | 旧判断の確認・復旧など、必要な場合だけ直接検索する過去の記録 | `~/obsidian`（macbookのみ） |
 
 日常作業で確認する一次情報は、現在のリポジトリ、公式文書、Issue、PR、CI、実行結果など。保存された過去の記録も、必要に応じて現在の一次情報と照合する。
 
@@ -119,7 +119,7 @@ rg --hidden --no-ignore -n -i --glob '*.md' --glob '!README.md' \
 | `.agents/skills/project-context-init/SKILL.md` | `~/.agents/skills/project-context-init/SKILL.md` |
 | `.agents/skills/project-context-promote/SKILL.md` | `~/.agents/skills/project-context-promote/SKILL.md` |
 | `modules/vault-context/files/project-context-init.py` | `~/.local/bin/project-context-init` の実装 |
-| `modules/vault-context/default.nix` | Codex向けファイル、初期化コマンド、旧Vaultランタイムの配布 |
+| `modules/vault-context/default.nix` | エージェント共通ルール、共有プロトコル、初期化コマンドの配布 |
 | `modules/codex-skills/default.nix` | リポジトリ管理スキルの配布 |
 | `modules/pi-coding-agent/default.nix` | Pi向けルールと共有プロトコルの配布 |
 
@@ -145,19 +145,9 @@ python3 ~/.dotfiles/modules/vault-context/files/project-context-init.py \
 
 v2以前の `canonical` にはAIが整理した文章も含まれ得る。ディレクトリ名だけで人間の原文と判定しない。必要な旧記録は由来を確認し、AIによる文章は内容を保持して `ai_output/` の該当分類へ移す。原文が不明なら、その旨を明記して創作しない。
 
-## 7. 旧Vault・MCP・定期処理との関係
+## 7. 旧Vaultとの関係
 
-`vault-context` というモジュール名は残っているが、通常の保存先は各プロジェクトのコンテキストである。旧Obsidian VaultやNotionを通常の保存先として使う運用ではない。
-
-ローカルのプロジェクトコンテキストがなく過去情報が必要な場合、旧判断の確認、旧中央プロトコルが必要な場合などに限り、旧Vaultのルーティングと検索を使う。
-
-```sh
-~/.codex/bin/vault-context route --cwd "/absolute/project/root" --json
-```
-
-旧MCPランタイムは `~/.codex/mcp/vault-context-mcp/` に置かれ、Home Managerのactivationから同期する。`vault-context` と `codex-context` は同じ旧CLIへの入口。これはプロジェクトコンテキストを中央へ同期する仕組みではない。
-
-管理文書では、旧「Vault朝次整理」「Vault週次統合」「Vault Git同期」は2026-09-13に廃止された。日常のコンテキスト管理は必要時の参照・保存で完結し、定期的なVault整理、検索インデックス保守、KPI収集、LINE通知を必要としない。残存する `vault-git-sync` は旧Vault用の手動ツールであり、プロジェクトコンテキストのバックアップには `project-context-init --git-backup` を使う。
+`vault-context` というモジュール名は残っているが、通常の保存先は各プロジェクトのコンテキストである。旧Obsidian VaultやNotionを通常の保存先として使う運用ではない。旧Vault用のMCP・CLI・定期処理は削除済みで、ローカルのプロジェクトコンテキストがなく過去情報が必要な場合だけ、旧Vault（`~/obsidian`、macbookのみ）を `rg` で直接検索する。
 
 ## 8. 他の人・端末へ引き継ぐ場合
 
@@ -174,7 +164,7 @@ v2以前の `canonical` にはAIが整理した文章も含まれ得る。ディ
 
 ## 9. 移行状況
 
-v4の規則・初期化処理・スキルは2026-11-11にswitchで配布した。2026-11-12時点で、共同・業務用と確定した7つの正本（kia、tokiwa、overseassales-dev、Play-Motion、iniad_moocs_ios、オープンデータハッカソン、ict-e-source）をv4へ更新した。非Gitの業務project 3つ（yadori、フォーム営業システム、エグゼクティブクラブ様）も同日にv4へ更新した。各正本のローカルrepositoryの最初のcommitに変換前の状態を残している。バックアップ先は正本ごとのGitHub private repository（tenelol/<project>-context。日本語名のprojectは英字名）で、10個とも作成してoriginに設定した。pushの前に履歴全体をgitleaksで検査し、canonical/sources/internal/に資料がある正本は持ち主の確認を待ってからpushする。gitleaksはバイナリの中身を検査しない。空のv2だった個人repositoryの正本6つは削除した。portfolioとdotfilesの正本は、残す情報をdocs/notesとpersonal-contextへ移してから削除する。clapboard・sukikijiは稼働していないため、v2のまま残している。個々の記録の正しさ、バックアップの実在、旧MCPサーバーの疎通は検証していない。
+v4の規則・初期化処理・スキルは2026-11-11にswitchで配布した。2026-11-12時点で、共同・業務用と確定した7つの正本（kia、tokiwa、overseassales-dev、Play-Motion、iniad_moocs_ios、オープンデータハッカソン、ict-e-source）をv4へ更新した。非Gitの業務project 3つ（yadori、フォーム営業システム、エグゼクティブクラブ様）も同日にv4へ更新した。各正本のローカルrepositoryの最初のcommitに変換前の状態を残している。バックアップ先は正本ごとのGitHub private repository（tenelol/<project>-context。日本語名のprojectは英字名）で、10個とも作成してoriginに設定した。pushの前に履歴全体をgitleaksで検査し、canonical/sources/internal/に資料がある正本は持ち主の確認を待ってからpushする。gitleaksはバイナリの中身を検査しない。空のv2だった個人repositoryの正本6つは削除した。portfolioとdotfilesの正本は、残す情報をdocs/notesとpersonal-contextへ移してから削除する。clapboard・sukikijiは稼働していないため、v2のまま残している。個々の記録の正しさとバックアップの実在は検証していない。
 
 ## 10. 一次資料
 
@@ -191,7 +181,5 @@ v4の規則・初期化処理・スキルは2026-11-11にswitchで配布した�
 - [配布モジュール](default.nix)
 - [Pi配布モジュール](../pi-coding-agent/default.nix)
 - [スキル配布モジュール](../codex-skills/default.nix)
-- [旧Vault定期処理の廃止記録](files/codex/automations/README.md)
-- [旧MCPランタイムの同期処理](files/sync-vault-context-runtime)
 
 このMarkdownだけを渡した場合も、本文のパス・構造・運用説明から全体像を把握できる。実装や最新の規則を変更する場合は、元のリポジトリにある一次資料を確認する。

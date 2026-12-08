@@ -1,8 +1,0 @@
-# Non-secret fragment only. Codex owns ~/.codex/config.toml.
-
-[mcp_servers."vault-context"]
-command = "/Users/tener/.codex/mcp/vault-context-mcp/bin/vault-context-server"
-
-[mcp_servers."vault-context".env]
-VAULT_CONTEXT_ROOT = "/Users/tener/obsidian"
-VAULT_CONTEXT_INDEX = "/Users/tener/obsidian/.vault-context/index.sqlite"

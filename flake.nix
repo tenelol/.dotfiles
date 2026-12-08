@@ -47,9 +47,6 @@
     # The lock records the release URL; `nix flake update rex` moves it on.
     rex.url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
     rex.inputs.nixpkgs.follows = "nixpkgs";
-
-    vault-context.url = "git+ssh://git@github.com/tenelol/vault-context.git";
-    vault-context.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs =
