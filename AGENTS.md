@@ -46,7 +46,6 @@
 - README changes should describe the actual personal workflow used in this repo.
 - Mention `denix` and `nh` explicitly when explaining structure or operational commands.
 - Keep README as the entry point. Working records go to this repository's folder in dev-context through the `context` link, following the dev context protocol; copy what another machine needs into `docs/` when it is needed. `docs/` holds formal, committed documentation, one file per topic directly under `docs/`: what is needed on another machine and still holds now, such as constraints, procedures, pitfalls, machine-specific state, and open decisions, with the reason when it guides future changes. Do not keep chronological history, investigation logs, or routine verification records there; point to the relevant commit hash instead, since `git log` is the history. Verified documentation changes may be committed and pushed without separate owner approval.
-- The legacy v3 store at `.git/project-context/` was migrated into dev-context on 2026-12-08. Keep it read-only and add nothing to it.
 - Give each topic one authoritative location. Link to code for package lists, versions, and validation commands instead of copying them into narrative reports.
 - When organizing documentation, prune obsolete and repeated text, preserve needed context before removing its old location, and check references. Preserve unrelated work in progress.
 - Do not rewrite the repo as a generic public template unless the user asks for that.

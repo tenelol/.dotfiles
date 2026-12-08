@@ -20,7 +20,7 @@
 ~/sensitive-materials/<project名>/  gitの外に置く機微な資料（個人情報・契約条件や金額・認証情報・顧客の実データを含むもの）
 ```
 
-- project名はGit projectならoriginのrepository名（先頭の `.` は除く。このdotfilesは `dotfiles`）、非Git projectはユーザーが決める。旧project contextから移したprojectは、旧backup repository名から `-context` を除いた名前。
+- project名はGit projectならoriginのrepository名（先頭の `.` は除く。このdotfilesは `dotfiles`）、非Git projectはユーザーが決める。
 - notesの記録の種類は `## 決定`・`## 理由`・`## 手順`・`## リスク`・`## 未決` の5つの見出しで表す。`rg '^## 未決' ~/projects/dev-context` で全projectを横断できる。
 - ホスト間の共有は `tenelol/dev-context` へのpush・pullで行う。各ホストで `dev-context-init <project root>` を実行すると、clone/pull、`core.hooksPath` の設定、projectフォルダの作成、入口リンクとexcludeの設定を行う。
 - `tenelol-life` の個人プロフィールは対象外で、同repositoryの `profile/README.md` に従う。
@@ -38,16 +38,11 @@
 | `.agents/skills/dev-context-init/SKILL.md` | `~/.agents/skills/dev-context-init/`（`modules/codex-skills` が配布） |
 | `modules/vault-context/default.nix` | 上記の配布と、pre-pushフック用のgitleaks |
 
-配布先のファイルを直接編集せず、管理元を変更する。`vault-context` というモジュール名は旧Obsidian Vault連携の名残で、旧Vault用のMCP・CLIは削除済み。
+配布先のファイルを直接編集せず、管理元を変更する。`vault-context` というモジュール名は旧Obsidian Vault連携の名残。
 
-## 3. 旧project contextからの移行
+## 3. 旧構造
 
-2026-12-08に、業務10件（tokiwa、executive-club、2026-ict-summer-ict-e-source、tokyo-opendata、iniad_moocs_ios、Play-Motion、form-sales-system、yadori、overseassales-dev、kia）と個人4件（dotfiles、portfolio、clapboard、sukikiji）の正本をdev-contextへ移した。同日に `tenelol/work-context` から `tenelol/dev-context` へ改名し、`~/work-private` は `~/sensitive-materials` へ改名した。
-
-- `canonical/user/` と `canonical/sources/internal/` は `sources/` へ、`ai_output/<分類>/` は `notes/` へ移した（v3のHTMLはMarkdownへ変換）。`INDEX.md`・`status`・`status_note`・`promoted_to` は廃止し、`status_note` は本文末尾に残した。
-- 旧正本でgitから除外していた資料のうち、仕様書・設計書・QA表などは `sources/` に入れ、担当者の連絡先・身分証の画像・提案や見積もりの資料などは `~/sensitive-materials/<project名>/` に残した（macbookだけ）。
-- 旧正本（Git common-dirの `project-context/`、非Git projectの `context.old-v4/`）と旧backup repository（`tenelol/<project名>-context`）は削除もarchiveもしていない。読み取りだけにし、問題がなければ所有者が片付ける。
-- 他のホストでは、projectで `dev-context-init` を実行すると、旧正本や改名前の場所を指すリンクが新しい場所へ張り替わる。
+旧project context（各repositoryの `.git/project-context/`、非Gitの `context.old-v4/`、backup repository `tenelol/<project名>-context`）とObsidian Vault連携（`tenelol/vault-context` とその検索インデックス）は、dev-contextへ移したうえで削除した。消したものは macbook の `~/archive/2026-12-08-context-cleanup.tar.zst` にまとめてある。Vault本体（`~/obsidian`）は連携とは別で、記録の保存先としては使わない。
 
 ## 4. 他の人・端末へ引き継ぐ場合
 

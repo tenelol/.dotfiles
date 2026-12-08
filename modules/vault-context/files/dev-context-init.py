@@ -10,9 +10,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-OLD_DIR_NAME = "context.old-v4"
-
-
 class InitError(Exception):
     pass
 
@@ -56,26 +53,13 @@ def repo_name(url: str) -> str:
     return re.sub(r"\.git$", "", url.rstrip("/").rsplit("/", 1)[-1].rsplit(":", 1)[-1]).lstrip(".")
 
 
-def old_store(root: Path, common: Path | None) -> Path | None:
-    candidates = [common / "project-context"] if common else [root / "context", root / OLD_DIR_NAME]
-    for path in candidates:
-        if path.is_dir() and not path.is_symlink():
-            return path
-    return None
-
-
 def case_name(root: Path, common: Path | None, repo: Path, explicit: str | None) -> str:
     if explicit:
         name = explicit
     else:
         link = root / "context"
-        store = old_store(root, common)
-        store_origin = git("remote", "get-url", "origin", cwd=store, check=False) if store and (store / ".git").exists() else None
-        # Links made before the rename point into ~/projects/work-context.
-        if link.is_symlink() and Path(os.readlink(link)).parent in (repo, repo.parent / "work-context"):
+        if link.is_symlink() and Path(os.readlink(link)).parent == repo:
             name = Path(os.readlink(link)).name
-        elif store_origin and store_origin.returncode == 0 and repo_name(store_origin.stdout.strip()).endswith("-context"):
-            name = repo_name(store_origin.stdout.strip())[: -len("-context")]
         elif common and (origin := git("remote", "get-url", "origin", cwd=root, check=False)).returncode == 0:
             name = repo_name(origin.stdout.strip())
         else:
@@ -85,20 +69,14 @@ def case_name(root: Path, common: Path | None, repo: Path, explicit: str | None)
     return name
 
 
-def link_context(root: Path, common: Path | None, target: Path) -> str:
+def link_context(root: Path, target: Path) -> str:
     link = root / "context"
     if link.is_symlink():
         if Path(os.readlink(link)) == target:
             return "kept"
-        link.unlink()  # only the link; the old store it pointed to stays
+        link.unlink()  # only the link; whatever it pointed to stays
     elif link.exists():
-        # A non-Git project kept its v4 store at context/; keep it beside the new link.
-        looks_like_store = (link / "INDEX.md").exists() or (link / "canonical").is_dir()
-        if common or not link.is_dir() or not looks_like_store:
-            raise InitError(f"{link} is not a symlink or an old context store; move it yourself")
-        if (root / OLD_DIR_NAME).exists():
-            raise InitError(f"{root / OLD_DIR_NAME} already exists")
-        link.rename(root / OLD_DIR_NAME)
+        raise InitError(f"{link} exists and is not a symlink; move it yourself")
     link.symlink_to(target, target_is_directory=True)
     return "linked"
 
@@ -130,7 +108,7 @@ def main() -> int:
         target = repo / name
         for sub in ("sources", "notes"):
             (target / sub).mkdir(parents=True, exist_ok=True)
-        state = link_context(root, common, target)
+        state = link_context(root, target)
         if common:
             exclude_context(common)
     except InitError as error:

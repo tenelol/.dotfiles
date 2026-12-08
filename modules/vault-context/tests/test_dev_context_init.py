@@ -67,40 +67,12 @@ class DevContextInitTest(unittest.TestCase):
         self.assertTrue((self.repo / "new.md").exists())
         self.assertEqual((root / ".git/info/exclude").read_text().count("/context"), 1)
 
-    def test_relinks_old_store_and_names_case_after_backup(self) -> None:
-        root = self.git_project("proj", "git@github.com:acme/shop-app.git")
-        store = root / ".git/project-context"
-        store.mkdir()
-        (store / "INDEX.md").write_text("old\n")
-        git("init", "-q", cwd=store)
-        git("remote", "add", "origin", "git@github.com:tenelol/shop-context.git", cwd=store)
-        (root / "context").symlink_to(store)
-        result = self.run_init(root)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(Path(os.readlink(root / "context")), self.repo / "shop")
-        self.assertTrue((store / "INDEX.md").exists())
-
-    def test_moves_non_git_store_aside(self) -> None:
-        root = self.tmp / "client"
-        store = root / "context"
-        (store / "canonical").mkdir(parents=True)
-        git("init", "-q", cwd=store)
-        git("remote", "add", "origin", "git@github.com:tenelol/client-work-context.git", cwd=store)
-        result = self.run_init(root)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertTrue((root / "context.old-v4/canonical").is_dir())
-        self.assertEqual(Path(os.readlink(root / "context")), self.repo / "client-work")
-        self.assertEqual(self.run_init(root).returncode, 0)
-
-    def test_relinks_pre_rename_link_and_strips_leading_dot(self) -> None:
+    def test_replaces_stale_link_and_strips_leading_dot(self) -> None:
         root = self.git_project("dots", "git@github.com:me/.dotfiles.git")
-        (root / "context").symlink_to(self.tmp / "home/projects/work-context/old-name")
+        (root / "context").symlink_to(self.tmp / "gone")
         result = self.run_init(root)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(Path(os.readlink(root / "context")), self.repo / "old-name")
-        other = self.git_project("dots2", "git@github.com:me/.dotfiles.git")
-        self.assertEqual(self.run_init(other).returncode, 0)
-        self.assertEqual(Path(os.readlink(other / "context")), self.repo / "dotfiles")
+        self.assertEqual(Path(os.readlink(root / "context")), self.repo / "dotfiles")
 
     def test_non_git_project_needs_a_name(self) -> None:
         root = self.tmp / "loose"
@@ -117,14 +89,6 @@ class DevContextInitTest(unittest.TestCase):
         result = self.run_init(root)
         self.assertEqual(result.returncode, 1)
         self.assertTrue((root / "context/mine.txt").exists())
-
-    def test_refuses_existing_old_store_name(self) -> None:
-        root = self.tmp / "client"
-        (root / "context/canonical").mkdir(parents=True)
-        (root / "context.old-v4").mkdir()
-        result = self.run_init(root, "--name", "client")
-        self.assertEqual(result.returncode, 1)
-        self.assertTrue((root / "context/canonical").is_dir())
 
     def test_refuses_foreign_checkout_at_repo_path(self) -> None:
         root = self.git_project("proj", "git@github.com:acme/shop-app.git")

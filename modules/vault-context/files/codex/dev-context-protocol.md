@@ -7,7 +7,7 @@ projectの記録の保存・初期化・docsへの移動が必要なときだけ
 - 対象は、個人開発・業務案件を問わず作業するGit repositoryと、ユーザーがprojectとして指定した非Gitのフォルダ。`tenelol-life`（`profile/` の規則に従う）と `dev-context` 自身は対象外。
 - 保存先はprivate repository `tenelol/dev-context` の1つだけ。各ホストでは`~/projects/dev-context`にcloneし、projectごとのフォルダ`<project名>/`に分ける。project名はGit projectならoriginのrepository名（先頭の`.`は除く）、非Git projectはユーザーが決める。
 - projectの入口はproject rootの`context`シンボリックリンク（`~/projects/dev-context/<project名>/`を指す。Gitのローカルexcludeに`/context`）。
-- 入口がない、または旧正本・改名前の`~/projects/work-context`を指しているときは、ユーザーに確認せず`dev-context-init <project root>`を実行する。dev-contextのclone/pull、projectフォルダの作成、リンクとexclude、`core.hooksPath`の設定を行う。project名を導けなければ`--name`を付ける。旧正本は消さない。
+- 入口がない、またはリンク先が存在しないときは、ユーザーに確認せず`dev-context-init <project root>`を実行する。dev-contextのclone/pull、projectフォルダの作成、リンクとexclude、`core.hooksPath`の設定を行う。project名を導けなければ`--name`を付ける。
 
 ## projectフォルダ
 
@@ -55,7 +55,3 @@ projectの記録の保存・初期化・docsへの移動が必要なときだけ
 
 - 個人repository（originのownerが本人（GitHubの`tenelol`））の`docs/`は、検証したうえでcommit・pushしてよい。
 - それ以外のrepositoryでは、ユーザーの承認を得て`docs/`等へ写す。commit・pushはユーザーが行う。
-
-## 旧構造
-
-旧正本（Git common-dirの`project-context/`、非Git projectの`context.old-v4/`）と旧backup repository（`tenelol/<project名>-context`）は2026-12-08にdev-contextへ移行済みで、読み取りだけにする。旧Obsidian Vault（`~/obsidian`。macbookだけ）は過去情報が必要なときだけ`rg`で直接検索する。

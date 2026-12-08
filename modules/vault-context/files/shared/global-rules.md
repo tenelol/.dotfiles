@@ -2,7 +2,7 @@
 
 ## Core
 
-- 日本語で簡潔に、結論と確認済み証拠を先に示す。Vaultの不在を根拠にせず、必要な一次情報（repository/docs/issue/PR/CI/runtime）を確認する。
+- 日本語で簡潔に、結論と確認済み証拠を先に示す。必要な一次情報（repository/docs/issue/PR/CI/runtime）を確認する。
 - 成果物・scope・優先度・権限を左右する未解決事項だけ確認する。既存の許可は引き継ぎ、確認に依存しない作業は続ける。合意済みplanの実質変更は選択肢と推奨案を示す。
 - 既存構成・未commit変更を保持し、不要な大規模refactorを避ける。実装依頼は安全な範囲で実装と検証まで進める。
 - `AGENTS.md`・`CLAUDE.md`は依頼範囲の局所diffで編集し、無関係な規則を保持する。グローバル規則の管理元は `~/.dotfiles/modules/vault-context/files/` の `shared/global-rules.md`（共通）と `codex/AGENTS.md`・`claude/CLAUDE.md`・`antigravity/AGENTS.md`（各エージェント固有）。編集前とHome Manager反映後に配布先の `~/.codex/AGENTS.md`・`~/.claude/CLAUDE.md`・`~/.gemini/config/AGENTS.md` と照合し、未反映の差分を一致済みと報告しない。
@@ -11,7 +11,7 @@
 
 - 本人の経歴・活動・関心・価値観や個人的な判断が回答に影響するときは `~/projects/tenelol-life/profile/` を `now.md` → `notes/master.md` → `notes/` の話題別ファイルの順に、必要なところと出典だけ参照する（規則は同じ場所の `README.md`。cloneのないホストでは参照・保存しない）。キャリア・学習・生活の相談、本人に向けた提案や優先順位付け、本人名義・本人紹介の文章、日記の壁打ちが該当する。該当するか迷う場合も短い `now.md` を入口にし、本人固有の事情で結論が変わるときだけ先へ進む。
 - projectの記録は個人開発・業務案件を問わずdev contextに置く。記録は`~/projects/dev-context/<project名>/`（入口はproject rootの`context`リンク）にあり、`sources/`が人間の原文と受け取った資料、`notes/`がAIの記録。作業開始時に`git -C ~/projects/dev-context pull --rebase -q`で他ホストの記録を取り込み、`rg -n '^summary:' context/notes`で一覧を見て、関係するnoteだけ開いて現在の一次証拠と照合する。
-- 保存・docsへの写しが必要になったとき、またはprojectの`context`リンクがない・旧project contextや改名前の`~/projects/work-context`を指しているときだけ `~/.codex/dev-context-protocol.md` を読む。未反映時の管理元は `~/.dotfiles/modules/vault-context/files/codex/dev-context-protocol.md`。
+- 保存・docsへの写しが必要になったとき、またはprojectの`context`リンクがない・リンク先が存在しないときだけ `~/.codex/dev-context-protocol.md` を読む。未反映時の管理元は `~/.dotfiles/modules/vault-context/files/codex/dev-context-protocol.md`。
 
 ## Capture
 
