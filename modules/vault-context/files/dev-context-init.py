@@ -34,11 +34,13 @@ def ensure_repo(repo: Path) -> None:
         result = subprocess.run(command, capture_output=True, text=True)
         if result.returncode != 0:
             raise InitError(f"clone failed: {result.stderr.strip()}")
-    elif git("rev-parse", "-q", "--verify", "@{u}", cwd=repo, check=False).returncode == 0:
-        result = git("pull", "--rebase", "-q", cwd=repo, check=False)
-        if result.returncode != 0:
-            raise InitError(f"pull --rebase failed in {repo}: {result.stderr.strip()}")
     git("config", "core.hooksPath", ".githooks", cwd=repo)
+    # Sessions share this working tree; another session's unsaved notes must not block a pull.
+    git("config", "rebase.autoStash", "true", cwd=repo)
+    if git("rev-parse", "-q", "--verify", "@{u}", cwd=repo, check=False).returncode == 0:
+        result = git("pull", "--rebase", "--autostash", "-q", cwd=repo, check=False)
+        if result.returncode != 0:
+            raise InitError(f"pull --rebase --autostash failed in {repo}: {result.stderr.strip()}")
 
 
 def git_common_dir(root: Path) -> Path | None:

@@ -34,7 +34,7 @@
 
 ## Dev context
 
-- プロジェクトの記録は個人開発・業務案件を問わずdev contextに置く。記録は `~/projects/dev-context/<プロジェクト名>/`（入口はプロジェクトrootの `context` リンク）にあり、`sources/` が人間の原文と受け取った資料、`notes/` がAIの記録。作業開始時に `git -C ~/projects/dev-context pull --rebase -q` で他ホストの記録を取り込み、`rg -n '^summary:' context/notes` で一覧を見て、関係するnoteだけ開く。`docs/` には必要なときに整えて写す。
+- プロジェクトの記録は個人開発・業務案件を問わずdev contextに置く。記録は `~/projects/dev-context/<プロジェクト名>/`（入口はプロジェクトrootの `context` リンク）にあり、`sources/` が人間の原文と受け取った資料、`notes/` がAIの記録。作業開始時に `git -C ~/projects/dev-context pull --rebase --autostash -q` で他ホストの記録を取り込み、`rg -n '^summary:' context/notes` で一覧を見て、関係するnoteだけ開く。`docs/` には必要なときに整えて写す。
 - 保存・docsへの写しが必要なとき、またはプロジェクトの `context` リンクがない・リンク先が存在しないときだけ `~/.pi/agent/dev-context-protocol.md` を読む。
 - 最終回答前に一度、後から再構成しにくく今後に影響する決定・ユーザーの発言・知見があるか確認する。共有プロトコルに従い、有用で重複していない情報だけを保存してpushする。
 - ユーザーの原文・原資料と、AIが生成した分析を分離する。検証や人間の承認によって、誰が作った情報かは変わらない。秘密情報・不要な個人情報・会話全文・生のツール出力・日常的なログは保存しない。

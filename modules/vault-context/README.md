@@ -22,7 +22,7 @@
 
 - project名はGit projectならoriginのrepository名（先頭の `.` は除く。このdotfilesは `dotfiles`）、非Git projectはユーザーが決める。
 - notesの記録の種類は `## 決定`・`## 理由`・`## 手順`・`## リスク`・`## 未決` の5つの見出しで表す。`rg '^## 未決' ~/projects/dev-context` で全projectを横断できる。
-- ホスト間の共有は `tenelol/dev-context` へのpush・pullで行う。各ホストで `dev-context-init <project root>` を実行すると、clone/pull、`core.hooksPath` の設定、projectフォルダの作成、入口リンクとexcludeの設定を行う。
+- ホスト間の共有は `tenelol/dev-context` へのpush・pullで行う。各ホストの作業ツリーはそのホストの全セッションで共有するため、pullは `--autostash` 付きで行い、commitは自分のprojectのパスに限る（手順はprotocol）。各ホストで `dev-context-init <project root>` を実行すると、clone/pull、`core.hooksPath` と `rebase.autoStash` の設定、projectフォルダの作成、入口リンクとexcludeの設定を行う。
 - `tenelol-life` の個人プロフィールは対象外で、同repositoryの `profile/README.md` に従う。
 
 ## 2. 管理元と配布先

@@ -67,6 +67,29 @@ class DevContextInitTest(unittest.TestCase):
         self.assertTrue((self.repo / "new.md").exists())
         self.assertEqual((root / ".git/info/exclude").read_text().count("/context"), 1)
 
+    def test_pull_keeps_other_projects_unsaved_changes(self) -> None:
+        (self.seed / "other/notes").mkdir(parents=True)
+        (self.seed / "other/notes/a.md").write_text("committed\n")
+        git("add", "-A", cwd=self.seed)
+        git("commit", "-q", "-m", "other", cwd=self.seed)
+        git("push", "-q", "origin", "HEAD:main", cwd=self.seed)
+        root = self.git_project("proj", "git@github.com:acme/shop-app.git")
+        self.assertEqual(self.run_init(root).returncode, 0)
+        self.assertEqual(git("config", "rebase.autoStash", cwd=self.repo).strip(), "true")
+        # Another session is midway through editing a note of a different project.
+        (self.repo / "other/notes/a.md").write_text("unsaved edit\n")
+        (self.repo / "other/notes/b.md").write_text("new note\n")
+        (self.seed / "new.md").write_text("x\n")
+        git("add", "-A", cwd=self.seed)
+        git("commit", "-q", "-m", "more", cwd=self.seed)
+        git("push", "-q", "origin", "HEAD:main", cwd=self.seed)
+        result = self.run_init(root)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue((self.repo / "new.md").exists())
+        self.assertEqual((self.repo / "other/notes/a.md").read_text(), "unsaved edit\n")
+        self.assertEqual((self.repo / "other/notes/b.md").read_text(), "new note\n")
+        self.assertEqual(git("stash", "list", cwd=self.repo), "")
+
     def test_replaces_stale_link_and_strips_leading_dot(self) -> None:
         root = self.git_project("dots", "git@github.com:me/.dotfiles.git")
         (root / "context").symlink_to(self.tmp / "gone")

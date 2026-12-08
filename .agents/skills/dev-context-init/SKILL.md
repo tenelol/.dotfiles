@@ -11,7 +11,7 @@ projectの入口`context`を、`~/projects/dev-context/<project名>/`へのリ�
 dev-context-init "/absolute/project/root"
 ```
 
-- dev-contextがなければ`tenelol/dev-context`をcloneし、あれば`pull --rebase`する。`core.hooksPath`を`.githooks`にし、pushのたびにgitleaksが動くようにする。
+- dev-contextがなければ`tenelol/dev-context`をcloneし、あれば`pull --rebase --autostash`する。作業ツリーは同じホストの全セッションで共有しているため、他のセッションの未commitの変更があってもpullが止まらないよう`rebase.autoStash`を`true`にする。`core.hooksPath`を`.githooks`にし、pushのたびにgitleaksが動くようにする。
 - project名は、既存のリンク先、Git projectのoriginのrepository名（先頭の`.`は除く）の順に決める。非Git projectで導けなければ、ユーザーに確認した名前を`--name`で渡す。
 - projectフォルダの`sources/`と`notes/`を作り、`context`リンクとGitのローカルexclude（`/context`）を設定する。
 - 既存のリンクは張り替えるだけで、リンク先は消さない。

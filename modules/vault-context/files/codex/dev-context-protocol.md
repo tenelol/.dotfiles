@@ -35,7 +35,7 @@ projectの記録の保存・初期化・docsへの移動が必要なときだけ
 
 ## 読み方
 
-1. 作業開始時に`git -C ~/projects/dev-context pull --rebase -q`で他ホストの記録を取り込む。失敗したら原因を報告し、ローカルの記録で続ける。
+1. 作業開始時に`git -C ~/projects/dev-context pull --rebase --autostash -q`で他ホストの記録を取り込む。作業ツリーは同じホストの全セッションで共有しているため、他のセッションの未commitの変更があっても止まらないよう`--autostash`を付ける。失敗したら原因を報告し、ローカルの記録で続ける。
 2. `rg -n '^summary:' ~/projects/dev-context/<project名>/notes`で一覧を見て、関係するnoteだけ開く。noteは`sources`の原文と現在の一次情報で確認し、noteだけを一次情報として扱わない。
 3. 足りないときだけ`sources/`を`rg`で検索する。
 
@@ -45,9 +45,14 @@ projectの記録の保存・初期化・docsへの移動が必要なときだけ
 
 保存したら次を行う。
 
-1. `git -C ~/projects/dev-context add <project名> && git -C ~/projects/dev-context commit -m '<project名>: <内容>'`
-2. `git -C ~/projects/dev-context pull --rebase`。衝突したら`git rebase --abort`で戻して報告する。
+1. `git -C ~/projects/dev-context add -- <project名> && git -C ~/projects/dev-context commit -m '<project名>: <内容>' -- <project名>`。他のセッションがaddした別projectの変更を混ぜないよう、addもcommitも自分の`<project名>`に限る。
+2. `git -C ~/projects/dev-context pull --rebase --autostash -q`。rebaseで衝突したら`git rebase --abort`で戻して報告する。
 3. `git -C ~/projects/dev-context push`。pre-pushフックがgitleaksでsecretを検査する。検出されたらpushせず、該当箇所を直して報告する。
+
+失敗したときは次のとおりにする。
+
+- pushがnon-fast-forwardで拒否されたら、手順2の`pull --rebase --autostash`をしてから1回だけpushし直す。それでも失敗したら報告する。
+- autostashを戻すときに衝突したら（`Applying autostash resulted in conflicts`）、解決のために変更を捨てたり`git stash drop`・`git checkout`・`git reset`をしたりせず、そのまま止めて報告する。他のセッションの変更はstashに残っている。
 
 ## docsへの写し
 
