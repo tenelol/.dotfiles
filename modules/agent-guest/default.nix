@@ -8,6 +8,10 @@
   ...
 }:
 let
+  agentToolPkgs = import inputs.nixpkgs-agent-tools {
+    system = pkgs.stdenv.hostPlatform.system;
+    config.allowUnfree = true;
+  };
   computerUse = pkgs.callPackage ../../packages/computer-use-linux.nix { };
   displayEnv = {
     DISPLAY = ":99";
@@ -153,9 +157,13 @@ delib.module {
     xdg.configFile."distrobox/distrobox.conf".text = ''
       container_image_default="docker.io/library/debian:13"
     '';
-    programs.codex.enable = true;
+    programs.codex = {
+      enable = true;
+      package = agentToolPkgs.codex;
+    };
     programs.claude-code = {
       enable = true;
+      package = agentToolPkgs.claude-code;
       mcpServers.chrome-devtools = {
         command = "npx";
         args = mcpArgs;

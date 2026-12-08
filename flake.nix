@@ -47,6 +47,10 @@
     # The lock records the release URL; `nix flake update rex` moves it on.
     rex.url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
     rex.inputs.nixpkgs.follows = "nixpkgs";
+
+    # Separate nixpkgs channel for agent-guest coding CLIs (claude-code, codex)
+    # so they can track OSC 7501 support without bumping the main nixpkgs input.
+    nixpkgs-agent-tools.url = "github:NixOS/nixpkgs/nixos-unstable";
   };
 
   outputs =
