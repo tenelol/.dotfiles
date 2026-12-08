@@ -157,6 +157,8 @@ delib.module {
     xdg.configFile."distrobox/distrobox.conf".text = ''
       container_image_default="docker.io/library/debian:13"
     '';
+    # The VMs have no SSH key for GitHub; push over HTTPS with gh's login.
+    programs.git.settings.credential."https://github.com".helper = "!${lib.getExe pkgs.gh} auth git-credential";
     programs.codex = {
       enable = true;
       package = agentToolPkgs.codex;
