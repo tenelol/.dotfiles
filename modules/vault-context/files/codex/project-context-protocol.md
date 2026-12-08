@@ -41,7 +41,7 @@ initがv3以前のHTML記録、移動先の衝突、symlinkなどで停止した
 
 再構成しにくく将来の判断に効く情報がある場合に、INDEXで既存記録との重複を確認し、由来に応じて保存する。repositoryから容易に再構成できる情報やroutine logを蓄積しない。ユーザーが保存対象・範囲を明示した場合はその指定を優先する。
 
-プロジェクトをまたいで再利用できる本人の価値判断・選好・判断基準は `~/Documents/personal-context/README.md` の更新手順に従って保存し、project contextにはそのproject固有の適用理由・制約を残す。同じ原文は複製せず、正本を参照する。
+プロジェクトをまたいで再利用できる本人の価値判断・選好・判断基準は `~/projects/tenelol-life/profile/README.md` の更新手順に従って保存し、project contextにはそのproject固有の適用理由・制約を残す。同じ原文は複製せず、正本を参照する。
 
 | 保存先 | 内容 |
 | --- | --- |
