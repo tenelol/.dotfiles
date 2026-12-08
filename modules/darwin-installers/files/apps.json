@@ -156,16 +156,6 @@
     "teamId": "V9WTTPBFK9"
   },
   {
-    "name": "obsidian",
-    "app": "Obsidian",
-    "bundleId": "md.obsidian",
-    "teamId": "6JSW4SJWN9",
-    "cli": {
-      "obsidian": "Obsidian.app/Contents/MacOS/obsidian-cli"
-    },
-    "fullDesktop": true
-  },
-  {
     "name": "palmier-pro",
     "app": "PalmierPro",
     "bundleId": "io.palmier.pro",

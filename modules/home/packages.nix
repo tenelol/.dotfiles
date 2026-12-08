@@ -99,7 +99,6 @@ let
 
   linuxFullDesktopPackages = with pkgs; [
     sqlitebrowser
-    obsidian
     slack
     libreoffice-stable
   ];
