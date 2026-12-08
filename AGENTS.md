@@ -33,6 +33,7 @@
 - Colocate artifact tests under the owning feature's `tests/` directory. Reserve `.codex/tests/` for Codex configuration and skill tests.
 - `denix` recursively auto-discovers `.nix` files in `hosts/`, `modules/`, and `rices/`, so every `.nix` file there must be a denix module or an explicitly excluded generated hardware module.
 - Do not manually import local denix modules. Keep `imports` for external Nix modules, generated hardware modules, and deliberate reusable-module boundaries.
+- Do not hardcode absolute home paths such as `/Users/tener`; hosts differ in OS and user (`agent` on the agent VMs). Use `~`, `$HOME`, `homeDir` or `config.home.homeDirectory`.
 - Keep single-consumer feature behavior in its owning denix module. Put explicitly imported package and runtime value generation in `packages/`; `modules/` remains reserved for valid denix modules.
 
 ## Host inventory
