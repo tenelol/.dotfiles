@@ -107,7 +107,7 @@ rg --hidden --no-ignore -n -i --glob '*.md' --glob '!README.md' \
 
 ## 5. 管理元と配布先
 
-以下の管理元は、このdotfilesのルートからの相対パス。構成は `denix` モジュールで定義し、システム構成に統合されたHome Managerで配布する。関連モジュールは現在 `macbook` のDarwin環境を対象にしている。
+以下の管理元は、このdotfilesのルートからの相対パス。構成は `denix` モジュールで定義し、システム構成に統合されたHome Managerで配布する。Pi向けの配布は `macbook` だけ、それ以外はデスクトップ（`macbook`・`nvidia-desktop`）とagent VM（`agent-main`・`agent-sub`）を対象にしている。
 
 | 管理元 | 配布先・役割 |
 | --- | --- |

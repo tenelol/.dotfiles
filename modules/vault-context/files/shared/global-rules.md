@@ -9,7 +9,7 @@
 
 ## Project router
 
-- 本人の経歴・活動・関心・価値観や個人的な判断が回答に影響するときは `~/Documents/personal-context/README.md` を読み、必要なmaster・雑多コンテキストと出典だけ参照する。キャリア・学習・生活の相談、本人に向けた提案や優先順位付け、本人名義・本人紹介の文章、日記の壁打ちが該当する。該当するか迷う場合も短いREADMEを入口にし、本人固有の事情で結論が変わるときだけ参照先へ進む。
+- 本人の経歴・活動・関心・価値観や個人的な判断が回答に影響するときは `~/Documents/personal-context/README.md`（macbookのみ。ないホストでは参照・保存しない）を読み、必要なmaster・雑多コンテキストと出典だけ参照する。キャリア・学習・生活の相談、本人に向けた提案や優先順位付け、本人名義・本人紹介の文章、日記の壁打ちが該当する。該当するか迷う場合も短いREADMEを入口にし、本人固有の事情で結論が変わるときだけ参照先へ進む。
 - project contextは業務repository（originのownerが本人（GitHubの`tenelol`）以外のprivate repository）で使う。運用の判定は正本（Git common-dirの`project-context/`または非Git projectの`context/`）に`INDEX.md`があるかどうかで行う。ある場合は作業開始時に、正本のrepositoryにupstreamがあれば`git -C <context-root> pull --rebase -q`で他ホストの記録を取り込み、`INDEX.md`だけを読み、本文は関係する記録だけ開いて現在の一次証拠と照合する。ない場合はproject contextを使わず、メモは`docs/`に書く。
 - 保存・docsへの移動・修復が必要になったとき、または`INDEX.md`のない業務repositoryで作業を始めるときだけ `~/.codex/project-context-protocol.md` を読む。未反映時の管理元は `~/.dotfiles/modules/vault-context/files/codex/project-context-protocol.md`。
 
@@ -26,7 +26,7 @@
 
 ## Browser
 
-- ページの閲覧・操作・フォーム入力・スクリーンショット・抽出・Webアプリ確認などブラウザーを使う作業は、`phi-browser`スキルでPhi Browserを使う。組み込みブラウザー・Claude in Chrome・Playwright等は、ユーザーが名指ししたときか、Phiに接続できずユーザーが代替を了承したときだけ使う。
+- ページの閲覧・操作・フォーム入力・スクリーンショット・抽出・Webアプリ確認などブラウザーを使う作業は、`phi-browser`スキルでPhi Browserを使う。組み込みブラウザー・Claude in Chrome・Playwright等は、ユーザーが名指ししたときか、Phiに接続できずユーザーが代替を了承したときだけ使う。Phiのないホスト（Linux）では、そのホストで設定済みのブラウザーツールを使う。
 
 ## Permission and safety
 

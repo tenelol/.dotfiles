@@ -1,5 +1,6 @@
 {
   delib,
+  host,
   hostTraits,
   lib,
   pkgs,
@@ -44,7 +45,8 @@ in
 delib.module {
   name = "vault-context";
 
-  options = delib.singleEnableOption hostTraits.macbook;
+  # Coding agents run on the desktops and the agent VMs.
+  options = delib.singleEnableOption (hostTraits.desktop || host.agentFeatured);
 
   home.ifEnabled = {
     home.file = {

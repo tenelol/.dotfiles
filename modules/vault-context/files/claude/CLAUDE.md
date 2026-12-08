@@ -7,8 +7,8 @@
 
 ## Nix and dotfiles
 
-- This is an aarch64-darwin macOS environment managed by nix-darwin, denix and integrated Home Manager in `~/.dotfiles`.
-- Read `~/.dotfiles/AGENTS.md` before changing system configuration. Prefer `nh`; use `dotfiles doctor --no-eval` to resolve the active rice-specific target before a requested build or switch.
+- This host is managed by the denix flake in `~/.dotfiles` with integrated Home Manager: nix-darwin on the aarch64-darwin `macbook`, NixOS on the Linux hosts and agent VMs. Run `hostname` when the host matters.
+- Read `~/.dotfiles/AGENTS.md` before changing system configuration. Prefer `nh`; on the macbook, use `dotfiles doctor --no-eval` to resolve the active rice-specific target before a requested build or switch.
 - Use flake-based Nix, `nix develop` or `nix shell` for temporary tools. Manage persistent packages through dotfiles; follow its README for macOS apps.
 - Format Nix with the repository's formatter and follow the surrounding nixpkgs style. Use `lib` helpers where available.
 

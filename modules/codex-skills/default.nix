@@ -1,5 +1,6 @@
 {
   delib,
+  host,
   hostTraits,
   hm,
   inputs,
@@ -82,7 +83,8 @@ in
 delib.module {
   name = "codex-skills";
 
-  options = delib.singleEnableOption hostTraits.desktop;
+  # Coding agents run on the desktops and the agent VMs.
+  options = delib.singleEnableOption (hostTraits.desktop || host.agentFeatured);
 
   home.ifEnabled = {
     home.file = sharedSkillFiles;
