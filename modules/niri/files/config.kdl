@@ -234,6 +234,7 @@ spawn-sh-at-startup "@path@; wl-paste --type text --watch cliphist store"
 spawn-sh-at-startup "@path@; wl-paste --type image --watch cliphist store"
 spawn-sh-at-startup "fcitx5 -d"
 spawn-sh-at-startup "@path@; waybar"
+spawn-sh-at-startup "@path@; exec niri-quake-autohide"
 // Apply the current denix wallpaper through the shared helper script.
 spawn-sh-at-startup "@path@; apply-theme-wallpaper"
 
@@ -325,7 +326,9 @@ layer-rule {
 }
 
 // OmniWM's quake terminal (niri-quake-terminal, Alt+Shift+Return): a floating
-// Ghostty 80% of the screen wide and high, dropped from the top.
+// Ghostty 80% of the screen wide and high, dropped from the top. Unlike the
+// tiled Ghostty it floats over windows, so blur those (xray off) instead of
+// showing the wallpaper.
 window-rule {
     match app-id=r#"^com\.mitchellh\.ghostty\.quake$"#
     open-floating true
@@ -334,6 +337,7 @@ window-rule {
     default-floating-position x=0 y=0 relative-to="top"
     background-effect {
         blur true
+        xray false
     }
 }
 

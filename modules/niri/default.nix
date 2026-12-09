@@ -53,6 +53,7 @@ delib.module {
           }
         )
         [
+          "niri-quake-autohide"
           "niri-quake-terminal"
           "niri-workspace-cycle"
         ];
