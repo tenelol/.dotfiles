@@ -9,3 +9,6 @@ window-decoration = "none"
 keybind = "super+left=text:\x01"
 keybind = "super+right=text:\x05"
 keybind = "super+backspace=text:\x15"
+
+# Ghostty's Linux default maps Ctrl+Enter to fullscreen; pass it to the app.
+keybind = "ctrl+enter=unbind"
