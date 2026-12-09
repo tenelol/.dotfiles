@@ -42,7 +42,7 @@
 
 ## 3. 旧構造
 
-旧project context（各repositoryの `.git/project-context/`、非Gitの `context.old-v4/`、backup repository `tenelol/<project名>-context`）とObsidian Vault連携（`tenelol/vault-context` とその検索インデックス）は、dev-contextへ移したうえで削除した。消したものは macbook の `~/archive/2026-12-08-context-cleanup.tar.zst` にまとめてある。Obsidianの使用もやめ、Vault本体（`~/obsidian`）とアプリは同日に削除した。Vaultとアプリ設定は `~/archive/2026-12-08-obsidian.tar.zst` にある（GitHubの `tenelol/obsidian` は残っている）。
+旧project context（各repositoryの `.git/project-context/`、非Gitの `context.old-v4/`、backup repository `tenelol/<project名>-context`）とObsidian Vault連携（`tenelol/vault-context` とその検索インデックス）は、dev-contextへ移したうえで削除した。消したものは macbook の `~/archive/2026-12-08-context-cleanup.tar.zst` にまとめてある。Obsidianの使用もやめ、Vault本体（`~/obsidian`）とアプリは同日に削除した。GitHubの `tenelol/obsidian` も削除した。Vault（Git履歴を含む）とアプリ設定は `~/archive/2026-12-08-obsidian.tar.zst` にある。
 
 ## 4. 他の人・端末へ引き継ぐ場合
 
