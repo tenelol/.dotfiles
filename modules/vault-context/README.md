@@ -32,11 +32,11 @@
 | 管理元 | 配布先・役割 |
 | --- | --- |
 | `modules/vault-context/files/shared/global-rules.md` | 共通ルール。各エージェント固有部と結合して `~/.codex/AGENTS.md`・`~/.claude/CLAUDE.md`・`~/.gemini/config/AGENTS.md` |
-| `modules/pi-coding-agent/files/AGENTS.md` | `~/.pi/agent/AGENTS.md` |
-| `modules/vault-context/files/codex/dev-context-protocol.md` | `~/.codex/dev-context-protocol.md` と `~/.pi/agent/dev-context-protocol.md` |
+| `modules/pi-coding-agent/files/AGENTS.md` | `~/.pi/agent/AGENTS.md`（`modules/pi-coding-agent` が配布） |
+| `modules/vault-context/files/codex/dev-context-protocol.md` | `~/.codex/dev-context-protocol.md` と `~/.pi/agent/dev-context-protocol.md`（後者は `modules/pi-coding-agent` が配布） |
 | `modules/vault-context/files/dev-context-init.py` | `~/.local/bin/dev-context-init` の実装。テストは `tests/test_dev_context_init.py` で、コマンドのビルド時に実行される |
-| `.agents/skills/dev-context-init/SKILL.md` | `~/.agents/skills/dev-context-init/`（`modules/codex-skills` が配布） |
-| `modules/vault-context/default.nix` | 上記の配布と、pre-pushフック用のgitleaks |
+| `.agents/skills/dev-context-init/SKILL.md` | `~/.agents/skills/dev-context-init/` と、そこへの `~/.claude/skills/`・`~/.gemini/config/skills/` のリンク（`modules/codex-skills` が配布） |
+| `modules/vault-context/default.nix` | それ以外の配布と、pre-pushフック用のgitleaks |
 
 配布先のファイルを直接編集せず、管理元を変更する。`vault-context` というモジュール名は旧Obsidian Vault連携の名残。
 

@@ -15,5 +15,5 @@ dev-context-init "/absolute/project/root"
 - project名は、既存のリンク先、Git projectのoriginのrepository名（先頭の`.`は除く）の順に決める。非Git projectで導けなければ、ユーザーに確認した名前を`--name`で渡す。
 - projectフォルダの`sources/`と`notes/`を作り、`context`リンクとGitのローカルexclude（`/context`）を設定する。
 - 既存のリンクは張り替えるだけで、リンク先は消さない。
-- 停止したら（リンクではない`context`、clone・pullの失敗）、削除・上書きで通さず原因を報告する。
+- 終了コード1で止まったら、削除・上書き・abort・`git stash drop`で通さず、出力をそのまま報告する。
 - 終わったら、出力されたリンク先と`git -C ~/projects/dev-context status -sb`を確認する。

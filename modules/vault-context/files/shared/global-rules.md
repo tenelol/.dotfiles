@@ -10,8 +10,8 @@
 ## Project router
 
 - 本人の経歴・活動・関心・価値観や個人的な判断が回答に影響するときは `~/projects/tenelol-life/profile/` を `now.md` → `notes/master.md` → `notes/` の話題別ファイルの順に、必要なところと出典だけ参照する（規則は同じ場所の `README.md`。cloneのないホストでは参照・保存しない）。キャリア・学習・生活の相談、本人に向けた提案や優先順位付け、本人名義・本人紹介の文章、日記の壁打ちが該当する。該当するか迷う場合も短い `now.md` を入口にし、本人固有の事情で結論が変わるときだけ先へ進む。
-- projectの記録は個人開発・業務案件を問わずdev contextに置く。記録は`~/projects/dev-context/<project名>/`（入口はproject rootの`context`リンク）にあり、`sources/`が人間の原文と受け取った資料、`notes/`がAIの記録。作業開始時に`git -C ~/projects/dev-context pull --rebase --autostash -q`で他ホストの記録を取り込み、`rg -n '^summary:' context/notes`で一覧を見て、関係するnoteだけ開いて現在の一次証拠と照合する。
-- 保存・docsへの写しが必要になったとき、またはprojectの`context`リンクがない・リンク先が存在しないときだけ `~/.codex/dev-context-protocol.md` を読む。未反映時の管理元は `~/.dotfiles/modules/vault-context/files/codex/dev-context-protocol.md`。
+- projectの記録は個人開発・業務案件を問わずdev contextに置く。記録は`~/projects/dev-context/<project名>/`（入口はproject rootの`context`リンク）にあり、`sources/`が人間の原文と受け取った資料、`notes/`がAIの記録。作業開始時に`git -C ~/projects/dev-context pull --rebase --autostash -q`で他ホストの記録を取り込み（autostashの衝突は終了コード0のまま`Applying autostash resulted in conflicts`と出る）、`rg -n '^summary:' context/notes`で一覧を見て、関係するnoteだけ開いて現在の一次証拠と照合する。
+- 保存・docsへの写しが必要になったとき、dev contextのpullが衝突したとき、またはprojectの`context`リンクがない・リンク先が存在しないときだけ `~/.codex/dev-context-protocol.md` を読む。未反映時の管理元は `~/.dotfiles/modules/vault-context/files/codex/dev-context-protocol.md`。
 
 ## Capture
 

@@ -1,13 +1,13 @@
 # Dev context protocol
 
-projectの記録の保存・初期化・docsへの移動が必要なときだけ読む。現在のrepository・docs・issue・PR・CI・runtimeで完結する作業では読まない。
+projectの記録の保存・初期化・docsへの移動が必要なとき、またはdev-contextのpullが衝突したときだけ読む。現在のrepository・docs・issue・PR・CI・runtimeで完結する作業では読まない。
 
 ## 対象と置き場所
 
 - 対象は、個人開発・業務案件を問わず作業するGit repositoryと、ユーザーがprojectとして指定した非Gitのフォルダ。`tenelol-life`（`profile/` の規則に従う）と `dev-context` 自身は対象外。
 - 保存先はprivate repository `tenelol/dev-context` の1つだけ。各ホストでは`~/projects/dev-context`にcloneし、projectごとのフォルダ`<project名>/`に分ける。project名はGit projectならoriginのrepository名（先頭の`.`は除く）、非Git projectはユーザーが決める。
 - projectの入口はproject rootの`context`シンボリックリンク（`~/projects/dev-context/<project名>/`を指す。Gitのローカルexcludeに`/context`）。
-- 入口がない、またはリンク先が存在しないときは、ユーザーに確認せず`dev-context-init <project root>`を実行する。dev-contextのclone/pull、projectフォルダの作成、リンクとexclude、`core.hooksPath`の設定を行う。project名を導けなければ`--name`を付ける。
+- 入口がない、またはリンク先が存在しないときは、ユーザーに確認せず`dev-context-init <project root>`を実行する。dev-contextのclone/pull、projectフォルダの作成、リンクとexclude、`core.hooksPath`と`rebase.autoStash`の設定を行う。project名を導けなければ`--name`を付ける。
 
 ## projectフォルダ
 
@@ -31,11 +31,11 @@ projectの記録の保存・初期化・docsへの移動が必要なときだけ
 
   記録の種類は見出しで表し、`## 決定`・`## 理由`・`## 手順`・`## リスク`・`## 未決`の5つだけを必要なものに使う（`rg '^## 未決' ~/projects/dev-context`で全projectを横断できるようにするため）。検証・承認してもsourcesへ移さない。
 - 個人情報（担当者の連絡先、身分証などの画像を含む）・契約条件や金額・認証情報・顧客の実データを含む資料はdev-contextに入れず、gitの外の`~/sensitive-materials/<project名>/`に置く。notesからは`~/sensitive-materials/<project名>/<file>`で参照する。gitleaksはPDFやOfficeファイルの中身を検査しないため、資料を入れる前に中身を確認する。
-- secret・認証情報・会話全文・システムprompt・raw tool output・routine logは保存しない。
+- dev-contextには、secret・認証情報・会話全文・システムprompt・raw tool output・routine logを保存しない。
 
 ## 読み方
 
-1. 作業開始時に`git -C ~/projects/dev-context pull --rebase --autostash -q`で他ホストの記録を取り込む。作業ツリーは同じホストの全セッションで共有しているため、他のセッションの未commitの変更があっても止まらないよう`--autostash`を付ける。失敗したら原因を報告し、ローカルの記録で続ける。
+1. 作業開始時に`git -C ~/projects/dev-context pull --rebase --autostash -q`で他ホストの記録を取り込む。作業ツリーは同じホストの全セッションで共有しているため、他のセッションの未commitの変更があっても止まらないよう`--autostash`を付ける。衝突したときは「保存」の手順3と失敗時の規則に従う。それ以外の失敗（オフライン・認証など）は原因を報告し、ローカルの記録で続ける。
 2. `rg -n '^summary:' ~/projects/dev-context/<project名>/notes`で一覧を見て、関係するnoteだけ開く。noteは`sources`の原文と現在の一次情報で確認し、noteだけを一次情報として扱わない。
 3. 足りないときだけ`sources/`を`rg`で検索する。
 
@@ -45,13 +45,15 @@ projectの記録の保存・初期化・docsへの移動が必要なときだけ
 
 保存したら次を行う。
 
-1. `git -C ~/projects/dev-context add -- <project名> && git -C ~/projects/dev-context commit -m '<project名>: <内容>' -- <project名>`。他のセッションがaddした別projectの変更を混ぜないよう、addもcommitも自分の`<project名>`に限る。
-2. `git -C ~/projects/dev-context pull --rebase --autostash -q`。rebaseで衝突したら`git rebase --abort`で戻して報告する。
-3. `git -C ~/projects/dev-context push`。pre-pushフックがgitleaksでsecretを検査する。検出されたらpushせず、該当箇所を直して報告する。
+1. `git -C ~/projects/dev-context status`で、ブランチ上にいて、`rebase in progress`も`Unmerged paths`もないことを確かめる。そうでなければ`add`も`commit`もせず、失敗時の規則に従う。
+2. `git -C ~/projects/dev-context add -- <project名> && git -C ~/projects/dev-context commit -m '<project名>: <内容>' -- <project名>`。他のセッションがaddした別projectの変更を混ぜないよう、addもcommitも自分の`<project名>`に限る。
+3. `git -C ~/projects/dev-context pull --rebase --autostash -q`。rebaseで衝突したら`git -C ~/projects/dev-context rebase --abort`で戻して報告する。autostashの適用が衝突しても終了コードは0なので、pushと`&&`でつながず、`git -C ~/projects/dev-context diff --name-only --diff-filter=U`が空であることを確かめてから次へ進む。
+4. `git -C ~/projects/dev-context push`。pre-pushフックがgitleaksでsecretを検査する。検出されたらpushせず、該当箇所を直して報告する。
 
 失敗したときは次のとおりにする。
 
-- pushがnon-fast-forwardで拒否されたら、手順2の`pull --rebase --autostash`をしてから1回だけpushし直す。それでも失敗したら報告する。
+- 保存やpullの前からrebaseの途中や未解決の衝突があれば、他のセッションのものなので、abortも解決もせずに止めて報告する。戻すのは自分のpullで起きたrebaseの衝突だけにする。
+- pushがnon-fast-forwardで拒否されたら、手順3の`pull --rebase --autostash`をしてから1回だけpushし直す。それでも失敗したら報告する。
 - autostashを戻すときに衝突したら（`Applying autostash resulted in conflicts`）、解決のために変更を捨てたり`git stash drop`・`git checkout`・`git reset`をしたりせず、そのまま止めて報告する。他のセッションの変更はstashに残っている。
 
 ## docsへの写し
