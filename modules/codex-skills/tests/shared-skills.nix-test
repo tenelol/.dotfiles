@@ -12,10 +12,19 @@ let
   mkModule = macbook: import ../default.nix {
     inherit lib;
     delib = { module = value: value; singleEnableOption = value: value; };
-    hostTraits = { inherit macbook; desktop = true; };
+    desktopSelection = { niri = !macbook; };
+    host = { agentFeatured = false; };
+    hostTraits = { inherit macbook; desktop = true; linuxDesktop = !macbook; };
     hm.dag.entryAfter = after: text: { inherit after text; };
     inputs.herdr = herdr;
-    pkgs.writeTextDir = path: text: { inherit path text; };
+    pkgs = {
+      agent-browser = "/fixture/agent-browser";
+      callPackage = path: args:
+        assert path == ../../../packages/computer-use-linux.nix;
+        assert args == { };
+        "/fixture/computer-use-linux";
+      writeTextDir = path: text: { inherit path text; };
+    };
   };
   agentFiles = module: ((builtins.head module.home.ifEnabled.imports) {
     config = {
@@ -28,11 +37,13 @@ let
   linuxModule = mkModule false;
   linuxFiles = agentFiles linuxModule;
   shared = module.home.ifEnabled.home.file;
+  linuxShared = linuxModule.home.ifEnabled.home.file;
   repositorySkills = builtins.attrNames (
     lib.filterAttrs (_: type: type == "directory") (builtins.readDir ../../../.agents/skills)
   );
   runtimeSpecificSkills = [ "ask-claude" "council-mode" "pi-subagents" "subagent-model-router" ];
   herdrSkillNames = [ "herdr" "herdr-pre-release-audit" "herdr-throwaway-repro" "herdr-triage" ];
+  linuxDesktopSkillNames = [ "agent-browser" "computer-use-linux" ];
   agentSkillDirs = [ ".claude/skills" ".gemini/config/skills" ];
 in
 assert builtins.all (dir: builtins.all (name:
@@ -53,15 +64,21 @@ assert files.".claude/skills/playwright-cli".source == "/fixture/home/.agents/sk
 assert files.".claude/skills/ponytail-help".source == "/fixture/home/.agents/skills/ponytail-bundle/ponytail-help";
 assert !(files ? ".claude/skills/ponytail-bundle");
 assert !(files ? ".claude/skills/synced");
+assert builtins.all (name: !(shared ? ".agents/skills/${name}")) linuxDesktopSkillNames;
+assert builtins.all (dir:
+  builtins.all (name: !(files ? "${dir}/${name}")) linuxDesktopSkillNames
+) agentSkillDirs;
 assert builtins.all (dir:
   files."${dir}/phi-browser".source == "/Applications/Phi.app/Contents/Resources/phi-browser-skill"
 ) [ ".claude/skills" ".codex/skills" ".gemini/config/skills" ".pi/agent/skills" ];
 assert builtins.all (name: files.${name}.force) (builtins.attrNames files);
-# Linux has neither Pi nor Phi: it gets the shared skills without links into them.
-assert linuxModule.home.ifEnabled.home.file == shared;
+# Linux has neither Pi nor Phi; it adds Linux desktop tool skills instead.
+assert linuxShared.".agents/skills/agent-browser".source == "/fixture/agent-browser/skills/agent-browser";
+assert linuxShared.".agents/skills/computer-use-linux".source == "/fixture/computer-use-linux/share/computer-use-linux/skill";
+assert builtins.removeAttrs linuxShared (map (name: ".agents/skills/${name}") linuxDesktopSkillNames) == shared;
 assert builtins.all (dir: builtins.all (name:
   linuxFiles."${dir}/${name}".source == "/fixture/home/.agents/skills/${name}"
-) (lib.subtractLists runtimeSpecificSkills repositorySkills ++ herdrSkillNames)) agentSkillDirs;
+) (lib.subtractLists runtimeSpecificSkills repositorySkills ++ herdrSkillNames ++ linuxDesktopSkillNames)) agentSkillDirs;
 assert builtins.all (name: !(lib.hasInfix "phi-browser" name || lib.hasInfix "ponytail" name
   || lib.hasInfix "playwright-cli" name)) (builtins.attrNames linuxFiles);
 assert !(linuxModule.home.ifEnabled.home.activation.linkPiExtensionSkills.condition);

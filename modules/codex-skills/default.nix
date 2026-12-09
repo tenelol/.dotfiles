@@ -1,5 +1,6 @@
 {
   delib,
+  desktopSelection,
   host,
   hostTraits,
   hm,
@@ -10,8 +11,9 @@
 }:
 let
   skillRoot = ../../.agents/skills;
-  # Pi and Phi run only on the MacBook; Linux gets the shared skills alone.
+  # Pi and Phi run only on the MacBook; Linux desktop tools ship their own skills.
   withMacOnlySkills = hostTraits.macbook;
+  computerUse = pkgs.callPackage ../../packages/computer-use-linux.nix { };
   herdrDevSkills = "${inputs.herdr}/.agents/skills";
   skills = lib.mapAttrs (name: _: skillRoot + "/${name}") (
     lib.filterAttrs (_: type: type == "directory") (builtins.readDir skillRoot)
@@ -25,6 +27,10 @@ let
         builtins.readFile "${herdrDevSkills}/triage/SKILL.md"
       )
     );
+  } // lib.optionalAttrs hostTraits.linuxDesktop {
+    agent-browser = "${pkgs.agent-browser}/skills/agent-browser";
+  } // lib.optionalAttrs desktopSelection.niri {
+    computer-use-linux = "${computerUse}/share/computer-use-linux/skill";
   };
   sharedSkillFiles = lib.mapAttrs' (
     name: source:
