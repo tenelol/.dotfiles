@@ -1,4 +1,4 @@
-# OmniWM's quake terminal on niri (Ctrl+Return): a floating Ghostty, placed by
+# OmniWM's quake terminal on niri (Alt+Shift+Return): a floating Ghostty, placed by
 # its window rule in config.kdl. Hiding closes the window; the tmux session
 # inside keeps the shell for the next time, so closing asks nothing.
 

@@ -324,7 +324,7 @@ layer-rule {
     }
 }
 
-// OmniWM's quake terminal (niri-quake-terminal, Ctrl+Return): a floating
+// OmniWM's quake terminal (niri-quake-terminal, Alt+Shift+Return): a floating
 // Ghostty 80% of the screen wide and high, dropped from the top.
 window-rule {
     match app-id=r#"^com\.mitchellh\.ghostty\.quake$"#
@@ -441,7 +441,7 @@ binds {
     Alt+Shift+O repeat=false { toggle-overview; }
 
     // OmniWM's quake terminal and command palette.
-    Ctrl+Return hotkey-overlay-title="Quake Terminal" { spawn-sh "@path@; exec niri-quake-terminal"; }
+    Alt+Shift+Return hotkey-overlay-title="Quake Terminal" { spawn-sh "@path@; exec niri-quake-terminal"; }
     Ctrl+Alt+Space hotkey-overlay-title=null { spawn-sh "@path@; exec vicinae toggle"; }
 
     // Not OmniWM's: apps, screenshots, media and the session.

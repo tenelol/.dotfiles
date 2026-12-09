@@ -45,7 +45,7 @@ local hotkeys = {
     { id = "raiseAllFloatingWindows", binding = "Option+Shift+R" },
     { id = "toggleFocusedWindowFloating", binding = "Option+Shift+Space" },
     { id = "openMenuAnywhere", binding = "Control+Option+M" },
-    { id = "toggleQuakeTerminal", binding = "Control+Return" },
+    { id = "toggleQuakeTerminal", binding = "Option+Shift+Return" },
     { id = "toggleOverview", binding = "Option+Shift+O" },
 }
 
