@@ -326,7 +326,9 @@ layer-rule {
 }
 
 // OmniWM's quake terminal (niri-quake-terminal, Alt+Shift+Return): a floating
-// Ghostty 80% of the screen wide and high, dropped from the top. Unlike the
+// Ghostty 80% of the screen wide and high, near the middle of the screen. niri
+// has no centered position, so y=120 drops it from the top to about the middle
+// of both monitors (centering needs ~105 on HDMI-A-1, ~140 on DP-2). Unlike the
 // tiled Ghostty it floats over windows, so blur those (xray off) instead of
 // showing the wallpaper.
 window-rule {
@@ -334,7 +336,7 @@ window-rule {
     open-floating true
     default-column-width { proportion 0.8; }
     default-window-height { proportion 0.8; }
-    default-floating-position x=0 y=0 relative-to="top"
+    default-floating-position x=0 y=120 relative-to="top"
     background-effect {
         blur true
         xray false
