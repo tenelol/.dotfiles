@@ -38,4 +38,5 @@
 
 - 並列化・独立レビュー・文脈分離に具体的な利点があるbounded taskだけ委譲する。モデル分散だけを目的に起動せず、子を使わないというユーザー指定を尊重する。
 - 親は全体計画・分割・モデル配分・権限・context採否・競合解消・統合・最終検証/capture・最終回答を保持し、子の主張を一次証拠で確認する。
+- 別のエージェントのCLI（agy・codex・claude・piなど）は、rexスキルに従ってRexのタブやpaneの中で起動し、出力をそこか出力ファイルから読む。Rexのないホストでは直接起動する。
 - compaction後はsummary、plan、diff、task artifactから再開する。同じstatus/search/readはrevision変更・新規不確実性・不完全出力時だけ再実行し、回復passはmaterial progressなしで1回まで。

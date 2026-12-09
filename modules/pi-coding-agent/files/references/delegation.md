@@ -18,7 +18,7 @@ subagent({
 
 黙ってプロバイダーを変更したり、推論強度を下げたり、`max` へ引き上げたりしない。現在のPi本体CLIには `--fallback-models` がないため、明示的に許可された候補がある場合だけ、拡張が対応する `fallbackModels` 設定を使う。利用可能性を事前に確認し、候補の枯渇や実行基盤の障害は、保持されている実行状態とともに報告する。
 
-CLIによる子の起動が明示的に必要な場合は、`pi --model 'provider/model:effort' -p 'instructions'` の形式を使う。必要なスキルはプロンプト内に `/skill:skill-name instructions` として指定できる。シェルの引用符を正しく扱い、失敗時の出力を保持する。バックグラウンドのCLI子プロセスはHerdrで管理する。
+CLIによる子の起動が明示的に必要な場合は、`pi --model 'provider/model:effort' -p 'instructions'` の形式を使う。必要なスキルはプロンプト内に `/skill:skill-name instructions` として指定できる。シェルの引用符を正しく扱い、失敗時の出力を保持する。別のエージェントのCLI（agy・codex・claude・piなど）は、rexスキルに従ってRexのタブやペインの中で起動し、出力をそこか出力ファイルから読む。Rexのないホストでは直接起動する。
 
 ## 実行による受け入れ検証
 
