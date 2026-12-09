@@ -23,6 +23,10 @@ delib.module {
         set -g set-clipboard on
         set -g allow-passthrough on
         set -ga terminal-features ",xterm-ghostty:RGB,ghostty:RGB,tmux-256color:RGB,xterm-256color:RGB,screen-256color:RGB"
+        # Pass modified keys such as Shift+Enter through, so Claude Code can
+        # tell them from a plain Enter (it otherwise submits on Shift+Enter).
+        set -s extended-keys on
+        set -as terminal-features ",xterm-ghostty:extkeys,ghostty:extkeys,xterm*:extkeys"
 
         bind | split-window -h -c "#{pane_current_path}"
         bind - split-window -v -c "#{pane_current_path}"
