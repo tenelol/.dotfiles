@@ -21,6 +21,23 @@ let
       wrapProgram $out/bin/zen-beta --unset GTK_IM_MODULE
     '';
   };
+  zenAgentPython = pkgs.python3.withPackages (ps: [ ps.selenium ]);
+  zenAgentModule = pkgs.writeTextDir "zen_agent.py" (builtins.readFile ./files/zen_agent.py);
+  zenAgent = pkgs.writeShellApplication {
+    name = "zen-agent";
+    runtimeInputs = [
+      zen
+      pkgs.geckodriver
+      pkgs.gawk
+      pkgs.procps
+      pkgs.util-linux
+    ];
+    text =
+      builtins.replaceStrings
+        [ "@python@" ]
+        [ "env PYTHONPATH=${zenAgentModule} ${zenAgentPython}/bin/python3" ]
+        (builtins.readFile ./files/zen-agent.sh);
+  };
 in
 delib.module {
   name = "zen-browser";
@@ -30,6 +47,7 @@ delib.module {
   home.ifEnabled = {
     home.packages = lib.optionals pkgs.stdenv.hostPlatform.isLinux [
       zen
+      zenAgent
     ];
 
     xdg.mimeApps.defaultApplications = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {

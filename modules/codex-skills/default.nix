@@ -29,6 +29,7 @@ let
     );
   } // lib.optionalAttrs hostTraits.linuxDesktop {
     agent-browser = "${pkgs.agent-browser}/skills/agent-browser";
+    zen-agent = ../zen-browser/files/skill;
   } // lib.optionalAttrs desktopSelection.niri {
     computer-use-linux = "${computerUse}/share/computer-use-linux/skill";
   };
