@@ -10,6 +10,17 @@
 let
   system = pkgs.stdenv.hostPlatform.system;
   zenPackages = inputs.zen-browser.packages.${system};
+  # With GTK_IM_MODULE=fcitx, Slack's web editor in Zen commits each Japanese
+  # character twice. Without it, Zen takes the IME through Wayland's
+  # text-input protocol instead; other apps keep the fcitx module.
+  zen = pkgs.symlinkJoin {
+    name = "zen-beta-wayland-im";
+    paths = [ zenPackages.default ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postBuild = ''
+      wrapProgram $out/bin/zen-beta --unset GTK_IM_MODULE
+    '';
+  };
 in
 delib.module {
   name = "zen-browser";
@@ -18,7 +29,7 @@ delib.module {
 
   home.ifEnabled = {
     home.packages = lib.optionals pkgs.stdenv.hostPlatform.isLinux [
-      zenPackages.default
+      zen
     ];
 
     xdg.mimeApps.defaultApplications = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
