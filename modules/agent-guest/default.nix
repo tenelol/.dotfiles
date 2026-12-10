@@ -159,6 +159,7 @@ delib.module {
     '';
     # The VMs have no SSH key for GitHub; push over HTTPS with gh's login.
     programs.git.settings.credential."https://github.com".helper = "!${lib.getExe pkgs.gh} auth git-credential";
+    home.packages = [ (import ../../packages/imoocs.nix { inherit pkgs lib; }) ];
     programs.codex = {
       enable = true;
       package = agentToolPkgs.codex;
