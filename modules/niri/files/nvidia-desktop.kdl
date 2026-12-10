@@ -18,7 +18,7 @@ output "I-O Data Device Inc LCD-GC243HXD 0x00000CA6" {
     mode "1920x1080@164.995"
     variable-refresh-rate on-demand=true
     scale 1.0
-    position x=2560 y=740
+    position x=2560 y=720
     // The panel cuts off the left edge of the picture, as the other one does
     // the bottom.
     layout {
