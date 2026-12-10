@@ -97,6 +97,8 @@ Use `$ask-claude` in Codex to ask Claude Code a question, request a review, or d
 
 `hatch-pet` uses the v2 skill bundled in ChatGPT.app through `~/.agents/skills/hatch-pet`; it is not copied into this repository. `phi-browser` is bundled in Phi.app and must match the installed Phi, so the [skills module](./modules/codex-skills) links `~/.claude/skills`, `~/.codex/skills`, `~/.gemini/config/skills`, and `~/.pi/agent/skills` to the bundle instead of copying it. Pi extension-owned skills are linked from their packaged extension directories rather than duplicated. Skill security checks use the upstream [Cisco AI Defense scanner](https://github.com/cisco-ai-defense/skill-scanner) CLI (`skill-scanner`).
 
+On Linux desktops, `agent-browser` and `computer-use-linux` link their packaged upstream skills; see [Linux agent desktop](./docs/linux-agent-desktop.md) for setup and constraints.
+
 ## Claude Code
 
 Run `claude` in a project directory (`cc` in Fish). The native Claude Code installation updates itself with `claude update` and uses the existing Claude subscription login.
