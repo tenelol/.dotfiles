@@ -6,6 +6,8 @@ let
   pythonWithKeyring = pkgs.python3.withPackages (pythonPackages: [
     pythonPackages.browser-cookie3
     pythonPackages.keyring
+    # Hosts without a Secret Service (the agent VMs) fall back to a file keyring.
+    pythonPackages.keyrings-alt
   ]);
 in
 
