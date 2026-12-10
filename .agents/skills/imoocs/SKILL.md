@@ -27,3 +27,4 @@ INIAD MOOCsに対する依頼を、利用可能なローカル `imoocs` CLIか�
 | 授業に紐づくGoogle Drive資料 | [手順](references/drive.md) |
 | 課題の確認・解答・承認済み提出 | [手順](references/assignments.md) |
 | CLI未対応操作と結果報告 | [手順](references/unsupported.md) |
+| agent VM（Linux）でブラウザーを使う | [手順](references/agent-vm-browser.md) |
