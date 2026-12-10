@@ -14,7 +14,7 @@ esac
 script="$(dirname "$0")/cookies.mjs"
 # The cookies stay in memory: they travel inside the script fed to the receiving node.
 cookies=$(ssh -T "agent@$from" node - export <"$script")
-printf '%s -> %s: ' "$from" "$to"
+printf '%s -> %s\n' "$from" "$to"
 {
   printf 'globalThis.COOKIES = %s;\n' "$cookies"
   cat "$script"
