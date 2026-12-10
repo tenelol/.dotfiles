@@ -146,7 +146,9 @@ delib.module {
         serviceConfig = {
           Restart = "always";
           RestartSec = 3;
-          ExecStart = "${pkgs.google-chrome}/bin/google-chrome-stable --user-data-dir=%h/.config/agent-chrome --remote-debugging-address=127.0.0.1 --remote-debugging-port=9222 --force-renderer-accessibility --no-first-run --no-default-browser-check";
+          # DevTools opens new tabs in the profile Chrome starts with, which is otherwise the last used
+          # one (e.g. iniad), so pin Default.
+          ExecStart = "${pkgs.google-chrome}/bin/google-chrome-stable --user-data-dir=%h/.config/agent-chrome --profile-directory=Default --remote-debugging-address=127.0.0.1 --remote-debugging-port=9222 --force-renderer-accessibility --no-first-run --no-default-browser-check";
         };
       };
     };
