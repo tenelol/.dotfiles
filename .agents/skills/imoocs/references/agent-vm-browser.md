@@ -15,3 +15,4 @@ DISPLAY=:99 google-chrome-stable --user-data-dir="$HOME/.config/agent-chrome" --
 - MOOCsのサインインで `accounts.iniad.org` のフォームが出たら、ユーザーにRexのpaneで認証情報を貼ってもらう。`rex split -b "$REX_BLOCK" --split=below --wait -- node scripts/iniad-login.mjs` を起動すると、非表示入力した値をCDPで直接フォームへ入れて送信する。認証情報をチャット・ログ・ファイルへ出さない。
 - Google資料が「Google アカウントにログイン」と出たら、同じタブで `https://accounts.google.com/ServiceLogin?continue=https%3A%2F%2Fdocs.google.com%2F` を開き、`<username>@iniad.org` を入力する。INIAD SSO経由で通り、本人確認画面の「続行」で完了する。`continue` にMOOCsのURLを渡すとGoogleが400を返す。
 - ログイン後にMOOCsページを開き直し、埋め込みスライドが表示されることをスクリーンショットで確認する。
+- もう一方のVMでログイン済みなら、`agent-cookie-sync` でiniadプロファイルのcookieを移せる。INIADのSSOはそのまま通るが、Googleは "Signed out" になる。その場合はアカウント選択画面で `<username>@iniad.org` を選ぶと、SSOで再サインインできる。
