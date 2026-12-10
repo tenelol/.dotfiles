@@ -1,12 +1,14 @@
 {
   pkgs,
   lib,
+  # Forces a keyring backend, e.g. a file keyring on hosts without a Secret Service.
+  keyringBackend ? null,
 }:
 let
   pythonWithKeyring = pkgs.python3.withPackages (pythonPackages: [
     pythonPackages.browser-cookie3
     pythonPackages.keyring
-    # Hosts without a Secret Service (the agent VMs) fall back to a file keyring.
+    # Provides the file keyrings that `keyringBackend` can select.
     pythonPackages.keyrings-alt
   ]);
 in
@@ -42,6 +44,8 @@ pkgs.stdenvNoCC.mkDerivation {
             ];
           })
         ]
+      }${
+        lib.optionalString (keyringBackend != null) " --set-default PYTHON_KEYRING_BACKEND ${keyringBackend}"
       }
 
     runHook postInstall
