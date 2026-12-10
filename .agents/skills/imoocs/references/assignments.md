@@ -116,7 +116,7 @@ Match every in-scope `assignments[]` entry by `problemId`. For each entry, check
 
 ### Submission Screenshots
 
-After successful push and CLI readback, open the exact submitted lesson/assignment URL in an authenticated browser for read-only visual confirmation. The requested submission evidence includes this visual check; CLI submission remains the preferred write path. Do not retype answers or press Submit again to obtain a screenshot.
+After successful push and CLI readback, open the exact submitted lesson/assignment URL in an authenticated browser for read-only visual confirmation. In Phi Browser, always pass the INIAD profile explicitly, e.g. `enterContext({ kind: 'agent', name, profile: 'iniad' })`; the default first profile is not signed in to MOOCs. The requested submission evidence includes this visual check; CLI submission remains the preferred write path. Do not retype answers or press Submit again to obtain a screenshot.
 
 Inspect the actual visible answers, selected options, and uploaded filenames for each submitted problem. Capture enough screenshots to cover the submitted fields, with the assignment identity and URL visible or clearly associated with the capture. Save the genuine browser screenshots as local image files in the task's evidence directory (or the user's designated course context). Exclude unrelated personal information and credentials. A terminal image, recreated form, generated mockup, or screenshot of a local answer document is not evidence of server reflection.
 
