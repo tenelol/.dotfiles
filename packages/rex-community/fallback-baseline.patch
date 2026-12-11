@@ -1,0 +1,32 @@
+--- a/app/cpp/terminal_item.cpp
++++ b/app/cpp/terminal_item.cpp
+@@ -1332,7 +1332,9 @@
+         auto *text = window()->createTextNode();
+         text->setRenderType(QSGTextNode::NativeRendering);
+         text->setColor(fg);
+-        text->addTextLayout(QPointF(x, top + textTop), &layout);
++        // Sit on the primary font's baseline: a fallback font with a taller
++        // ascent, as CJK fonts have, makes its line taller and would sink.
++        text->addTextLayout(QPointF(x, baseline - line.ascent()), &layout);
+         parent->appendChildNode(text);
+     };
+ 
+@@ -1745,7 +1747,8 @@
+         font.setUnderline(true);
+         QTextLayout layout(m_preedit, font);
+         layout.beginLayout();
+-        layout.createLine().setPosition(QPointF(0, 0));
++        QTextLine line = layout.createLine();
++        line.setPosition(QPointF(0, 0));
+         layout.endLayout();
+         const qreal x = preeditX();
+         auto *bg = window()->createRectangleNode();
+@@ -1755,7 +1758,7 @@
+         auto *text = window()->createTextNode();
+         text->setRenderType(QSGTextNode::NativeRendering);
+         text->setColor(defaultFg);
+-        text->addTextLayout(QPointF(x, m_cursorPos.y() + textTop), &layout);
++        text->addTextLayout(QPointF(x, m_cursorPos.y() + textTop + decoMetrics.ascent() - line.ascent()), &layout);
+         root->cursor->appendChildNode(text);
+     }
+ 

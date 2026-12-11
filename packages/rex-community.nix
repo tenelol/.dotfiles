@@ -81,7 +81,11 @@ rustPlatform.buildRustPackage {
 
   # The Mac app's shortcuts, as kanata leaves Cmd as Super here, and no leader
   # on Ctrl+Space, which fcitx5 takes. The client does not read init.lua.
-  patches = [ ./rex-community/mac-keys.patch ];
+  # The second patch keeps Japanese on the baseline of the Latin text beside it.
+  patches = [
+    ./rex-community/mac-keys.patch
+    ./rex-community/fallback-baseline.patch
+  ];
 
   # NixOS has no /usr/share; the alert sounds would silently never play.
   postPatch = ''
