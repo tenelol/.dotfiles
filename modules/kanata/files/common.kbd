@@ -19,22 +19,25 @@
   mright (movemouse-accel-right 1 1000 1 12)
   ime C-spc
   lcmd (tap-hold-press 200 180 @ime lmet)
+  ;; Sunshine switches the streamed monitor on Ctrl+Alt+Shift+F1/F2.
+  f1 (switch ((and lctl lalt (or lsft rsft))) f1 break () brdn break)
+  f2 (switch ((and lctl lalt (or lsft rsft))) f2 break () brup break)
 )
 
 (deflayer base
   @capctl @fsyms @vnav h j k l u i o p n m comm . scln / @lcmd
   a e spc
-  brdn brup mctl sls dtn dnd prev pp next mute vold volu
+  @f1 @f2 mctl sls dtn dnd prev pp next mute vold volu
 )
 
 (deflayer symbols
   XX XX XX S-9 lbrc rbrc S-0 S-lbrc S-rbrc S-comm S-. S-= - = bksl bspc S-bksl XX
   XX XX spc
-  brdn brup mctl sls dtn dnd prev pp next mute vold volu
+  @f1 @f2 mctl sls dtn dnd prev pp next mute vold volu
 )
 
 (deflayer navigation
   XX XX XX left down up rght home end @scru @scrd @mleft @mdown @mup @mright XX mrtp XX
   XX XX mltp
-  brdn brup mctl sls dtn dnd prev pp next mute vold volu
+  @f1 @f2 mctl sls dtn dnd prev pp next mute vold volu
 )
