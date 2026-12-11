@@ -18,6 +18,17 @@ delib.module {
         HostName %h.tail0d4c05.ts.net
       Host *
     '';
+    # agent-main builds here (modules/agent-guest). The key only reaches the
+    # Nix daemon, as a user it does not trust, so a compromised VM gets
+    # sandboxed builds and no shell. Its private half stays in the VM.
+    nix.sshServe = {
+      enable = true;
+      protocol = "ssh-ng";
+      write = true;
+      keys = [
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIZQoMfLp2FcC75AElVpEGFe90yXo0wjnA+YrVaCFuDF nix-builder@agent-main"
+      ];
+    };
     virtualisation.incus = {
       enable = true;
       preseed = {

@@ -65,6 +65,30 @@ delib.module {
   };
   nixos.ifEnabled = {
     nix.settings.trusted-users = [ profile.username ];
+    # Build on nvidia-desktop, the Incus host and so the VM's gateway. No local
+    # jobs: without the host's key or sshServe entry (modules/agent-vms), pass
+    # `--max-jobs 2 --builders ""` to build here. A new VM needs its own key,
+    # as root: ssh-keygen -t ed25519 -N "" -f /var/lib/nix-host-builder/id_ed25519
+    nix.distributedBuilds = true;
+    nix.settings.max-jobs = 0;
+    nix.settings.builders-use-substitutes = true;
+    nix.buildMachines = [
+      {
+        hostName = "_gateway";
+        protocol = "ssh-ng";
+        sshUser = "nix-ssh";
+        sshKey = "/var/lib/nix-host-builder/id_ed25519";
+        publicHostKey = "c3NoLWVkMjU1MTkgQUFBQUMzTnphQzFsWkRJMU5URTVBQUFBSUZlR2FaNTF1OGJTMEVPUjlIK0N5c1NvMWk4cGlJcUVybmh5VTRWZkt5dTggcm9vdEBudmlkaWEtZGVza3RvcAo=";
+        system = "x86_64-linux";
+        maxJobs = 2;
+        supportedFeatures = [
+          "benchmark"
+          "big-parallel"
+          "kvm"
+          "nixos-test"
+        ];
+      }
+    ];
     system.stateVersion = lib.mkForce "26.11";
     networking.useNetworkd = true;
     services.resolved.enable = true;

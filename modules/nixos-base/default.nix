@@ -22,9 +22,9 @@ delib.module {
     };
     nix.settings.ssl-cert-file = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
 
-    # Every build runs locally. Nix's defaults (one job per thread, each using
-    # every thread) let a switch compile dozens of C++ units at once; on
-    # nvidia-desktop two switches building Vicinae froze the host.
+    # Nix's defaults (one job per thread, each using every thread) let a switch
+    # compile dozens of C++ units at once; on nvidia-desktop, which also builds
+    # for the agent VM, two switches building Vicinae froze the host.
     nix.settings.max-jobs = lib.mkDefault 2;
     nix.settings.cores = lib.mkDefault 4;
     # Builds run in the daemon's cgroup: past this cap the kernel kills the
