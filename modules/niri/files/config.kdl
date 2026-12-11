@@ -454,6 +454,8 @@ binds {
     Alt+Shift+Slash { show-hotkey-overlay; }
     Alt+Return hotkey-overlay-title="Open a Terminal: Ghostty" { spawn-sh "@path@; exec ghostty"; }
     Alt+Space hotkey-overlay-title="Run an Application: Vicinae" { spawn-sh "@path@; exec vicinae toggle"; }
+    // macOS's Ctrl+Cmd+Space; kanata sends this chord in every app.
+    Ctrl+Super+Space hotkey-overlay-title="Emoji Picker: Vicinae" { spawn-sh "@path@; exec vicinae cmd launch core:search-emojis"; }
     Alt+Shift+Period hotkey-overlay-title="Emoji Picker: fuzzel" { spawn-sh "@path@; exec emoji-fuzzel"; }
     Alt+Q repeat=false { close-window; }
     Print hotkey-overlay-title="Screenshot: Save and copy full screen" { spawn-sh "@path@; exec niri-screenshot full"; }

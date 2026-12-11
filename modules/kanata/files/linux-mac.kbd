@@ -27,6 +27,13 @@
   rcmd (multi lctl (layer-while-held cmd))
   supr (tap-hold-press 200 180 @ime lmet)
   lopt (multi lalt (layer-while-held opt))
+  ;; Ctrl+Cmd+Space, the macOS emoji picker. Cmd is Ctrl in `base`, so without
+  ;; this it would arrive as Ctrl+Space and toggle the input method; adding Super
+  ;; makes it the Ctrl+Super+Space that `native` sends and niri binds.
+  emoji (switch
+    ((and (or (input real caps) (input real lctl) (input real rctl))
+          (or (input real lmet) (input real rmet)))) M-spc break
+    () spc break)
 )
 
 ;; Must stay the first layer: delegate-to-first-layer falls through to it.
@@ -61,6 +68,7 @@
   rght (unmod (lctl) end)
   up home
   down end
+  spc @emoji
 )
 
 ;; Held with Ctrl by Caps: the Emacs-style motions of macOS Control.
@@ -73,6 +81,7 @@
   n (unmod (lctl) down)
   h (unmod (lctl) bspc)
   d (unmod (lctl) del)
+  spc @emoji
 )
 
 ;; Held with Alt by Option: word motions. Other keys stay Alt+key for niri.
