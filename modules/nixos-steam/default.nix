@@ -16,10 +16,8 @@ delib.module {
     programs.steam = {
       enable = true;
       # Steam runs under xwayland-satellite, which does not scale X11 clients,
-      # so its UI is tiny on the 4K monitor (niri scale 1.75).
-      package = pkgs.steam.override {
-        extraEnv.STEAM_FORCE_DESKTOPUI_SCALING = "1.75";
-      };
+      # and no longer reads a scaling variable: set UI Scale once in its
+      # Accessibility settings to match the 4K monitor's niri scale.
       remotePlay.openFirewall = true;
       dedicatedServer.openFirewall = true;
     };
