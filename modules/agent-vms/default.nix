@@ -84,6 +84,9 @@ delib.module {
   home.ifEnabled.programs.fish.shellAliases = {
     agent-main-off = "incus stop --stateful agent-main";
     agent-main-on = "incus start agent-main";
+    # Evaluates and builds here and only activates in the VM, whose 8 GiB are
+    # tight for evaluating a whole system.
+    agent-main-switch = "nh os switch ~/.dotfiles -H agent-main --target-host agent@agent-main --elevation-strategy passwordless";
   };
   home.ifEnabled.xdg.configFile."fish/functions/agent-view.fish".source = ./files/agent-view.fish;
 }
