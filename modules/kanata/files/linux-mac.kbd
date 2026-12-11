@@ -22,7 +22,10 @@
   mdown (movemouse-accel-down 1 1000 1 12)
   mup (movemouse-accel-up 1 1000 1 12)
   mright (movemouse-accel-right 1 1000 1 12)
-  cmd (multi lctl (layer-while-held cmd))
+  ime C-spc
+  lcmd (tap-hold-press 200 180 @ime (multi lctl (layer-while-held cmd)))
+  rcmd (multi lctl (layer-while-held cmd))
+  supr (tap-hold-press 200 180 @ime lmet)
   lopt (multi lalt (layer-while-held opt))
   ;; Ctrl+Cmd+Space, the macOS emoji picker. Cmd is Ctrl in `base`, so without
   ;; this it would arrive as Ctrl+Space and toggle the input method; adding Super
@@ -35,7 +38,7 @@
 
 ;; Must stay the first layer: delegate-to-first-layer falls through to it.
 (deflayer base
-  @capmac @fsyms @vnav h j k l u i o p n m comm . scln / @cmd @cmd @lopt
+  @capmac @fsyms @vnav h j k l u i o p n m comm . scln / @lcmd @rcmd @lopt
   a e spc
   brdn brup mctl sls dtn dnd prev pp next mute vold volu
 )
@@ -55,7 +58,7 @@
 ;; Ghostty and Rex: Cmd is Super and Caps a plain Ctrl, so Ctrl+C stays SIGINT.
 (deflayermap (native)
   caps @capctl
-  lmet lmet
+  lmet @supr
   rmet rmet
 )
 
