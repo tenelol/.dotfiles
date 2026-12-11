@@ -70,6 +70,9 @@ delib.module {
       package = pkgs.sunshine.override { cudaSupport = true; };
       # The web UI only trusts localhost; the Mac opens it by Tailscale name.
       settings.csrf_allowed_origins = "https://nvidia-desktop:47990";
+      # Stream the 4K main screen. Sunshine matches only connector names, which
+      # can change between boots; an unknown name falls back to the first screen.
+      settings.output_name = "DP-2";
       # Sunshine's default list also offers "Low Res Desktop", which resizes
       # the screen with xrandr and so always fails under niri.
       applications.apps = [
