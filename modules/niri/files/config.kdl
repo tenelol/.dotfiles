@@ -24,7 +24,7 @@ input {
         // Enable numlock on startup, omitting this setting disables it.
         numlock
 
-        repeat-delay 250
+        repeat-delay 400
         repeat-rate 40
     }
 
