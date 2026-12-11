@@ -1,6 +1,7 @@
 import { extensionPath, piPackageRoot } from "./extension-path.mjs";
 // Run: node modules/pi-coding-agent/tests/skill-catalog.test.mjs
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -22,9 +23,9 @@ try {
   writeFileSync(join(project, ".agents/skills/unreviewed/SKILL.md"), "---\nname: unreviewed\ndescription: A foreign-harness fixture.\n---\nCall the Skill tool.\n");
   copyFileSync(new URL("settings.json", files), join(agentDir, "settings.json"));
   copyFileSync(new URL("dotfiles-project-settings.json", files), join(project, ".pi/settings.json"));
-  for (const name of catalog.shared) {
-    symlinkSync(fileURLToPath(new URL(`../../../.agents/skills/${name}`, import.meta.url)), join(agentDir, "skills", name));
-  }
+  // Repository skills and the upstream skills pinned in flake.lock, as the module links them.
+  const shared = JSON.parse(execFileSync("nix-instantiate", ["--eval", "--strict", "--json", fileURLToPath(new URL("shared-skills.nix-test", import.meta.url))], { encoding: "utf8" }));
+  for (const name of catalog.shared) symlinkSync(shared[name], join(agentDir, "skills", name));
   for (const [name, relative] of Object.entries(catalog.extensions)) {
     const target = relative.startsWith("extensions/playwright-cli/")
       ? relative.replace("extensions/playwright-cli/", "tools/playwright-cli/") : relative;

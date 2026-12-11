@@ -51,7 +51,9 @@
 - Do not rewrite the repo as a generic public template unless the user asks for that.
 
 ## Codex skills
-- Keep repository-managed Codex skills under `.agents/skills/`. This includes provider originals and the small set of local integrations listed in README.md. The `codex-skills` module deploys them into `~/.agents/skills/`; keep Codex-owned system, runtime, plugin, and app-bundled skills with their provider.
+- Keep only this repository's own Codex skills, the small set of local integrations listed in README.md, under `.agents/skills/`.
+- Do not copy upstream skills into the repository. Add the provider as a `flake = false` input and name each skill used in `packages/agent-skills.nix`; do not pick up a whole upstream directory with `readDir`. Update one input at a time and review it as README.md "Codex skills" describes.
+- The `codex-skills` module deploys both sets into `~/.agents/skills/`; keep Codex-owned system, runtime, plugin, and app-bundled skills with their provider.
 
 ## Commit message format (required)
 - Use Semantic Commit Message format for every commit:

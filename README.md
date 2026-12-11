@@ -31,7 +31,7 @@ Home servers on Proxmox VE are managed separately in
 | [`rices`](./rices) | theme and desktop variants |
 | [`packages`](./packages) | custom packages, runtime builders, package-owned sources, and their tests |
 | [`extensions`](./extensions) | repository-owned denix extensions, including configuration scoping |
-| [`.agents/skills`](./.agents/skills) | Provider-original Codex skills and local integrations, deployed by Home Manager |
+| [`.agents/skills`](./.agents/skills) | This repository's own Codex skills (local integrations); upstream skills come from flake inputs, see [Codex skills](#codex-skills) |
 | [`docs`](./docs) | current constraints, procedures, and troubleshooting not readable from the code |
 
 ## Module policy
@@ -81,19 +81,35 @@ gestures and login setup.
 
 ## Codex skills
 
-Keep provider files unchanged when refreshing a skill. Local integrations are limited to `imoocs`, `proxmox-pve`, `line-delivery`, `dev-context-init`, `ask-claude`, and the personal `subagent-model-router` policy. Home Manager deploys them through the existing denix module.
+[`.agents/skills`](./.agents/skills) holds only this repository's own skills: the local integrations `imoocs`, `proxmox-pve`, `line-delivery`, `dev-context-init`, `ask-claude`, and the personal `subagent-model-router` policy. Upstream skills are not copied into the repository. Each provider is a `flake = false` input in [`flake.nix`](./flake.nix), pinned by `flake.lock`, and [`packages/agent-skills.nix`](./packages/agent-skills.nix) names the skills taken from each input, so a skill added upstream is not deployed until it is listed there. Home Manager deploys both sets through the `codex-skills` denix module, the same way Herdr's skills come from the `herdr` input. Provider files are used unchanged.
+
+| Flake input | Provider | Skills |
+| --- | --- | --- |
+| `shinkoku` | [kazukinagata/shinkoku](https://github.com/kazukinagata/shinkoku) | Tax and document-reading skills |
+| `mattpocock-skills` | [mattpocock/skills](https://github.com/mattpocock/skills) | Engineering and productivity skills |
+| `anthropic-skills` | [anthropics/skills](https://github.com/anthropics/skills) | `frontend-design` |
+| `anything-frontend-art-direction` | [RNA4219/anything-frontend-art-direction](https://github.com/RNA4219/anything-frontend-art-direction) | `anything-frontend-art-direction`, the repository root without the `examples/` and `docs/` demo media |
+| `vercel-skills` | [vercel-labs/skills](https://github.com/vercel-labs/skills) | `find-skills` |
+| `security-audit-skill` | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) | `security-audit` |
+| `yomiyasu` | [nanaism/yomiyasu](https://github.com/nanaism/yomiyasu) | `yomiyasu` |
+
+The skill names for each input are listed in [`packages/agent-skills.nix`](./packages/agent-skills.nix).
+
+To update upstream skills, move one input at a time and review the change before it reaches a switch:
+
+```bash
+input=mattpocock-skills
+source_of() { nix eval --impure --raw --expr "(builtins.getFlake (toString ./.)).inputs.$1.outPath"; }
+old=$(source_of "$input")
+nix flake update "$input"
+new=$(source_of "$input")
+diff -r "$old" "$new"
+skill-scanner scan-all "$new" --recursive
+```
+
+Narrow `diff -r` and `skill-scanner` to the skill directories that `packages/agent-skills.nix` takes from the input, and adopt the update only after both are reviewed. The [`codex-skills` fixture test](./modules/codex-skills/tests/shared-skills.nix-test) checks that every listed upstream skill still has a `SKILL.md`, so a renamed or removed skill shows up there; fix the list in the same change.
 
 Use `$ask-claude` in Codex to ask Claude Code a question, request a review, or delegate explicitly authorized edits through the existing CLI login. Questions and reviews use read-only tools by default; see the [skill](./.agents/skills/ask-claude/SKILL.md).
-
-| Skills | Provider |
-| --- | --- |
-| Tax and document-reading skills (24) | [kazukinagata/shinkoku](https://github.com/kazukinagata/shinkoku) |
-| Engineering and productivity skills (25) | [mattpocock/skills](https://github.com/mattpocock/skills) |
-| `frontend-design` | [anthropics/skills](https://github.com/anthropics/skills) |
-| `anything-frontend-art-direction` (without the `examples/` and `docs/` demo media) | [RNA4219/anything-frontend-art-direction](https://github.com/RNA4219/anything-frontend-art-direction) |
-| `find-skills` | [vercel-labs/skills](https://github.com/vercel-labs/skills) |
-| `security-audit` | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) |
-| `yomiyasu` | [nanaism/yomiyasu](https://github.com/nanaism/yomiyasu) |
 
 `hatch-pet` uses the v2 skill bundled in ChatGPT.app through `~/.agents/skills/hatch-pet`; it is not copied into this repository. `phi-browser` is bundled in Phi.app and must match the installed Phi, so the [skills module](./modules/codex-skills) links `~/.claude/skills`, `~/.codex/skills`, `~/.gemini/config/skills`, and `~/.pi/agent/skills` to the bundle instead of copying it. Pi extension-owned skills are linked from their packaged extension directories rather than duplicated. Skill security checks use the upstream [Cisco AI Defense scanner](https://github.com/cisco-ai-defense/skill-scanner) CLI (`skill-scanner`).
 

@@ -4,11 +4,17 @@ let
   nixpkgs = builtins.fetchTree {
     inherit (locked) type owner repo rev narHash;
   };
-  herdrLocked = lock.nodes.${lock.nodes.root.inputs.herdr}.locked;
-  herdr = (builtins.fetchTree {
-    inherit (herdrLocked) type owner repo rev narHash;
-  }).outPath;
+  fetchInput = name:
+    let
+      locked = lock.nodes.${lock.nodes.root.inputs.${name}}.locked;
+    in
+    (builtins.fetchTree {
+      inherit (locked) type owner repo rev narHash;
+    }).outPath;
   lib = import (nixpkgs.outPath + "/lib");
+  # Only the inputs the module reads are fetched.
+  inputs = builtins.mapAttrs (name: _: fetchInput name) lock.nodes.root.inputs;
+  agentSkills = import ../../../packages/agent-skills.nix { inherit inputs lib; };
   mkModule = macbook: import ../default.nix {
     inherit lib;
     delib = { module = value: value; singleEnableOption = value: value; };
@@ -16,7 +22,7 @@ let
     host = { agentFeatured = false; };
     hostTraits = { inherit macbook; desktop = true; linuxDesktop = !macbook; };
     hm.dag.entryAfter = after: text: { inherit after text; };
-    inputs.herdr = herdr;
+    inherit inputs;
     pkgs = {
       agent-browser = "/fixture/agent-browser";
       callPackage = path: args:
@@ -38,9 +44,7 @@ let
   linuxFiles = agentFiles linuxModule;
   shared = module.home.ifEnabled.home.file;
   linuxShared = linuxModule.home.ifEnabled.home.file;
-  repositorySkills = builtins.attrNames (
-    lib.filterAttrs (_: type: type == "directory") (builtins.readDir ../../../.agents/skills)
-  );
+  repositorySkills = builtins.attrNames agentSkills.all;
   runtimeSpecificSkills = [ "ask-claude" "council-mode" "pi-subagents" "subagent-model-router" ];
   herdrSkillNames = [ "herdr" "herdr-pre-release-audit" "herdr-throwaway-repro" "herdr-triage" ];
   linuxDesktopSkillNames = [ "agent-browser" "computer-use-linux" ];
@@ -55,7 +59,16 @@ assert builtins.all (name:
 ) [ "herdr" "herdr-pre-release-audit" "herdr-throwaway-repro" ];
 assert shared.".agents/skills/herdr-triage".source.path == "SKILL.md";
 assert lib.hasPrefix "---\nname: herdr-triage\n" shared.".agents/skills/herdr-triage".source.text;
-assert shared.".agents/skills/triage".source == ../../../.agents/skills/triage;
+assert shared.".agents/skills/triage".source == "${inputs.mattpocock-skills}/skills/engineering/triage";
+# Upstream skills come from the pinned inputs; check each named path exists.
+assert builtins.all (name:
+  builtins.pathExists "${shared.".agents/skills/${name}".source}/SKILL.md"
+) (builtins.attrNames agentSkills.upstream);
+assert builtins.all (name: shared.".agents/skills/${name}".source == agentSkills.local.${name})
+  (builtins.attrNames agentSkills.local);
+assert builtins.all (dir:
+  !builtins.pathExists "${shared.".agents/skills/anything-frontend-art-direction".source}/${dir}"
+) [ "docs" "examples" ];
 assert builtins.all (dir:
   builtins.all (name: !(files ? "${dir}/${name}")) runtimeSpecificSkills
 ) agentSkillDirs;

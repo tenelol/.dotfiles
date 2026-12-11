@@ -1,0 +1,19 @@
+# Directories of the shared skills in Pi's catalog, resolved as the module
+# resolves them: repository skills from `.agents/skills/`, upstream skills
+# from the inputs pinned in flake.lock.
+let
+  lock = builtins.fromJSON (builtins.readFile ../../../flake.lock);
+  fetchInput = name:
+    let
+      locked = lock.nodes.${lock.nodes.root.inputs.${name}}.locked;
+    in
+    (builtins.fetchTree {
+      inherit (locked) type owner repo rev narHash;
+    }).outPath;
+  lib = import (fetchInput "nixpkgs" + "/lib");
+  # Only the inputs a selected skill reads are fetched.
+  inputs = builtins.mapAttrs (name: _: fetchInput name) lock.nodes.root.inputs;
+  skills = (import ../../../packages/agent-skills.nix { inherit inputs lib; }).all;
+  catalog = builtins.fromJSON (builtins.readFile ../files/skill-catalog.json);
+in
+lib.genAttrs catalog.shared (name: toString skills.${name})

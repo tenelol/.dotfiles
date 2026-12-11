@@ -41,6 +41,23 @@
     herdr-bin.url = "github:herdrdev/herdr-nix";
     herdr-bin.inputs.nixpkgs.follows = "nixpkgs";
 
+    # Agent skills from upstream repositories, read as plain sources.
+    # packages/agent-skills.nix names the skills used from each one.
+    mattpocock-skills.url = "github:mattpocock/skills";
+    mattpocock-skills.flake = false;
+    shinkoku.url = "github:kazukinagata/shinkoku";
+    shinkoku.flake = false;
+    vercel-skills.url = "github:vercel-labs/skills";
+    vercel-skills.flake = false;
+    anthropic-skills.url = "github:anthropics/skills";
+    anthropic-skills.flake = false;
+    anything-frontend-art-direction.url = "github:RNA4219/anything-frontend-art-direction";
+    anything-frontend-art-direction.flake = false;
+    security-audit-skill.url = "github:cloudflare/security-audit-skill";
+    security-audit-skill.flake = false;
+    yomiyasu.url = "github:nanaism/yomiyasu";
+    yomiyasu.flake = false;
+
     kanata-switcher.url = "github:7mind/kanata-switcher";
     kanata-switcher.inputs.nixpkgs.follows = "nixpkgs";
 

@@ -10,14 +10,12 @@
   ...
 }:
 let
-  skillRoot = ../../.agents/skills;
   # Pi and Phi run only on the MacBook; Linux desktop tools ship their own skills.
   withMacOnlySkills = hostTraits.macbook;
   computerUse = pkgs.callPackage ../../packages/computer-use-linux.nix { };
   herdrDevSkills = "${inputs.herdr}/.agents/skills";
-  skills = lib.mapAttrs (name: _: skillRoot + "/${name}") (
-    lib.filterAttrs (_: type: type == "directory") (builtins.readDir skillRoot)
-  ) // {
+  # Repository skills plus the upstream skills named in packages/agent-skills.nix.
+  skills = (import ../../packages/agent-skills.nix { inherit inputs lib; }).all // {
     herdr = "${inputs.herdr}/skills/herdr";
     herdr-pre-release-audit = "${herdrDevSkills}/herdr-pre-release-audit";
     herdr-throwaway-repro = "${herdrDevSkills}/herdr-throwaway-repro";

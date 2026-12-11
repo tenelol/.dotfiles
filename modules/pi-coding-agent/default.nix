@@ -35,9 +35,10 @@ delib.module {
             }
           );
           skillCatalog = builtins.fromJSON (builtins.readFile ./files/skill-catalog.json);
+          agentSkills = (import ../../packages/agent-skills.nix { inherit inputs lib; }).all;
           sharedSkillFiles = lib.genAttrs' skillCatalog.shared (name:
             lib.nameValuePair ".pi/agent/skills/${name}" {
-              source = ../../.agents/skills + "/${name}";
+              source = agentSkills.${name};
             }
           );
           piSkills = lib.filterAttrs (_: type: type == "directory") (builtins.readDir ./files/skills);
