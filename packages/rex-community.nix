@@ -79,14 +79,14 @@ rustPlatform.buildRustPackage {
   ];
   cargoTestFlags = [ "--workspace" ];
 
+  # The Mac app's shortcuts, as kanata leaves Cmd as Super here, and no leader
+  # on Ctrl+Space, which fcitx5 takes. The client does not read init.lua.
+  patches = [ ./rex-community/mac-keys.patch ];
+
   # NixOS has no /usr/share; the alert sounds would silently never play.
   postPatch = ''
     substituteInPlace app/cpp/notifier.cpp \
       --replace-fail '"/usr/share/sounds/' '"${sound-theme-freedesktop}/share/sounds/'
-    # Cmd+C and Cmd+V, as in Ghostty; kanata leaves Cmd as Super here.
-    substituteInPlace app/qml/Main.qml \
-      --replace-fail '"pane.copy", ["Ctrl+Shift+C"]' '"pane.copy", ["Ctrl+Shift+C", "Meta+C"]' \
-      --replace-fail '"pane.paste", ["Ctrl+Shift+V"]' '"pane.paste", ["Ctrl+Shift+V", "Meta+V"]'
   '';
 
   env = {

@@ -1,0 +1,195 @@
+diff --git a/app/qml/Actions.js b/app/qml/Actions.js
+index dc6ad6d..0ad7c7c 100644
+--- a/app/qml/Actions.js
++++ b/app/qml/Actions.js
+@@ -353,6 +353,87 @@ function leaderKeys(overrides) {
+     return out;
+ }
+ 
++// Rex for Mac's default shortcuts, for a keyboard whose Cmd arrives as Super.
++// They come before the Ctrl+Shift ones. Rex's client.close is pane.close here,
++// and session.undo_close is client.undo_close.
++var macKeys = {
++    "client.palette.toggle": ["Meta+Shift+P"],
++    "client.settings": ["Meta+,"],
++    "client.window.fullscreen.toggle": ["Ctrl+Meta+F"],
++    "session.switch": ["Meta+K"],
++    "session.refresh": ["Meta+R"],
++    "client.tab.new": ["Meta+T"],
++    "client.tab.close": ["Alt+Meta+W"],
++    "client.tab.next": ["Meta+Shift+]"],
++    "client.tab.previous": ["Meta+Shift+["],
++    "client.tab.move.backward": ["Ctrl+Shift+Up"],
++    "client.tab.move.forward": ["Ctrl+Shift+Down"],
++    "pane.split.left": ["Meta+Shift+Left"],
++    "pane.split.right": ["Meta+D", "Meta+Shift+Right"],
++    "pane.split.up": ["Meta+Shift+Up"],
++    "pane.split.down": ["Meta+Shift+D", "Meta+Shift+Down"],
++    "pane.split.auto": ["Meta+Return"],
++    "pane.focus.left": ["Alt+Meta+Left"],
++    "pane.focus.right": ["Alt+Meta+Right"],
++    "pane.focus.up": ["Alt+Meta+Up"],
++    "pane.focus.down": ["Alt+Meta+Down"],
++    "pane.focus_next": ["Meta+]"],
++    "pane.focus_previous": ["Meta+["],
++    "client.navigate.back": ["Alt+Meta+["],
++    "client.navigate.forward": ["Alt+Meta+]"],
++    "pane.move.left": ["Alt+Meta+Shift+Left"],
++    "pane.move.right": ["Alt+Meta+Shift+Right"],
++    "pane.move.up": ["Alt+Meta+Shift+Up"],
++    "pane.move.down": ["Alt+Meta+Shift+Down"],
++    "pane.float": ["Alt+Meta+Return"],
++    "pane.minimize_floating": ["Alt+Meta+M"],
++    "pane.minimize_all_floating": ["Alt+Meta+Shift+Return"],
++    "pane.zoom": ["Meta+Shift+Return"],
++    "pane.close": ["Meta+W"],
++    "pane.copy": ["Meta+C"],
++    "pane.paste": ["Meta+V"],
++    "client.undo_close": ["Meta+Shift+T"],
++    "client.scroll.page_up": ["Meta+PgUp"],
++    "client.scroll.page_down": ["Meta+PgDown"],
++    "client.font.increase": ["Meta+=", "Meta+Shift+="],
++    "client.font.decrease": ["Meta+-"],
++    "client.font.reset": ["Meta+0"],
++    "client.sidebar.toggle": ["Meta+/"],
++    "client.sidebar.activity.toggle": ["Meta+."],
++    "client.sidebar.filter.focus": ["Alt+Meta+F"],
++    "client.tab_style.toggle": ["Meta+Shift+S"],
++    "client.toolbar.reveal": ["Alt+Meta+T"],
++};
++// Line editing on Cmd: the Ctrl+letter each one types.
++var macLineKeys = [
++    { chord: "Meta+Left", letter: "a" },
++    { chord: "Meta+Right", letter: "e" },
++    { chord: "Meta+Backspace", letter: "u" },
++];
++var macClaims = {};
++for (var macName in macKeys) {
++    macKeys[macName].forEach(function (s) { macClaims[chordKey(s)] = macName; });
++    list.find(function (x) { return x.name === macName; }).keys = macKeys[macName][0];
++}
++
++// One spelling per chord. Qt matches Shift+] as both "Shift+]" and "}", so a
++// Shortcut with both is ambiguous with itself and never fires.
++function distinctChords(sequences) {
++    var seen = {};
++    return sequences.filter(function (s) {
++        var k = chordKey(s.replace(/\+\+$/, "+Shift+="));
++        return seen[k] ? false : (seen[k] = true);
++    });
++}
++
++// An action's shortcuts: the Mac's, then those of `defaults` the Mac gives to
++// no other action (Ctrl+Shift+Up moves a tab there, and splits up here).
++function withMacKeys(name, defaults) {
++    var out = [];
++    (macKeys[name] || []).forEach(function (s) { out = out.concat(expandShortcut(s)); });
++    return distinctChords(out.concat(defaults.filter(function (s) { return !macClaims[chordKey(s)]; })));
++}
++
+ // Map a key pressed after the leader to an action.
+ function leaderAction(text, overrides) {
+     if (!text) return null;
+diff --git a/app/qml/Main.qml b/app/qml/Main.qml
+index 2fb08ea..3d78f50 100644
+--- a/app/qml/Main.qml
++++ b/app/qml/Main.qml
+@@ -166,9 +166,9 @@ Window {
+         try { return JSON.parse(Prefs.leaderShortcuts || "{}"); }
+         catch (e) { return {}; }
+     }
+-    // The leader's chord: Ctrl+Space unless Settings > Shortcuts gave it
+-    // another, and empty when it has none.
+-    readonly property string leaderChord: sequencesFor("client.leader", ["Ctrl+Space"])[0] || ""
++    // The leader's chord: the one Settings > Shortcuts gave it. None by
++    // default, as Ctrl+Space switches the input method.
++    readonly property string leaderChord: sequencesFor("client.leader", [])[0] || ""
+     readonly property var builtinShortcutActions: ({
+         "client.leader": true,
+         "client.palette.toggle": true, "client.settings": true, "client.window.fullscreen.toggle": true,
+@@ -192,9 +192,9 @@ Window {
+     function sequencesFor(actionName, defaults) {
+         if (Object.prototype.hasOwnProperty.call(shortcutOverrides, actionName)) {
+             const v = shortcutOverrides[actionName];
+-            return v ? Actions.expandShortcut(v) : [];
++            return v ? Actions.distinctChords(Actions.expandShortcut(v)) : [];
+         }
+-        const list = Array.isArray(defaults) ? defaults : [defaults];
++        const list = Actions.withMacKeys(actionName, Array.isArray(defaults) ? defaults : [defaults]);
+         return list.filter(s => !claimedChords[Actions.chordKey(s)]);
+     }
+ 
+@@ -1607,7 +1607,7 @@ Window {
+     // Off while the leader waits, so a second press of its chord reaches
+     // leaderKey, which sends it through to the program.
+     // Only in a terminal: the leader's next key has to reach one.
+-    Shortcut { sequences: root.sequencesFor("client.leader", ["Ctrl+Space"]); autoRepeat: false; enabled: sequences.length > 0 && !root.modalOpen && !root.leaderActive && root.terminalFocused
++    Shortcut { sequences: root.sequencesFor("client.leader", []); autoRepeat: false; enabled: sequences.length > 0 && !root.modalOpen && !root.leaderActive && root.terminalFocused
+                onActivated: root.startLeader() }
+     // The host sheet, paste prompt, and launch error sit above both; they keep
+     // the keyboard until dismissed. ApplicationShortcut lets workspace chords
+@@ -1682,6 +1682,7 @@ Window {
+         delegate: Item {
+             required property int index
+             Shortcut { context: Qt.ApplicationShortcut; sequence: "Alt+" + (index + 1); enabled: !root.shortcutsOff && !root.chordClaimed(sequence); onActivated: root.run("client.tab.goto", { index: index + 1 }) }
++            Shortcut { context: Qt.ApplicationShortcut; sequence: "Meta+" + (index + 1); enabled: !root.shortcutsOff && !root.chordClaimed(sequence); onActivated: root.run("client.tab.goto", { index: index + 1 }) }
+             Shortcut {
+                 context: Qt.ApplicationShortcut
+                 sequence: "Alt+Shift+" + (index + 1)
+@@ -1692,6 +1693,21 @@ Window {
+         }
+     }
+ 
++    Repeater {
++        model: Actions.macLineKeys
++        delegate: Item {
++            required property var modelData
++            Shortcut {
++                sequence: modelData.chord
++                enabled: !root.shortcutsOff && root.terminalFocused && !root.chordClaimed(sequence)
++                onActivated: Workspace.sendKey(root.keyboardBlockId, JSON.stringify({
++                    key: "key_" + modelData.letter, mods: "ctrl", consumed_mods: "", text: modelData.letter,
++                    unshifted_codepoint: modelData.letter.charCodeAt(0), composing: false, action: "press"
++                }))
++            }
++        }
++    }
++
+     // Custom shortcuts recorded in Settings > Shortcuts for actions without a built-in Shortcut above.
+     Repeater {
+         model: Object.keys(root.shortcutOverrides).filter(k => !!root.shortcutOverrides[k] && !root.builtinShortcutActions[k])
+@@ -1700,7 +1716,7 @@ Window {
+             Shortcut {
+                 context: Qt.ApplicationShortcut
+                 autoRepeat: false
+-                sequences: Actions.expandShortcut(root.shortcutOverrides[modelData] || "")
++                sequences: Actions.distinctChords(Actions.expandShortcut(root.shortcutOverrides[modelData] || ""))
+                 enabled: !root.shortcutsOff && sequences.length > 0
+                 onActivated: {
+                     const entry = Actions.list.find(a => a.name === modelData);
+diff --git a/app/qml/settings/ShortcutsPage.qml b/app/qml/settings/ShortcutsPage.qml
+index ea061cd..bb7e3f1 100644
+--- a/app/qml/settings/ShortcutsPage.qml
++++ b/app/qml/settings/ShortcutsPage.qml
+@@ -106,7 +106,7 @@ Flickable {
+         add("Tab", "", "Go to Tab 1–9", "Alt+1–9", false);
+         add("Session", "", "Go to Session 1–9", "Alt+Shift+1–9", false);
+         add("Pane", "", "Paste Primary Selection", "Shift+Insert", false);
+-        add("Leader", "client.leader", "Leader Key", "Ctrl+Space", true);
++        add("Leader", "client.leader", "Leader Key", "", true);
+         for (const k of Actions.leaderKeys(page.leaderOverrides)) {
+             if (f && (k.label + " " + k.key + " leader " + k.name).toLowerCase().indexOf(f) < 0) continue;
+             if (!("Leader" in at)) {
+diff --git a/app/qml/settings/TerminalPage.qml b/app/qml/settings/TerminalPage.qml
+index db8c9da..3e2481a 100644
+--- a/app/qml/settings/TerminalPage.qml
++++ b/app/qml/settings/TerminalPage.qml
+@@ -394,7 +394,7 @@ Flickable {
+             title: "Keyboard"
+             SettingRow {
+                 title: "Show key sequence hints"
+-                desc: "Show the keys that can come next after the first key of a sequence, such as the leader (Ctrl+Space by default)."
++                desc: "Show the keys that can come next after the first key of a sequence, such as the leader."
+                 SettingSwitch {
+                     checked: Prefs.showsKeySequenceHints
+                     onToggled: on => Prefs.showsKeySequenceHints = on

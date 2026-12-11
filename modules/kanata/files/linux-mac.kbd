@@ -76,9 +76,10 @@
 )
 
 ;; Held with Alt by Option: word motions. Other keys stay Alt+key for niri.
-;; unmod takes plain key names, so Ctrl is listed as a key of the chord.
+;; unmod takes plain key names, so Ctrl is listed as a key of the chord. With
+;; Cmd as Super (`native`), arrows stay Cmd+Option+arrow: Rex's pane focus.
 (deflayermap (opt)
-  left (unmod (lalt) lctl left)
-  rght (unmod (lalt) lctl rght)
+  left (fork (unmod (lalt) lctl left) left (lmet rmet))
+  rght (fork (unmod (lalt) lctl rght) rght (lmet rmet))
   bspc (unmod (lalt) lctl bspc)
 )
