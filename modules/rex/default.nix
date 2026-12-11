@@ -11,7 +11,8 @@ let
   inherit (pkgs.stdenv.hostPlatform) system;
   rexPackage = inputs.rex.packages.${system}.rex;
   # Stand-in until the official Linux app ships. Drop this binding, its
-  # home.packages entry below and packages/rex-community.nix together.
+  # home.packages entry below, packages/rex-community.nix and its app-id in
+  # modules/kanata together.
   rexCommunity = pkgs.callPackage ../../packages/rex-community.nix {
     # libghostty-vt needs Zig 0.17, which the main nixpkgs input predates.
     inherit (inputs.nixpkgs-agent-tools.legacyPackages.${system}) zig_0_17;
@@ -60,6 +61,16 @@ delib.module {
         package = rexPackage;
         sshGuard = false;
       };
+      # The server starts before the desktop and passes panes no display, so
+      # wl-paste, and with it pasting images into Claude Code, finds no
+      # clipboard. Ask systemd, which niri tells once it is up.
+      programs.fish.interactiveShellInit = lib.optionalString hostTraits.linuxDesktop ''
+        if set -q REX_BLOCK; and not set -q WAYLAND_DISPLAY
+          for line in (systemctl --user show-environment | string match -r '^(?:WAYLAND_DISPLAY|DISPLAY)=.*')
+            set -gx (string split -m 1 = $line)
+          end
+        end
+      '';
     }
     // lib.optionalAttrs hostTraits.linuxDesktop {
       # It reads ~/.config/rex-community, not the init.lua above.

@@ -37,6 +37,11 @@ class LinuxTests(unittest.TestCase):
         self.assertTrue(pattern.search("com.mitchellh.ghostty.quake"))
         self.assertFalse(pattern.search("zen-beta"))
 
+    def test_rex_client_gets_the_terminal_layer(self):
+        rule = self.config["switcher"]["settings"][1]
+        self.assertEqual(rule["layer"], "native")
+        self.assertTrue(re.search(rule["class"], "rex-community"))
+
     def test_switcher_reaches_kanata(self):
         self.assertEqual(self.config["switcher"]["kanataPort"], self.config["port"])
         self.assertEqual(self.config["sharedModules"], ["kanata-switcher-home-module"])

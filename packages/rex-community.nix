@@ -83,6 +83,10 @@ rustPlatform.buildRustPackage {
   postPatch = ''
     substituteInPlace app/cpp/notifier.cpp \
       --replace-fail '"/usr/share/sounds/' '"${sound-theme-freedesktop}/share/sounds/'
+    # Cmd+C and Cmd+V, as in Ghostty; kanata leaves Cmd as Super here.
+    substituteInPlace app/qml/Main.qml \
+      --replace-fail '"pane.copy", ["Ctrl+Shift+C"]' '"pane.copy", ["Ctrl+Shift+C", "Meta+C"]' \
+      --replace-fail '"pane.paste", ["Ctrl+Shift+V"]' '"pane.paste", ["Ctrl+Shift+V", "Meta+V"]'
   '';
 
   env = {

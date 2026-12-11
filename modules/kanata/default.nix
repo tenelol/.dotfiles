@@ -220,7 +220,7 @@ delib.scopedModule {
     };
   };
 
-  # Swaps kanata's base layer with the focused app: Ghostty gets `native`
+  # Swaps kanata's base layer with the focused app: the terminals get `native`
   # (files/linux-mac.kbd), everything else `base`.
   home.ifEnabled = {
     services.kanata-switcher = {
@@ -230,7 +230,7 @@ delib.scopedModule {
         { default = "base"; }
         {
           # The quake terminal's app-id, com.mitchellh.ghostty.quake, matches too.
-          class = "^com\\.mitchellh\\.ghostty";
+          class = "^(com\\.mitchellh\\.ghostty|rex-community$)";
           layer = "native";
         }
       ];

@@ -1,5 +1,5 @@
 ;; Mac-style keys on Linux. kanata-switcher swaps the base layer with ChangeLayer:
-;; Ghostty gets `native`, where Cmd stays Super for its super+ bindings; every
+;; Ghostty and Rex get `native`, where Cmd stays Super for their bindings; every
 ;; other app gets `base`, where Cmd is Ctrl plus the `cmd` layer. Keys `native`
 ;; leaves out fall through to `base` (delegate-to-first-layer in defcfg).
 (defsrc
@@ -48,7 +48,7 @@
   brdn brup mctl sls dtn dnd prev pp next mute vold volu
 )
 
-;; Ghostty: Cmd is Super and Caps a plain Ctrl, so Ctrl+C stays SIGINT.
+;; Ghostty and Rex: Cmd is Super and Caps a plain Ctrl, so Ctrl+C stays SIGINT.
 (deflayermap (native)
   caps @capctl
   lmet @supr
