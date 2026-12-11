@@ -39,7 +39,7 @@ Linux には OmniWM が無いので、macOS のつなぎと同じスクリプト
   - 縮小は `sips` の代わりに ImageMagick で行う。
   - 暗幕は黒で、濃さの下限を 0.5 にする（`LINUX_SCRIM_*`）。niri がぼかした壁紙は暗い所が多く、テーマの背景色の暗幕ではかえって明るくなったため。
   - OmniWM のバーと枠線の代わりに waybar と niri の枠線を書く。役割は OmniShell のバーと OmniWM のグラデーション（primary→tertiary）に合わせている。niri は `include optional=true` で読み、ファイルが無い間は `config.kdl` の既定色になる。
-  - Rex のテーマは書かない（Linux の Rex はサーバーだけで、色を持つアプリが無い）。
+  - Rex のテーマは書かない（公式の Linux 版アプリが無い。つなぎの `rex-community` は自分の設定で色を持つ）。
   - Neovim はテンプレートの代わりに目印のファイル `~/.config/theme/follow-wallpaper`（`modules/theme`）があるときにパレットを読む。
 - 壁紙の変更は監視しない。`wallpaper` 以外で壁紙を変えたときは、`ghostty-wallpaper-theme` を一度実行する。
 - Hyprland の枠線は追従させていない。

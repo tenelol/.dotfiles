@@ -8,15 +8,22 @@
   ...
 }:
 let
-  rexPackage = inputs.rex.packages.${pkgs.stdenv.hostPlatform.system}.rex;
+  inherit (pkgs.stdenv.hostPlatform) system;
+  rexPackage = inputs.rex.packages.${system}.rex;
+  # Stand-in until the official Linux app ships. Drop this binding, its
+  # home.packages entry below and packages/rex-community.nix together.
+  rexCommunity = pkgs.callPackage ../../packages/rex-community.nix {
+    # libghostty-vt needs Zig 0.17, which the main nixpkgs input predates.
+    inherit (inputs.nixpkgs-agent-tools.legacyPackages.${system}) zig_0_17;
+  };
 in
 delib.module {
   name = "rex";
 
   options = delib.singleEnableOption hostTraits.desktop;
 
-  # On Linux the Rex app has no client yet; the machine runs a Rex server that
-  # the Mac app reaches over ssh (`rex hosts add`), from the official flake.
+  # On Linux the official flake has the server and the CLI but no app; the Mac
+  # app reaches this server over ssh (`rex hosts add`).
   nixos.ifEnabled = {
     home-manager.sharedModules = [ inputs.rex.homeManagerModules.default ];
     # Keep the server and its sessions running without a login, as
@@ -53,5 +60,9 @@ delib.module {
         package = rexPackage;
         sshGuard = false;
       };
+    }
+    // lib.optionalAttrs hostTraits.linuxDesktop {
+      # It reads ~/.config/rex-community, not the init.lua above.
+      home.packages = [ rexCommunity ];
     };
 }
