@@ -3,7 +3,7 @@
 // between drivers and boots (the 4K screen moved from DP-3 to DP-2).
 output "PNP(JPN) JAPANNEXT MNT 0x00000001" {
     mode "3840x2160@75.000"
-    scale 1.5
+    scale 1.75
     position x=0 y=0
     // The panel cuts off the bottom edge of the picture, and the border
     // with it; keep the windows that far up.
@@ -18,7 +18,7 @@ output "I-O Data Device Inc LCD-GC243HXD 0x00000CA6" {
     mode "1920x1080@164.995"
     variable-refresh-rate on-demand=true
     scale 1.0
-    position x=2560 y=180
+    position x=2194 y=77
     // The panel cuts off the left edge of the picture, as the other one does
     // the bottom.
     layout {

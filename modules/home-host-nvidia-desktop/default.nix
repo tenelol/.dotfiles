@@ -40,10 +40,10 @@ delib.module {
       niri-extend = niriOutputs [
         "${left} mode 3840x2160@75.000"
         "${right} mode 1920x1080@164.995"
-        "${left} scale 1.5"
+        "${left} scale 1.75"
         "${right} scale 1.0"
         "${left} position set 0 0"
-        "${right} position set 2560 540"
+        "${right} position set 2194 77"
       ];
     };
 
