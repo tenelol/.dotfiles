@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../../.."
 source /etc/os-release
 guest_bin=/run/current-system/sw/bin
-for name in agent-main agent-sub; do
+for name in agent-main; do
   vm="local:$name"
   if ! incus info "$vm" >/dev/null 2>&1; then
     incus launch "images:nixos/$VERSION_ID" "$vm" --vm --profile agent -c security.secureboot=false

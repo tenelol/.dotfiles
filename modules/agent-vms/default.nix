@@ -12,9 +12,9 @@ delib.module {
     networking.nftables.enable = true;
     networking.firewall.trustedInterfaces = [ "incusbr0" ];
     users.users.${profile.username}.extraGroups = [ "incus-admin" ];
-    # Incus and MagicDNS both advertise the short names. Rex needs Tailscale SSH.
+    # Incus and MagicDNS both advertise the short name. Rex needs Tailscale SSH.
     programs.ssh.extraConfig = ''
-      Host agent-main agent-sub
+      Host agent-main
         HostName %h.tail0d4c05.ts.net
       Host *
     '';
@@ -73,8 +73,6 @@ delib.module {
   home.ifEnabled.programs.fish.shellAliases = {
     agent-main-off = "incus stop --stateful agent-main";
     agent-main-on = "incus start agent-main";
-    agent-sub-off = "incus stop --stateful agent-sub";
-    agent-sub-on = "incus start agent-sub";
   };
   home.ifEnabled.xdg.configFile."fish/functions/agent-view.fish".source = ./files/agent-view.fish;
 }

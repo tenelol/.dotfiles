@@ -27,7 +27,7 @@
 
 ## 2. 管理元と配布先
 
-構成は `denix` モジュールで定義し、システム構成に統合されたHome Managerで配布する。Pi向けの配布は `macbook` だけ、それ以外はデスクトップ（`macbook`・`nvidia-desktop`）とagent VM（`agent-main`・`agent-sub`）が対象。反映は `nh` でswitchする。
+構成は `denix` モジュールで定義し、システム構成に統合されたHome Managerで配布する。Pi向けの配布は `macbook` だけ、それ以外はデスクトップ（`macbook`・`nvidia-desktop`）とagent VM（`agent-main`）が対象。反映は `nh` でswitchする。
 
 | 管理元 | 配布先・役割 |
 | --- | --- |

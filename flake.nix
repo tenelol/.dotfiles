@@ -157,10 +157,7 @@
       };
       agentConfigurations = mkConfigurations {
         moduleSystem = "nixos";
-        hostPaths = [
-          ./hosts/agent-main
-          ./hosts/agent-sub
-        ];
+        hostPaths = [ ./hosts/agent-main ];
         userProfile = profile // {
           username = "agent";
         };

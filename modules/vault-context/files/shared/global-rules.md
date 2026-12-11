@@ -28,7 +28,7 @@
 
 - ページの閲覧・操作・フォーム入力・スクリーンショット・抽出・Webアプリ確認などブラウザーを使う作業は、`phi-browser`スキルでPhi Browserを使う。組み込みブラウザー・Claude in Chrome・Playwright等は、ユーザーが名指ししたときか、Phiに接続できずユーザーが代替を了承したときだけ使う。Phiのないホスト（Linux）では、そのホストで設定済みのブラウザーツールを使う。
 - `nvidia-desktop`では、`zen-agent`スキルでユーザーのZenプロファイルを使う。`zen-agent start`はZenを再起動するので実行前にユーザーへ伝え、作業後は`zen-agent stop`で戻す。
-- agent VM（`agent-main`・`agent-sub`）のChromeでは、INIAD関連（`*.iniad.org`とINIADアカウントのGoogle資料）だけを`iniad`プロファイルで開き、それ以外は`Default`で開く。手順は`imoocs`スキルの`references/agent-vm-browser.md`にある。
+- agent VM（`agent-main`）のChromeでは、INIAD関連（`*.iniad.org`とINIADアカウントのGoogle資料）だけを`iniad`プロファイルで開き、それ以外は`Default`で開く。手順は`imoocs`スキルの`references/agent-vm-browser.md`にある。
 - `agent-browser`スキル（Chrome）は、ユーザーが名指ししたときか、Zenのない Linux で使う。`agent-browser install`は実行しない。ログイン済みChromeへの接続（`--auto-connect`・`--cdp`）は、ユーザーが求めたときだけ行う。
 - Linux（niri）でブラウザー以外のGUIアプリを操作するときは、`computer-use-linux`スキルとMCPサーバーを使う。本物のポインターとフォーカスを動かすので、対象と操作は明示されたものに限る。
 
