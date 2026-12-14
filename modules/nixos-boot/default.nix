@@ -5,7 +5,6 @@ delib.module {
   options = delib.singleEnableOption false;
 
   nixos.ifEnabled.boot = {
-    initrd.systemd.enable = true;
     loader = {
       timeout = 2;
       limine = {
