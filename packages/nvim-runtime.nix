@@ -107,6 +107,7 @@ let
       ccc-nvim
       nvim-colorizer-lua
       nvim-dap
+      nvim-dap-go
       nvim-dap-python
       nvim-dap-ui
       nvim-nio
@@ -151,6 +152,10 @@ let
         typescript
         tsx
         python
+        go
+        gomod
+        gosum
+        gowork
         json
         yaml
         html

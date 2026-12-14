@@ -66,6 +66,7 @@ delib.module {
       gnused
       gnutar
       go
+      golangci-lint
       gomi
       gnugrep
       herdrPackage

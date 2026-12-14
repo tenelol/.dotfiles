@@ -358,6 +358,7 @@ delib.module {
           nixfmt
           gofumpt
           gotools
+          delve
           deno
         ]
         ++ lib.optionals (!stdenv.hostPlatform.isDarwin) [

@@ -42,6 +42,7 @@ let
     prettierd
     prettier
     go
+    golangci-lint
     nodejs
     python3
   ];

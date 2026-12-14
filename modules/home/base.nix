@@ -23,6 +23,8 @@ delib.module {
     home.sessionPath = [
       "${homeDir}/.npm-global/bin"
       "${homeDir}/.local/bin"
+      # Default GOBIN, so `go install` tools are on PATH.
+      "${homeDir}/go/bin"
     ]
     ++ lib.optionals hostTraits.linux [
       "/run/wrappers/bin"

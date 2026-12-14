@@ -198,6 +198,15 @@ return {
                 on_attach = on_attach,
             })
 
+            vim.lsp.config("gopls", {
+                settings = {
+                    gopls = {
+                        gofumpt = true,
+                        staticcheck = true,
+                    },
+                },
+            })
+
             vim.lsp.config("nil_ls", {
                 settings = {
                     ["nil"] = {
