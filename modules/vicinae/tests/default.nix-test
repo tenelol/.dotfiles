@@ -15,12 +15,13 @@ let
             inherit system;
             isServer = server;
           };
+          inputs.nixpkgs-vicinae.legacyPackages.${system}.vicinae = rec {
+            outPath = "/fixture/vicinae";
+            patches = [ "/fixture/upstream.patch" ];
+            overrideAttrs = change: { inherit outPath; } // change { inherit patches; };
+          };
           pkgs = {
-            vicinae = rec {
-              outPath = "/fixture/vicinae";
-              patches = [ "/fixture/upstream.patch" ];
-              overrideAttrs = change: { inherit outPath; } // change { inherit patches; };
-            };
+            stdenv.hostPlatform = { inherit system; };
             systemd = "/fixture/systemd";
             writeText = _: text: text;
           };

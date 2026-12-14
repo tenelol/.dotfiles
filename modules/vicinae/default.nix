@@ -2,12 +2,14 @@
   delib,
   hostTraits,
   hm,
+  inputs,
   lib,
   pkgs,
   ...
 }:
 let
-  package = pkgs.vicinae.overrideAttrs (old: {
+  pinned = inputs.nixpkgs-vicinae.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+  package = pinned.vicinae.overrideAttrs (old: {
     patches = (old.patches or [ ]) ++ [
       ./files/vicinae-compact-transition.patch
       ./files/vicinae-selection-highlight.patch

@@ -476,6 +476,22 @@
         "type": "github"
       }
     },
+    "nixpkgs-vicinae": {
+      "locked": {
+        "lastModified": 1790185690,
+        "narHash": "sha256-xJ+X4hBtOcAFGBOe5nAMyMUeF9foJBmIOu3NjBqBycU=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "4975466d324710c576dc11ad614684e6bd8cad8e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "4975466d324710c576dc11ad614684e6bd8cad8e",
+        "type": "github"
+      }
+    },
     "nixpkgs_2": {
       "locked": {
         "lastModified": 1796840808,
@@ -568,6 +584,7 @@
         "nixos-wsl": "nixos-wsl",
         "nixpkgs": "nixpkgs_2",
         "nixpkgs-agent-tools": "nixpkgs-agent-tools",
+        "nixpkgs-vicinae": "nixpkgs-vicinae",
         "nixvim": "nixvim",
         "rex": "rex",
         "security-audit-skill": "security-audit-skill",
