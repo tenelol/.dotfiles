@@ -14,7 +14,7 @@ let
   # home.packages entry below, packages/rex-community.nix and its app-id in
   # modules/kanata together.
   rexCommunity = pkgs.callPackage ../../packages/rex-community.nix {
-    # libghostty-vt needs Zig 0.17, which the main nixpkgs input predates.
+    # libghostty-vt needs Zig 0.17 from the agent-tooling nixpkgs pin.
     inherit (inputs.nixpkgs-agent-tools.legacyPackages.${system}) zig_0_17;
   };
 in
