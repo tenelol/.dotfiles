@@ -36,7 +36,7 @@ pkgs.stdenvNoCC.mkDerivation {
           pythonWithKeyring
           pkgs.qpdf
           pkgs.resvg
-          pkgs.svg2pdf
+          (pkgs.callPackage ./imoocs/svg2pdf.nix { })
           (pkgs.tesseract.override {
             enableLanguages = [
               "eng"
