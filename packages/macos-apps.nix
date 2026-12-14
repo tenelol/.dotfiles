@@ -11,6 +11,19 @@ let
   extract = pkgs.callPackage ./macos-installer-source.nix { };
   shortVersion = version: lib.head (lib.splitString "," version);
   packageSources = {
+    # The current Cask catalog exposes Grok Build instead of Cursor.app.
+    cursor = pkgs.runCommand "cursor-installer-source" {
+      version = "3.31.11";
+      src = pkgs.fetchurl {
+        url = "https://downloads.cursor.com/production/52fdf018932f1335bc6dd36acc5e33d30759192e/darwin/arm64/Cursor-darwin-arm64.zip";
+        sha256 = "bdab2179ec6c6dcd3ae07a96891a7d275197844e09dbff7f895b90b26a1b85fe";
+      };
+      nativeBuildInputs = [ pkgs.libarchive ];
+    } ''
+      mkdir -p "$out/Applications"
+      bsdtar -xf "$src" -C "$out/Applications"
+      test -x "$out/Applications/Cursor.app/Contents/Resources/app/bin/code"
+    '';
     moocs-collect = import ./moocs-collect.nix { inherit pkgs lib; };
     muse = pkgs.callPackage ./muse.nix { };
     omniwm = pkgs.callPackage ./omniwm.nix { };
