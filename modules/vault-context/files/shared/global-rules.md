@@ -32,6 +32,12 @@
 - `agent-browser`スキル（Chrome）は、ユーザーが名指ししたときか、Zenのない Linux で使う。`agent-browser install`は実行しない。ログイン済みChromeへの接続（`--auto-connect`・`--cdp`）は、ユーザーが求めたときだけ行う。
 - Linux（niri）でブラウザー以外のGUIアプリを操作するときは、`computer-use-linux`スキルとMCPサーバーを使う。本物のポインターとフォーカスを動かすので、対象と操作は明示されたものに限る。
 
+## Local servers
+
+- 開発サーバーなどローカルホストを起動するときは、特に指定がなければMacとスマホの両方で見られるようにする。サーバーは`rex`スキルに従ってRexのタブで`localhost`のまま起動し、別のタブで`rex forward open --bind "$(tailscale ip -4)" -p PORT --url-only PORT`を動かして同じポートをtailnet内に中継する。
+- 両方のURLの応答を確認し、Mac用の`http://localhost:PORT`とスマホ用の`http://<TailscaleのIP>:PORT`を伝える。Linuxホストのサーバーは、Macで`rex -S HOST forward open`に同じ引数を付けて中継し、どちらの端末でもMacのTailscaleのIPのURLを使う（Macでコマンドを実行できないときは、このコマンドをユーザーに渡す）。不要になったら中継も止める。
+- `0.0.0.0`での待ち受けや`tailscale funnel`など、tailnetの外から届く公開はユーザーが求めたときだけ行う。
+
 ## Permission and safety
 
 - 単一責務でscopeが明確な小規模repository変更は、直接artifact testとdiff確認後に明示許可なしでcommitしてよい。大規模変更・複数責務を跨ぐ変更・履歴変更のcommitは明示許可を待つ。
