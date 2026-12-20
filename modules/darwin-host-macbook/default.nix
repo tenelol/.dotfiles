@@ -110,6 +110,27 @@ delib.module {
         mkdir -p ${homeDir}/Pictures/Screenshots
         chown ${profile.username} ${homeDir}/Pictures/Screenshots
 
+        # Option+Shift+S copies a selected area, matching niri's Alt+Shift+S
+        # (kanata maps Option to Alt there). Cmd+Shift+S is Save As in apps on
+        # both systems, since kanata turns Cmd into Ctrl on Linux.
+        launchctl asuser "$uid" sudo --user=${profile.username} /usr/bin/defaults write \
+          com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 31 ${
+            lib.escapeShellArg (
+              lib.generators.toPlist { escape = true; } {
+                enabled = true;
+                value = {
+                  type = "standard";
+                  # "s", kVK_ANSI_S, Option+Shift.
+                  parameters = [
+                    115
+                    1
+                    655360
+                  ];
+                };
+              }
+            )
+          }
+
         # Prevent the screen saver from triggering an automatic lock. Display
         # sleep, lid-close sleep, and manual locking remain unchanged.
         launchctl asuser "$uid" sudo --user=${profile.username} /usr/bin/defaults -currentHost write \
