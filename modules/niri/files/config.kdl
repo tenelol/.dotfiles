@@ -396,8 +396,8 @@ binds {
     Ctrl+Alt+Shift+U { move-window-to-workspace-up; }
     Ctrl+Alt+Shift+Page_Down { move-column-to-workspace-down; }
     Ctrl+Alt+Shift+Page_Up { move-column-to-workspace-up; }
-    Alt+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
-    Alt+WheelScrollUp cooldown-ms=150 { focus-workspace-up; }
+    Alt+WheelScrollDown cooldown-ms=150 { spawn-sh "@path@; exec niri-workspace-cycle down"; }
+    Alt+WheelScrollUp cooldown-ms=150 { spawn-sh "@path@; exec niri-workspace-cycle up"; }
 
     // Focus and move; both cross to the next monitor at the edge, as in OmniWM.
     Alt+H { focus-column-or-monitor-left; }
