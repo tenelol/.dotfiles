@@ -166,6 +166,7 @@ layout {
     // gradient on the focused window only. The wallpaper replaces these colors
     // through colors.kdl, included after this block.
     border {
+        off
         width 2
         active-gradient from="#8ab4f8" to="#c58af9" angle=135
         inactive-color "#00000000"
